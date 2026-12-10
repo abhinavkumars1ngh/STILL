@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// STILL. visual identity: minimalist, tactile, photography-first.
+/// STILL. visual identity — refined matte photographic instrument palette.
 class StillColors {
   const StillColors._();
 
-  static const Color matteBlack = Color(0xFF121210);
-  static const Color graphite = Color(0xFF242422);
-  static const Color graphiteLight = Color(0xFF32322F);
+  static const Color matteBlack = Color(0xFF090909);
+  static const Color graphite = Color(0xFF191917);
+  static const Color graphiteLight = Color(0xFF45453F);
   static const Color ivory = Color(0xFFEAE6DC);
   static const Color mutedSilver = Color(0xFFB8B8B2);
   static const Color dimSilver = Color(0xFF7D7D77);
@@ -22,9 +22,9 @@ class StillText {
 
   static const TextStyle brand = TextStyle(
     color: StillColors.ivory,
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: FontWeight.w500,
-    letterSpacing: 4.5,
+    letterSpacing: 5.0,
   );
 
   static const TextStyle editorialTitle = TextStyle(
@@ -54,9 +54,9 @@ class StillText {
 
   static const TextStyle dialLabel = TextStyle(
     color: StillColors.mutedSilver,
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: FontWeight.w500,
-    letterSpacing: 1.6,
+    letterSpacing: 1.5,
   );
 }
 

@@ -102,6 +102,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
+                title: const Text('Automatic Camera Frame'),
+                subtitle: const Text(
+                    'Apply each camera’s recommended frame when switching cameras',
+                    style: StillText.monoSmall),
+                value: s.autoRecommendedFrame,
+                onChanged: (v) =>
+                    store.update((c) => c.copyWith(autoRecommendedFrame: v)),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
                 title: const Text('Auto-Save to Photo Library'),
                 subtitle: const Text(
                     'Uses write-only photo library permission (no full library read)',

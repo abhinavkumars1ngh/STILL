@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 
 enum GridOverlay { none, thirds, golden, crosshair }
 
-enum ShootingMode { auto, film, manual }
+enum ShootingMode { photo, film, manual }
 
 enum VirtualRollMode { off, exp24, exp36 }
 
@@ -28,6 +28,7 @@ class AppSettings {
   final bool retainOriginal;
   final bool saveBothFramedAndUnframed;
   final bool autoSaveToLibrary;
+  final bool autoRecommendedFrame;
   final bool shutterSound;
   final bool haptics;
   final bool mirrorFront;
@@ -41,6 +42,9 @@ class AppSettings {
   final String defaultSignature;
   final ShootingMode lastMode;
   final String lastRecipeId;
+  final String selectedCameraId;
+  final List<String> favoriteCameraIds;
+  final Map<String, String> lastFilmByCamera;
 
   const AppSettings({
     this.captureFormat = 'jpeg',
@@ -48,19 +52,23 @@ class AppSettings {
     this.retainOriginal = true,
     this.saveBothFramedAndUnframed = false,
     this.autoSaveToLibrary = true,
+    this.autoRecommendedFrame = true,
     this.shutterSound = true,
     this.haptics = true,
     this.mirrorFront = true,
     this.previewQuality = 'auto',
-    this.grid = GridOverlay.thirds,
-    this.showLevel = true,
+    this.grid = GridOverlay.none,
+    this.showLevel = false,
     this.showHistogram = false,
     this.showZebra = false,
     this.showFocusPeaking = false,
     this.virtualRoll = VirtualRollMode.off,
     this.defaultSignature = 'STILL.',
     this.lastMode = ShootingMode.film,
-    this.lastRecipeId = 'builtin_jp_nostalgia_negative',
+    this.lastRecipeId = 'builtin_jp_documentary_chrome',
+    this.selectedCameraId = 'fuji_x100vi',
+    this.favoriteCameraIds = const ['fuji_x100vi', 'leica_m11', 'hassy_x2d100c'],
+    this.lastFilmByCamera = const {},
   });
 
   AppSettings copyWith({
@@ -69,6 +77,7 @@ class AppSettings {
     bool? retainOriginal,
     bool? saveBothFramedAndUnframed,
     bool? autoSaveToLibrary,
+    bool? autoRecommendedFrame,
     bool? shutterSound,
     bool? haptics,
     bool? mirrorFront,
@@ -82,6 +91,9 @@ class AppSettings {
     String? defaultSignature,
     ShootingMode? lastMode,
     String? lastRecipeId,
+    String? selectedCameraId,
+    List<String>? favoriteCameraIds,
+    Map<String, String>? lastFilmByCamera,
   }) =>
       AppSettings(
         captureFormat: captureFormat ?? this.captureFormat,
@@ -90,6 +102,7 @@ class AppSettings {
         saveBothFramedAndUnframed:
             saveBothFramedAndUnframed ?? this.saveBothFramedAndUnframed,
         autoSaveToLibrary: autoSaveToLibrary ?? this.autoSaveToLibrary,
+        autoRecommendedFrame: autoRecommendedFrame ?? this.autoRecommendedFrame,
         shutterSound: shutterSound ?? this.shutterSound,
         haptics: haptics ?? this.haptics,
         mirrorFront: mirrorFront ?? this.mirrorFront,
@@ -103,6 +116,9 @@ class AppSettings {
         defaultSignature: defaultSignature ?? this.defaultSignature,
         lastMode: lastMode ?? this.lastMode,
         lastRecipeId: lastRecipeId ?? this.lastRecipeId,
+        selectedCameraId: selectedCameraId ?? this.selectedCameraId,
+        favoriteCameraIds: favoriteCameraIds ?? this.favoriteCameraIds,
+        lastFilmByCamera: lastFilmByCamera ?? this.lastFilmByCamera,
       );
 
   Map<String, dynamic> toJson() => {
@@ -111,6 +127,7 @@ class AppSettings {
         'retainOriginal': retainOriginal,
         'saveBothFramedAndUnframed': saveBothFramedAndUnframed,
         'autoSaveToLibrary': autoSaveToLibrary,
+        'autoRecommendedFrame': autoRecommendedFrame,
         'shutterSound': shutterSound,
         'haptics': haptics,
         'mirrorFront': mirrorFront,
@@ -124,10 +141,28 @@ class AppSettings {
         'defaultSignature': defaultSignature,
         'lastMode': lastMode.name,
         'lastRecipeId': lastRecipeId,
+        'selectedCameraId': selectedCameraId,
+        'favoriteCameraIds': favoriteCameraIds,
+        'lastFilmByCamera': lastFilmByCamera,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
     const d = AppSettings();
+    final modeRaw = j['lastMode'] as String?;
+    final parsedMode = modeRaw == 'auto'
+        ? ShootingMode.photo
+        : ShootingMode.values
+            .firstWhere((m) => m.name == modeRaw, orElse: () => d.lastMode);
+    final favs = (j['favoriteCameraIds'] as List?)
+            ?.whereType<String>()
+            .toList() ??
+        d.favoriteCameraIds;
+    final lastFilms = <String, String>{};
+    if (j['lastFilmByCamera'] is Map) {
+      (j['lastFilmByCamera'] as Map).forEach((k, v) {
+        if (k is String && v is String) lastFilms[k] = v;
+      });
+    }
     return AppSettings(
       captureFormat: (j['captureFormat'] as String?) ?? d.captureFormat,
       captureRaw: j['captureRaw'] as bool? ?? d.captureRaw,
@@ -135,6 +170,8 @@ class AppSettings {
       saveBothFramedAndUnframed:
           j['saveBothFramedAndUnframed'] as bool? ?? d.saveBothFramedAndUnframed,
       autoSaveToLibrary: j['autoSaveToLibrary'] as bool? ?? d.autoSaveToLibrary,
+      autoRecommendedFrame:
+          j['autoRecommendedFrame'] as bool? ?? d.autoRecommendedFrame,
       shutterSound: j['shutterSound'] as bool? ?? d.shutterSound,
       haptics: j['haptics'] as bool? ?? d.haptics,
       mirrorFront: j['mirrorFront'] as bool? ?? d.mirrorFront,
@@ -149,9 +186,11 @@ class AppSettings {
           (v) => v.name == j['virtualRoll'],
           orElse: () => d.virtualRoll),
       defaultSignature: (j['defaultSignature'] as String?) ?? d.defaultSignature,
-      lastMode: ShootingMode.values
-          .firstWhere((m) => m.name == j['lastMode'], orElse: () => d.lastMode),
+      lastMode: parsedMode,
       lastRecipeId: (j['lastRecipeId'] as String?) ?? d.lastRecipeId,
+      selectedCameraId: (j['selectedCameraId'] as String?) ?? d.selectedCameraId,
+      favoriteCameraIds: favs,
+      lastFilmByCamera: lastFilms,
     );
   }
 }

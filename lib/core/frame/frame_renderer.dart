@@ -292,36 +292,48 @@ class FrameRenderer {
     final right = layout.photoRect.right;
 
     final sigText = s.signature.trim().isEmpty ? 'STILL.' : s.signature.trim();
+    final styleText =
+        s.showStyleLabel && s.styleLabel.trim().isNotEmpty ? s.styleLabel.trim() : '';
     final dateText = s.showDate ? MetaFormat.longDate(meta.dateTime) : '';
     final expLine = s.showExposure ? MetaFormat.exposureLine(meta) : '';
 
-    final titleSize = shortSide * 0.030 * ts;
-    final subSize = shortSide * 0.020 * ts;
+    final titleSize = shortSide * 0.029 * ts;
+    final subSize = shortSide * 0.019 * ts;
 
-    final sigPainter = _layoutText(
-      sigText,
-      TextStyle(
-        color: layout.primaryTextColor,
-        fontSize: titleSize,
-        fontWeight: FontWeight.w500,
-        letterSpacing: titleSize * 0.12,
-        fontFamily: _fontFamily(s.font),
+    final leftPainters = <TextPainter>[
+      _layoutText(
+        sigText,
+        TextStyle(
+          color: layout.primaryTextColor,
+          fontSize: titleSize,
+          fontWeight: FontWeight.w500,
+          letterSpacing: titleSize * 0.12,
+          fontFamily: _fontFamily(s.font),
+        ),
       ),
-    );
-    final datePainter = dateText.isEmpty
-        ? null
-        : _layoutText(
-            dateText,
-            TextStyle(
-              color: layout.secondaryTextColor,
-              fontSize: subSize,
-              letterSpacing: subSize * 0.08,
-              fontFamily: _monoFamily(),
-            ),
-          );
+      if (styleText.isNotEmpty)
+        _layoutText(
+          styleText,
+          TextStyle(
+            color: layout.secondaryTextColor,
+            fontSize: subSize * 0.92,
+            letterSpacing: subSize * 0.08,
+            fontFamily: _monoFamily(),
+          ),
+        ),
+      if (dateText.isNotEmpty)
+        _layoutText(
+          dateText,
+          TextStyle(
+            color: layout.secondaryTextColor,
+            fontSize: subSize,
+            letterSpacing: subSize * 0.06,
+            fontFamily: _monoFamily(),
+          ),
+        ),
+    ];
 
     // Split exposure line into focal·aperture (top-right) and ISO·shutter (bottom-right)
-    // matching the STILL. signature layout, or single line if sparse.
     final topRightStr = [MetaFormat.focal(meta), MetaFormat.aperture(meta)]
         .whereType<String>()
         .join(' · ');
@@ -329,13 +341,13 @@ class FrameRenderer {
         .whereType<String>()
         .join(' · ');
 
-    final gap = shortSide * 0.012 * sp;
-    final leftBlockH = sigPainter.height + (datePainter != null ? gap + datePainter.height : 0);
-    final leftY = bottomTop + (bottomH - leftBlockH) / 2;
-
-    sigPainter.paint(canvas, Offset(left, leftY));
-    if (datePainter != null) {
-      datePainter.paint(canvas, Offset(left, leftY + sigPainter.height + gap));
+    final gap = shortSide * 0.009 * sp;
+    final leftBlockH = leftPainters.fold<double>(0, (a, p) => a + p.height) +
+        gap * (leftPainters.length - 1);
+    var ly = bottomTop + (bottomH - leftBlockH) / 2;
+    for (final p in leftPainters) {
+      p.paint(canvas, Offset(left, ly));
+      ly += p.height + gap;
     }
 
     if (s.showExposure && expLine.isNotEmpty) {

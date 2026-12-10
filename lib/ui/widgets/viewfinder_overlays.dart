@@ -246,12 +246,13 @@ class LiveDateStampOverlay extends StatelessWidget {
 
 /// Compact live signature card rendered beneath the viewfinder when a bordered
 /// frame style (Nordic, Editorial, Contact Sheet, Instant Print) is active —
-/// matching STILL.'s signature aesthetic.
+/// matching STILL.'s signature aesthetic and final exported output.
 class LiveFramePreviewBar extends StatelessWidget {
   final FrameSettings frame;
   final CaptureMetadata metadata;
   final String recipeName;
   final int frameNumber;
+  final VoidCallback? onTap;
 
   const LiveFramePreviewBar({
     super.key,
@@ -259,6 +260,7 @@ class LiveFramePreviewBar extends StatelessWidget {
     required this.metadata,
     required this.recipeName,
     required this.frameNumber,
+    this.onTap,
   });
 
   @override
@@ -288,79 +290,104 @@ class LiveFramePreviewBar extends StatelessWidget {
         .whereType<String>()
         .join(' · ');
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(6)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                frame.style == FrameStyle.contactSheet
-                    ? '▸ ${frameNumber.toString().padLeft(2, '0')}A  ${recipeName.toUpperCase()}'
-                    : (frame.signature.isEmpty ? 'STILL.' : frame.signature),
-                style: TextStyle(
-                  color: fg,
-                  fontFamily: frame.font == FrameFont.serif
-                      ? StillText.serif
-                      : StillText.mono,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              if (frame.showDate)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text(
-                    MetaFormat.longDate(metadata.dateTime),
-                    style: TextStyle(
-                      color: sub,
-                      fontFamily: StillText.mono,
-                      fontSize: 10.5,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          if (frame.showExposure && (topRight.isNotEmpty || botRight.isNotEmpty))
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (topRight.isNotEmpty)
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(6)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    topRight,
+                    frame.style == FrameStyle.contactSheet
+                        ? '▸ ${frameNumber.toString().padLeft(2, '0')}A  ${recipeName.toUpperCase()}'
+                        : (frame.signature.isEmpty ? 'STILL.' : frame.signature),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: fg,
-                      fontFamily: StillText.mono,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
+                      fontFamily: frame.font == FrameFont.serif
+                          ? StillText.serif
+                          : null,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.4,
                     ),
                   ),
-                if (botRight.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      botRight,
-                      style: TextStyle(
-                        color: sub,
-                        fontFamily: StillText.mono,
-                        fontSize: 10.5,
+                  if (frame.showStyleLabel &&
+                      frame.styleLabel.isNotEmpty &&
+                      frame.style != FrameStyle.contactSheet)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1.5),
+                      child: Text(
+                        frame.styleLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: sub,
+                          fontSize: 9.5,
+                          letterSpacing: 0.9,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                  if (frame.showDate)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 1.5),
+                      child: Text(
+                        MetaFormat.longDate(metadata.dateTime),
+                        style: TextStyle(
+                          color: sub,
+                          fontFamily: StillText.mono,
+                          fontSize: 10,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-        ],
+            if (frame.showExposure && (topRight.isNotEmpty || botRight.isNotEmpty))
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (topRight.isNotEmpty)
+                    Text(
+                      topRight,
+                      style: TextStyle(
+                        color: fg,
+                        fontFamily: StillText.mono,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  if (botRight.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(
+                        botRight,
+                        style: TextStyle(
+                          color: sub,
+                          fontFamily: StillText.mono,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

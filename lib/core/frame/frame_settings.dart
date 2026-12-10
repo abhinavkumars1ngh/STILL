@@ -112,6 +112,7 @@ class FrameSettings {
   final FrameStyle style;
   final DateStampSettings stamp;
   final String signature; // photographer name / STILL.
+  final String styleLabel; // e.g. "FUJIFILM X100VI STYLE" (never claims real device)
   final String title; // editorial title
   final String caption; // editorial / instant caption
   final double borderScale; // 0.5..2.0 multiplier of the style's default border
@@ -123,12 +124,14 @@ class FrameSettings {
   final bool showDate;
   final bool showExposure;
   final bool showRecipe; // contact sheet / editorial
+  final bool showStyleLabel;
   final bool filmEdge; // contact sheet strip details
 
   const FrameSettings({
     this.style = FrameStyle.clean,
     this.stamp = const DateStampSettings(),
     this.signature = 'STILL.',
+    this.styleLabel = '',
     this.title = '',
     this.caption = '',
     this.borderScale = 1.0,
@@ -140,6 +143,7 @@ class FrameSettings {
     this.showDate = true,
     this.showExposure = true,
     this.showRecipe = true,
+    this.showStyleLabel = true,
     this.filmEdge = true,
   });
 
@@ -147,6 +151,7 @@ class FrameSettings {
     FrameStyle? style,
     DateStampSettings? stamp,
     String? signature,
+    String? styleLabel,
     String? title,
     String? caption,
     double? borderScale,
@@ -158,12 +163,14 @@ class FrameSettings {
     bool? showDate,
     bool? showExposure,
     bool? showRecipe,
+    bool? showStyleLabel,
     bool? filmEdge,
   }) =>
       FrameSettings(
         style: style ?? this.style,
         stamp: stamp ?? this.stamp,
         signature: signature ?? this.signature,
+        styleLabel: styleLabel ?? this.styleLabel,
         title: title ?? this.title,
         caption: caption ?? this.caption,
         borderScale: borderScale ?? this.borderScale,
@@ -175,6 +182,7 @@ class FrameSettings {
         showDate: showDate ?? this.showDate,
         showExposure: showExposure ?? this.showExposure,
         showRecipe: showRecipe ?? this.showRecipe,
+        showStyleLabel: showStyleLabel ?? this.showStyleLabel,
         filmEdge: filmEdge ?? this.filmEdge,
       );
 
@@ -186,6 +194,7 @@ class FrameSettings {
         'style': style.name,
         'stamp': stamp.toJson(),
         'signature': signature,
+        if (styleLabel.isNotEmpty) 'styleLabel': styleLabel,
         'title': title,
         'caption': caption,
         'borderScale': borderScale,
@@ -197,6 +206,7 @@ class FrameSettings {
         'showDate': showDate,
         'showExposure': showExposure,
         'showRecipe': showRecipe,
+        'showStyleLabel': showStyleLabel,
         'filmEdge': filmEdge,
       };
 
@@ -207,6 +217,7 @@ class FrameSettings {
       style: FrameStyle.fromId(j['style'] as String?),
       stamp: DateStampSettings.fromJson(j['stamp'] as Map<String, dynamic>?),
       signature: j['signature'] as String? ?? d.signature,
+      styleLabel: j['styleLabel'] as String? ?? '',
       title: j['title'] as String? ?? '',
       caption: j['caption'] as String? ?? '',
       borderScale: (j['borderScale'] as num?)?.toDouble() ?? 1.0,
@@ -218,6 +229,7 @@ class FrameSettings {
       showDate: j['showDate'] as bool? ?? true,
       showExposure: j['showExposure'] as bool? ?? true,
       showRecipe: j['showRecipe'] as bool? ?? true,
+      showStyleLabel: j['showStyleLabel'] as bool? ?? true,
       filmEdge: j['filmEdge'] as bool? ?? true,
     );
   }

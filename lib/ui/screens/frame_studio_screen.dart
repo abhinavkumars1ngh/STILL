@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/camera_profiles/frame_preset.dart';
 import '../../core/frame/frame_renderer.dart';
 import '../../core/frame/frame_settings.dart';
 import '../../core/metadata/capture_metadata.dart';
@@ -89,6 +90,35 @@ class _FrameStudioScreenState extends State<FrameStudioScreen> {
                   ),
                 ),
               ),
+            ),
+          ),
+
+          // Camera-aware quick presets strip
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              children: FramePreset.all.map((preset) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ActionChip(
+                    label: Text(
+                      preset.name,
+                      style: StillText.monoSmall
+                          .copyWith(color: StillColors.ivory, fontSize: 10.5),
+                    ),
+                    backgroundColor: StillColors.graphite,
+                    side: const BorderSide(color: StillColors.graphiteLight),
+                    onPressed: () => _update(
+                      preset.settings.copyWith(
+                        signature: _s.signature,
+                        styleLabel: _s.styleLabel,
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
             ),
           ),
 
@@ -186,6 +216,17 @@ class _FrameStudioScreenState extends State<FrameStudioScreen> {
                   ),
                   const SizedBox(height: 8),
                   _section('DISPLAYED METADATA'),
+                  SwitchListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Camera Style Badge',
+                        style: TextStyle(fontSize: 14)),
+                    subtitle: const Text(
+                        'Identifies the simulated style (never fakes EXIF device)',
+                        style: StillText.monoSmall),
+                    value: _s.showStyleLabel,
+                    onChanged: (v) => _update(_s.copyWith(showStyleLabel: v)),
+                  ),
                   SwitchListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,

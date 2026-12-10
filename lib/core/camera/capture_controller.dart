@@ -5,8 +5,15 @@ import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../camera_profiles/camera_catalog.dart';
+import '../camera_profiles/camera_manufacturer.dart';
+import '../camera_profiles/camera_profile.dart';
+import '../camera_profiles/capture_configuration.dart';
+import '../camera_profiles/frame_preset.dart';
 import '../color/lut_manager.dart';
+import '../film/film_profile.dart';
 import '../film/pixel_pipeline.dart';
+import '../film/profile_catalog.dart';
 import '../film/recipe.dart';
 import '../frame/frame_renderer.dart';
 import '../frame/frame_settings.dart';
@@ -44,7 +51,10 @@ class CameraController extends ChangeNotifier {
 
   // Shooting state
   ShootingMode mode = ShootingMode.film;
+  late CameraProfile activeCamera;
+  late FilmProfile activeFilm;
   late FilmRecipe activeRecipe;
+  bool _userOverrodeFrame = false;
   String? activeImportedLutId;
   FlashMode flashMode = FlashMode.off;
   int timerSeconds = 0; // 0, 3, 10
@@ -87,9 +97,25 @@ class CameraController extends ChangeNotifier {
     required this.filmRollStore,
     required this.settingsStore,
   }) {
-    activeRecipe = recipeStore.byId(settingsStore.settings.lastRecipeId) ??
-        recipeStore.builtInRecipes.first;
-    mode = settingsStore.settings.lastMode;
+    final s = settingsStore.settings;
+    mode = s.lastMode;
+    activeCamera = CameraCatalog.byId(s.selectedCameraId);
+    final savedFilmId = s.lastFilmByCamera[activeCamera.id];
+    final resolvedFilmId =
+        (savedFilmId != null && activeCamera.isFilmCompatible(savedFilmId))
+            ? savedFilmId
+            : activeCamera.defaultFilmId;
+    activeFilm = ProfileCatalog.byId(resolvedFilmId);
+    final initialFrame = FramePreset.recommendedFor(
+      activeCamera,
+      signature: s.defaultSignature,
+    );
+    activeRecipe = CaptureConfiguration(
+      camera: activeCamera,
+      film: activeFilm,
+      frame: initialFrame,
+      aspect: activeCamera.recommendedAspect,
+    ).toRecipe();
   }
 
   Future<void> init() async {
@@ -232,7 +258,122 @@ class CameraController extends ChangeNotifier {
       manualWb = false;
       await _applyAllControls();
     }
+    if (m == ShootingMode.photo) {
+      // PHOTO mode uses the selected camera's default look cleanly
+      await selectFilm(activeCamera.defaultFilm, persistForCamera: false);
+    }
     await settingsStore.update((s) => s.copyWith(lastMode: m));
+    notifyListeners();
+  }
+
+  // --------------------------------------------------- camera & film selection
+  Future<void> selectManufacturer(CameraManufacturer manufacturer) async {
+    if (activeCamera.manufacturer == manufacturer) return;
+    final models = CameraCatalog.forManufacturer(manufacturer);
+    if (models.isEmpty) return;
+    // Prefer a favourited camera from this manufacturer, otherwise its flagship
+    final favs = settingsStore.settings.favoriteCameraIds;
+    final preferred =
+        models.where((c) => favs.contains(c.id)).firstOrNull ?? models.first;
+    await selectCamera(preferred);
+  }
+
+  Future<void> selectCamera(CameraProfile camera) async {
+    activeCamera = camera;
+    _haptic(HapticFeedback.selectionClick);
+
+    final s = settingsStore.settings;
+    // In PHOTO mode use camera's default look; in FILM/MANUAL restore last
+    // compatible film for this camera (never carrying an incompatible film over).
+    final rememberedId = s.lastFilmByCamera[camera.id];
+    final targetFilmId = (mode != ShootingMode.photo &&
+            rememberedId != null &&
+            camera.isFilmCompatible(rememberedId))
+        ? rememberedId
+        : camera.defaultFilmId;
+    activeFilm = ProfileCatalog.byId(targetFilmId);
+
+    final frame = (s.autoRecommendedFrame && !_userOverrodeFrame)
+        ? FramePreset.recommendedFor(camera, signature: s.defaultSignature)
+        : activeRecipe.frame.copyWith(styleLabel: camera.frameStyleLabel);
+
+    activeImportedLutId = null;
+    activeRecipe = CaptureConfiguration(
+      camera: camera,
+      film: activeFilm,
+      frame: frame,
+      aspect: camera.recommendedAspect,
+    ).toRecipe();
+
+    await settingsStore.update((cur) => cur.copyWith(
+          selectedCameraId: camera.id,
+          lastRecipeId: activeRecipe.id,
+        ));
+    notifyListeners();
+    await syncLutToPreview();
+  }
+
+  Future<void> selectFilm(
+    FilmProfile film, {
+    bool persistForCamera = true,
+  }) async {
+    final safeFilm = activeCamera.isFilmCompatible(film.id)
+        ? film
+        : activeCamera.defaultFilm;
+    activeFilm = safeFilm;
+    activeImportedLutId = null;
+    _haptic(HapticFeedback.selectionClick);
+
+    activeRecipe = CaptureConfiguration(
+      camera: activeCamera,
+      film: safeFilm,
+      frame: activeRecipe.frame,
+      aspect: activeRecipe.aspect,
+    ).toRecipe();
+
+    if (persistForCamera) {
+      await settingsStore.update((cur) {
+        final nextMap = Map<String, String>.from(cur.lastFilmByCamera)
+          ..[activeCamera.id] = safeFilm.id;
+        return cur.copyWith(
+          lastFilmByCamera: nextMap,
+          lastRecipeId: activeRecipe.id,
+        );
+      });
+    }
+    notifyListeners();
+    await syncLutToPreview();
+  }
+
+  Future<void> toggleFavoriteCamera(String cameraId) async {
+    _haptic(HapticFeedback.selectionClick);
+    await settingsStore.update((cur) {
+      final next = List<String>.from(cur.favoriteCameraIds);
+      if (next.contains(cameraId)) {
+        next.remove(cameraId);
+      } else {
+        next.add(cameraId);
+      }
+      return cur.copyWith(favoriteCameraIds: next);
+    });
+    notifyListeners();
+  }
+
+  Future<void> applyFrameOverride(FrameSettings frame) async {
+    _userOverrodeFrame = true;
+    activeRecipe = activeRecipe.copyWith(
+      frame: frame.copyWith(styleLabel: activeCamera.frameStyleLabel),
+    );
+    notifyListeners();
+  }
+
+  Future<void> resetToRecommendedFrame() async {
+    _userOverrodeFrame = false;
+    final rec = FramePreset.recommendedFor(
+      activeCamera,
+      signature: settingsStore.settings.defaultSignature,
+    );
+    activeRecipe = activeRecipe.copyWith(frame: rec);
     notifyListeners();
   }
 
