@@ -252,12 +252,28 @@ class CameraController extends ChangeNotifier {
     if (mode == m) return;
     mode = m;
     _haptic(HapticFeedback.selectionClick);
-    if (m != ShootingMode.manual) {
-      manualExposure = false;
-      manualFocus = false;
-      manualWb = false;
+
+    // Always reset exposure, EV, focus, white balance, lock and zoom when
+    // switching modes so PHOTO & FILM run strictly automatic and entering
+    // MANUAL starts from a clean slate.
+    manualExposure = false;
+    exposureBias = 0.0;
+    manualFocus = false;
+    manualFocusDistance = 0.5;
+    manualWb = false;
+    manualKelvin = 5500;
+    manualTint = 0;
+    aeAfLocked = false;
+    zoom = 1.0;
+    focusPoint = null;
+
+    if (preview != null) {
+      try {
+        await bridge.setAeAfLock(false);
+      } catch (_) {}
       await _applyAllControls();
     }
+
     if (m == ShootingMode.photo) {
       // PHOTO mode uses the selected camera's default look cleanly
       await selectFilm(activeCamera.defaultFilm, persistForCamera: false);
@@ -437,6 +453,7 @@ class CameraController extends ChangeNotifier {
   }
 
   Future<void> setManualIso(double iso) async {
+    if (mode != ShootingMode.manual) return;
     final lens = activeLens;
     if (lens == null || !lens.manualExposure) return;
     manualExposure = true;
@@ -450,6 +467,7 @@ class CameraController extends ChangeNotifier {
   }
 
   Future<void> setManualShutterNs(int ns) async {
+    if (mode != ShootingMode.manual) return;
     final lens = activeLens;
     if (lens == null || !lens.manualExposure) return;
     manualExposure = true;
@@ -469,6 +487,7 @@ class CameraController extends ChangeNotifier {
   }
 
   Future<void> setExposureBias(double ev) async {
+    if (mode != ShootingMode.manual) return;
     final lens = activeLens;
     if (lens == null) return;
     manualExposure = false;
@@ -478,6 +497,7 @@ class CameraController extends ChangeNotifier {
   }
 
   Future<void> setManualFocus(double distance01) async {
+    if (mode != ShootingMode.manual) return;
     final lens = activeLens;
     if (lens == null || !lens.manualFocus) return;
     manualFocus = true;
@@ -496,6 +516,7 @@ class CameraController extends ChangeNotifier {
   }
 
   Future<void> setManualWhiteBalance({double? kelvin, double? tint}) async {
+    if (mode != ShootingMode.manual) return;
     final lens = activeLens;
     if (lens == null || !lens.manualWhiteBalance) return;
     manualWb = true;

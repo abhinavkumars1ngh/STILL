@@ -30,7 +30,7 @@ class CameraScreen extends StatefulWidget {
 }
 
 class _CameraScreenState extends State<CameraScreen> {
-  bool _manualControlsExpanded = false;
+  bool _manualControlsExpanded = true;
 
   CameraController get c => widget.controller;
 
@@ -57,7 +57,7 @@ class _CameraScreenState extends State<CameraScreen> {
                 _buildTopBar(),
                 _buildTelemetryStrip(),
                 Expanded(child: _buildViewfinderArea()),
-                if (c.mode == ShootingMode.manual || _manualControlsExpanded)
+                if (c.mode == ShootingMode.manual && _manualControlsExpanded)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: ManualControlsPanel(controller: c),
@@ -802,7 +802,14 @@ class _CameraScreenState extends State<CameraScreen> {
       final active = c.mode == m;
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => c.setShootingMode(m),
+        onTap: () {
+          if (m == ShootingMode.manual) {
+            setState(() => _manualControlsExpanded = true);
+          } else {
+            setState(() => _manualControlsExpanded = false);
+          }
+          c.setShootingMode(m);
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
           child: Text(
