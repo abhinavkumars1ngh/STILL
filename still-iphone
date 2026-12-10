@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""
+still-iphone — One-command build, sign, install & launch tool for STILL. on iPhone.
+
+Usage:
+  ./still-iphone                   Build release, install & launch on connected iPhone
+  ./still-iphone --no-build        Reinstall & launch existing build without recompiling
+  ./still-iphone --debug           Build debug instead of release
+  ./still-iphone --no-launch       Build & install without launching
+  ./still-iphone --loop 24h        Keep running and auto-push every 24h (e.g. 6h, 5d)
+  ./still-iphone --install-agent   Install macOS LaunchAgent to auto-refresh every 5 days
+  ./still-iphone --uninstall-agent Remove the macOS LaunchAgent
+  ./still-iphone --status          Show connected iPhone, last push time & agent status
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import plistlib
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent
+BUNDLE_ID = "com.abhinavkumars1ngh.still"
+DEFAULT_UDID = "00008030-001D485A02D3802E"
+APP_BUNDLE = PROJECT_DIR / "build/ios/iphoneos/Runner.app"
+STATE_FILE = Path.home() / ".still_iphone_state.json"
+AGENT_LABEL = "com.abhinavkumars1ngh.still.autodeploy"
+AGENT_PLIST = Path.home() / "Library/LaunchAgents" / f"{AGENT_LABEL}.plist"
+AGENT_LOG = Path.home() / "Library/Logs/still-iphone.log"
+
+AMBER = "\033[38;2;216;173;114m"
+IVORY = "\033[38;2;234;230;220m"
+DIM = "\033[90m"
+GREEN = "\033[32m"
+RED = "\033[31m"
+RESET = "\033[0m"
+
+
+def log(msg: str, color: str = IVORY) -> None:
+    ts = datetime.now().strftime("%H:%M:%S")
+    print(f"{DIM}[{ts}]{RESET} {color}{msg}{RESET}", flush=True)
+
+
+def run_cmd(cmd: list[str], cwd: Path | None = None, check: bool = True) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, cwd=str(cwd) if cwd else None, check=check)
+
+
+def discover_iphone(preferred_udid: str | None) -> tuple[str, str] | None:
+    """Returns (udid, device_name) for an available paired physical iPhone."""
+    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tf:
+        tmp_path = tf.name
+    try:
+        res = subprocess.run(
+            ["xcrun", "devicectl", "list", "devices", "--json-output", tmp_path],
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode != 0 or not os.path.exists(tmp_path):
+            return None
+        data = json.loads(Path(tmp_path).read_text())
+        devices = data.get("result", {}).get("devices", [])
+        candidates: list[tuple[str, str]] = []
+        for d in devices:
+            hw = d.get("hardwareProperties", {})
+            conn = d.get("connectionProperties", {})
+            props = d.get("deviceProperties", {})
+            if hw.get("reality") != "physical":
+                continue
+            if hw.get("platform") != "iOS":
+                continue
+            if conn.get("pairingState") != "paired":
+                continue
+            udid = hw.get("udid") or d.get("identifier")
+            name = props.get("name", "iPhone")
+            if not udid:
+                continue
+            # Prefer actively connected/available devices
+            transport = conn.get("transportType")
+            tunnel = conn.get("tunnelState")
+            if transport is None and tunnel == "unavailable":
+                continue
+            candidates.append((udid, name))
+
+        if preferred_udid:
+            for udid, name in candidates:
+                if udid == preferred_udid:
+                    return udid, name
+        return candidates[0] if candidates else None
+    finally:
+        if os.path.exists(tmp_path):
+            os.unlink(tmp_path)
+
+
+def load_state() -> dict:
+    if STATE_FILE.exists():
+        try:
+            return json.loads(STATE_FILE.read_text())
+        except Exception:
+            return {}
+    return {}
+
+
+def save_state(udid: str, name: str, mode: str) -> None:
+    payload = {
+        "lastPushEpoch": time.time(),
+        "lastPushIso": datetime.now(timezone.utc).isoformat(),
+        "udid": udid,
+        "deviceName": name,
+        "mode": mode,
+    }
+    STATE_FILE.write_text(json.dumps(payload, indent=2))
+
+
+def parse_duration(spec: str) -> float:
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)([smhd]?)", spec.strip().lower())
+    if not m:
+        raise argparse.ArgumentTypeError(f"Invalid interval '{spec}' (use e.g. 30m, 6h, 5d)")
+    val = float(m.group(1))
+    unit = m.group(2) or "h"
+    mult = {"s": 1, "m": 60, "h": 3600, "d": 86400}[unit]
+    return val * mult
+
+
+def deploy_once(
+    udid: str | None,
+    debug: bool,
+    no_build: bool,
+    no_launch: bool,
+    min_age_days: float | None = None,
+) -> int:
+    if min_age_days is not None:
+        st = load_state()
+        last = st.get("lastPushEpoch", 0)
+        age_days = (time.time() - last) / 86400.0
+        if age_days < min_age_days:
+            log(
+                f"Skipping: last push was {age_days:.1f}d ago (< {min_age_days:.1f}d threshold).",
+                DIM,
+            )
+            return 0
+
+    device = discover_iphone(udid or DEFAULT_UDID)
+    if device is None:
+        log("No paired physical iPhone currently connected. Plug in your iPhone and retry.", RED)
+        return 2
+
+    target_udid, target_name = device
+    log(f"STILL. → {target_name} ({target_udid})", AMBER)
+
+    mode = "debug" if debug else "release"
+    if not no_build or not APP_BUNDLE.exists():
+        log(f"Building signed iOS {mode} bundle...", IVORY)
+        build_cmd = ["flutter", "build", "ios", f"--{mode}"]
+        res = run_cmd(build_cmd, cwd=PROJECT_DIR, check=False)
+        if res.returncode != 0:
+            log("iOS build failed.", RED)
+            return res.returncode
+
+    log(f"Installing {APP_BUNDLE.name} onto {target_name}...", IVORY)
+    ins = run_cmd(
+        ["xcrun", "devicectl", "device", "install", "app", "--device", target_udid, str(APP_BUNDLE)],
+        check=False,
+    )
+    if ins.returncode != 0:
+        log("Install failed (make sure iPhone is unlocked & trusted).", RED)
+        return ins.returncode
+
+    if not no_launch:
+        log(f"Launching {BUNDLE_ID}...", IVORY)
+        run_cmd(
+            [
+                "xcrun",
+                "devicectl",
+                "device",
+                "process",
+                "launch",
+                "--terminate-existing",
+                "--device",
+                target_udid,
+                BUNDLE_ID,
+            ],
+            check=False,
+        )
+
+    save_state(target_udid, target_name, mode)
+    log(f"✓ STILL. deployed cleanly to {target_name}.", GREEN)
+    return 0
+
+
+def install_agent(refresh_days: float) -> int:
+    AGENT_PLIST.parent.mkdir(parents=True, exist_ok=True)
+    script_path = str(Path(__file__).resolve())
+    # Ensure flutter/homebrew/xcode tools are on PATH inside launchd
+    path_env = "/opt/homebrew/share/flutter/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+    plist = {
+        "Label": AGENT_LABEL,
+        "ProgramArguments": [
+            "/usr/bin/env",
+            "python3",
+            script_path,
+            "--no-launch",
+            "--if-older-than-days",
+            str(refresh_days),
+        ],
+        "EnvironmentVariables": {"PATH": path_env},
+        "StartInterval": 21600,  # check every 6 hours; only rebuilds if >= refresh_days old
+        "RunAtLoad": False,
+        "StandardOutPath": str(AGENT_LOG),
+        "StandardErrorPath": str(AGENT_LOG),
+    }
+    with open(AGENT_PLIST, "wb") as f:
+        plistlib.dump(plist, f)
+
+    uid = str(os.getuid())
+    subprocess.run(["launchctl", "bootout", f"gui/{uid}", str(AGENT_PLIST)], capture_output=True)
+    res = subprocess.run(["launchctl", "bootstrap", f"gui/{uid}", str(AGENT_PLIST)], capture_output=True, text=True)
+    if res.returncode != 0:
+        log(f"launchctl warning: {res.stderr.strip()}", RED)
+    log(f"✓ Installed LaunchAgent {AGENT_LABEL}", GREEN)
+    log(f"  Checks every 6h; auto-refreshes STILL. on iPhone whenever >= {refresh_days:g} days since last push.", DIM)
+    log(f"  Logs: {AGENT_LOG}", DIM)
+    return 0
+
+
+def uninstall_agent() -> int:
+    uid = str(os.getuid())
+    subprocess.run(["launchctl", "bootout", f"gui/{uid}", str(AGENT_PLIST)], capture_output=True)
+    if AGENT_PLIST.exists():
+        AGENT_PLIST.unlink()
+    log(f"✓ Removed LaunchAgent {AGENT_LABEL}", GREEN)
+    return 0
+
+
+def show_status() -> int:
+    dev = discover_iphone(DEFAULT_UDID)
+    st = load_state()
+    print(f"{AMBER}STILL. iPhone Deployer{RESET}")
+    print(f"  Project:     {PROJECT_DIR}")
+    print(f"  Bundle ID:   {BUNDLE_ID}")
+    print(f"  Device:      {f'{dev[1]} ({dev[0]})' if dev else 'Not connected'}")
+    if st.get("lastPushIso"):
+        age_h = (time.time() - st.get("lastPushEpoch", 0)) / 3600.0
+        print(f"  Last Push:   {st['lastPushIso']} ({age_h:.1f}h ago, {st.get('mode', '?')})")
+    else:
+        print("  Last Push:   Never")
+    print(f"  LaunchAgent: {'Installed' if AGENT_PLIST.exists() else 'Not installed'} ({AGENT_PLIST})")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog="still-iphone",
+        description="Build, sign, install, and auto-refresh STILL. on your connected iPhone.",
+    )
+    parser.add_argument("--udid", default=None, help="Target iPhone UDID (auto-detected by default)")
+    parser.add_argument("--debug", action="store_true", help="Build debug instead of release")
+    parser.add_argument("--no-build", action="store_true", help="Reinstall existing build without recompiling")
+    parser.add_argument("--no-launch", action="store_true", help="Install without launching the app")
+    parser.add_argument("--loop", type=parse_duration, default=None, help="Repeat automatically every interval (e.g. 6h, 5d)")
+    parser.add_argument("--if-older-than-days", type=float, default=None, help="Only push if last push was >= N days ago")
+    parser.add_argument("--install-agent", action="store_true", help="Install macOS LaunchAgent (auto-refresh every 5 days)")
+    parser.add_argument("--refresh-days", type=float, default=5.0, help="Days between automatic LaunchAgent refreshes (default: 5)")
+    parser.add_argument("--uninstall-agent", action="store_true", help="Remove the macOS LaunchAgent")
+    parser.add_argument("--status", action="store_true", help="Show device, last push, and agent status")
+    args = parser.parse_args()
+
+    if args.status:
+        return show_status()
+    if args.install_agent:
+        return install_agent(args.refresh_days)
+    if args.uninstall_agent:
+        return uninstall_agent()
+
+    if args.loop:
+        log(f"Auto-push loop active (interval: {args.loop/3600:.2f}h). Press Ctrl+C to stop.", AMBER)
+        try:
+            while True:
+                deploy_once(args.udid, args.debug, args.no_build, args.no_launch)
+                log(f"Next push in {args.loop/3600:.2f}h...", DIM)
+                time.sleep(args.loop)
+        except KeyboardInterrupt:
+            log("Stopped.", DIM)
+            return 0
+
+    return deploy_once(
+        udid=args.udid,
+        debug=args.debug,
+        no_build=args.no_build,
+        no_launch=args.no_launch,
+        min_age_days=args.if_older_than_days,
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main())
