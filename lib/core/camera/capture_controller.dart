@@ -1,0 +1,919 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:isolate';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import '../color/lut_manager.dart';
+import '../film/pixel_pipeline.dart';
+import '../film/recipe.dart';
+import '../frame/frame_renderer.dart';
+import '../frame/frame_settings.dart';
+import '../storage/film_roll_store.dart';
+import '../storage/recipe_store.dart';
+import '../storage/settings_store.dart';
+import 'camera_capabilities.dart';
+import 'camera_events.dart';
+import 'frame_analysis.dart';
+import 'native_camera.dart';
+
+enum FlashMode { off, auto, on }
+
+/// Central controller for the STILL. camera session, manual controls, live LUT
+/// pipeline, full-resolution capture queue, and non-destructive reprocessing.
+class CameraController extends ChangeNotifier {
+  final NativeCameraBridge bridge;
+  final LutManager lutManager;
+  final RecipeStore recipeStore;
+  final FilmRollStore filmRollStore;
+  final SettingsStore settingsStore;
+
+  PermissionStatusInfo permission =
+      const PermissionStatusInfo(camera: 'notDetermined', photoAdd: 'notDetermined');
+  DeviceCameraCapabilities? capabilities;
+  CameraLensInfo? activeLens;
+  PreviewSessionInfo? preview;
+
+  bool initialized = false;
+  bool starting = false;
+  bool capturing = false;
+  int processingCount = 0;
+  String? errorMessage;
+  String? statusBanner;
+
+  // Shooting state
+  ShootingMode mode = ShootingMode.film;
+  late FilmRecipe activeRecipe;
+  String? activeImportedLutId;
+  FlashMode flashMode = FlashMode.off;
+  int timerSeconds = 0; // 0, 3, 10
+  int timerCountdown = 0;
+
+  // Manual controls state
+  bool manualExposure = false;
+  double manualIso = 100;
+  int manualExposureNs = 4000000; // 1/250s
+  double exposureBias = 0.0;
+  bool manualFocus = false;
+  double manualFocusDistance = 0.5;
+  bool manualWb = false;
+  double manualKelvin = 5500;
+  double manualTint = 0;
+  bool aeAfLocked = false;
+  double zoom = 1.0;
+
+  // Live telemetry from EventChannel
+  ExposureTelemetryEvent telemetry = const ExposureTelemetryEvent();
+  LevelEvent level = const LevelEvent(roll: 0, pitch: 0);
+  int uiRotationDegrees = 0;
+  String focusState = 'focused';
+  String thermalState = 'nominal';
+  bool lowStorageWarning = false;
+  FrameAnalysisResult? analysis;
+  Offset? focusPoint; // normalised 0..1
+
+  StreamSubscription<CameraEvent>? _eventSub;
+  Timer? _focusReticleTimer;
+  Timer? _bannerTimer;
+  Timer? _countdownTimer;
+  Future<void> _processingQueue = Future<void>.value();
+  String? _lastUploadedLutKey;
+
+  CameraController({
+    required this.bridge,
+    required this.lutManager,
+    required this.recipeStore,
+    required this.filmRollStore,
+    required this.settingsStore,
+  }) {
+    activeRecipe = recipeStore.byId(settingsStore.settings.lastRecipeId) ??
+        recipeStore.builtInRecipes.first;
+    mode = settingsStore.settings.lastMode;
+  }
+
+  Future<void> init() async {
+    starting = true;
+    errorMessage = null;
+    notifyListeners();
+    try {
+      permission = await bridge.getPermissionStatus();
+      if (!permission.cameraGranted && !permission.cameraDenied) {
+        permission = await bridge.requestPermission();
+      }
+      if (!permission.cameraGranted) {
+        starting = false;
+        initialized = true;
+        notifyListeners();
+        return;
+      }
+
+      capabilities = await bridge.getCapabilities();
+      final lens = capabilities!.defaultBack ?? capabilities!.cameras.firstOrNull;
+      if (lens == null) {
+        errorMessage = 'No physical camera was detected on this device.';
+        starting = false;
+        initialized = true;
+        notifyListeners();
+        return;
+      }
+
+      _eventSub ??= bridge.events.listen(_onEvent, onError: (_) {});
+      await _checkDeviceStatus();
+      await selectLens(lens);
+      initialized = true;
+    } on PlatformException catch (e) {
+      errorMessage = e.message ?? e.code;
+    } catch (e) {
+      errorMessage = e.toString();
+    } finally {
+      starting = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> retryPermission() async {
+    permission = await bridge.requestPermission();
+    notifyListeners();
+    if (permission.cameraGranted) {
+      await init();
+    }
+  }
+
+  Future<void> openSystemSettings() => bridge.openSettings();
+
+  Future<void> _checkDeviceStatus() async {
+    try {
+      final st = await bridge.getDeviceStatus();
+      thermalState = st.thermal;
+      lowStorageWarning = st.isStorageLow;
+      if (st.isStorageCritical) {
+        showBanner('Storage nearly full — free space before shooting.');
+      }
+    } catch (_) {}
+  }
+
+  String _resolvedPreviewQuality() {
+    final pref = settingsStore.settings.previewQuality;
+    if (pref != 'auto') return pref;
+    if (thermalState == 'serious' || thermalState == 'critical') return 'low';
+    if (thermalState == 'fair') return 'balanced';
+    return 'balanced'; // Optimal 30 FPS target for iPhone SE 2020 & Galaxy S21
+  }
+
+  Future<void> selectLens(CameraLensInfo lens) async {
+    starting = true;
+    errorMessage = null;
+    notifyListeners();
+    try {
+      activeLens = lens;
+      manualIso = manualIso.clamp(lens.minIso, lens.maxIso);
+      manualExposureNs =
+          manualExposureNs.clamp(lens.minExposureNs, lens.maxExposureNs);
+      exposureBias =
+          exposureBias.clamp(lens.exposureBiasMin, lens.exposureBiasMax);
+      manualKelvin = manualKelvin.clamp(lens.kelvinMin, lens.kelvinMax);
+      if (!lens.manualExposure) manualExposure = false;
+      if (!lens.manualFocus) manualFocus = false;
+      if (!lens.manualWhiteBalance) manualWb = false;
+      if (!lens.flash) flashMode = FlashMode.off;
+      aeAfLocked = false;
+      zoom = 1.0;
+
+      preview = await bridge.start(
+        cameraId: lens.id,
+        quality: _resolvedPreviewQuality(),
+      );
+      _lastUploadedLutKey = null;
+      await syncLutToPreview();
+      await _applyAllControls();
+    } on PlatformException catch (e) {
+      errorMessage = e.message ?? e.code;
+    } finally {
+      starting = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> flipCamera() async {
+    final caps = capabilities;
+    final cur = activeLens;
+    if (caps == null || cur == null) return;
+    final target = cur.isFront ? caps.defaultBack : caps.defaultFront;
+    if (target == null) return;
+    _haptic(HapticFeedback.selectionClick);
+    await selectLens(target);
+  }
+
+  Future<void> pauseSession() async {
+    try {
+      await bridge.stop();
+    } catch (_) {}
+    preview = null;
+    notifyListeners();
+  }
+
+  Future<void> resumeSession() async {
+    if (!permission.cameraGranted) return;
+    final lens = activeLens ?? capabilities?.defaultBack;
+    if (lens != null && preview == null && !starting) {
+      await selectLens(lens);
+    }
+  }
+
+  // ------------------------------------------------------------- shooting mode
+  Future<void> setShootingMode(ShootingMode m) async {
+    if (mode == m) return;
+    mode = m;
+    _haptic(HapticFeedback.selectionClick);
+    if (m != ShootingMode.manual) {
+      manualExposure = false;
+      manualFocus = false;
+      manualWb = false;
+      await _applyAllControls();
+    }
+    await settingsStore.update((s) => s.copyWith(lastMode: m));
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------- recipe & LUT
+  Future<void> selectRecipe(FilmRecipe recipe, {String? importedLutId}) async {
+    activeRecipe = recipe;
+    activeImportedLutId = importedLutId;
+    _haptic(HapticFeedback.selectionClick);
+    await settingsStore.update((s) => s.copyWith(lastRecipeId: recipe.id));
+    notifyListeners();
+    await syncLutToPreview();
+  }
+
+  Future<void> updateActiveRecipe(FilmRecipe updated) async {
+    activeRecipe = updated;
+    notifyListeners();
+    await syncLutToPreview();
+  }
+
+  Future<void> syncLutToPreview() async {
+    if (preview == null) return;
+    final vig = VignetteParams.fromRecipe(activeRecipe);
+    final key =
+        '${activeRecipe.colorKey}|$activeImportedLutId|${vig.strength.toStringAsFixed(3)}';
+    if (key == _lastUploadedLutKey) return;
+    _lastUploadedLutKey = key;
+    try {
+      final lut = await lutManager.resolveLut(
+        activeRecipe,
+        importedLutId: activeImportedLutId,
+      );
+      await bridge.setLut(
+        lut: lut,
+        vignette: vig.strength,
+        vignetteFeather: vig.feather,
+        enabled: true,
+      );
+    } catch (_) {}
+  }
+
+  // ----------------------------------------------------------- manual controls
+  Future<void> _applyAllControls() async {
+    final lens = activeLens;
+    if (lens == null || preview == null) return;
+    try {
+      await bridge.setControls(
+        exposureMode: (manualExposure && lens.manualExposure) ? 'manual' : 'auto',
+        iso: (manualExposure && lens.manualExposure) ? manualIso : null,
+        exposureNs:
+            (manualExposure && lens.manualExposure) ? manualExposureNs : null,
+        exposureBias: (!manualExposure) ? exposureBias : null,
+        focusMode: (manualFocus && lens.manualFocus) ? 'manual' : 'auto',
+        focusDistance:
+            (manualFocus && lens.manualFocus) ? manualFocusDistance : null,
+        wbMode: (manualWb && lens.manualWhiteBalance) ? 'manual' : 'auto',
+        kelvin: (manualWb && lens.manualWhiteBalance) ? manualKelvin : null,
+        tint: (manualWb && lens.manualWhiteBalance) ? manualTint : null,
+        zoom: zoom,
+      );
+    } catch (_) {}
+  }
+
+  Future<void> setManualIso(double iso) async {
+    final lens = activeLens;
+    if (lens == null || !lens.manualExposure) return;
+    manualExposure = true;
+    manualIso = iso.clamp(lens.minIso, lens.maxIso);
+    notifyListeners();
+    await bridge.setControls(
+      exposureMode: 'manual',
+      iso: manualIso,
+      exposureNs: manualExposureNs,
+    );
+  }
+
+  Future<void> setManualShutterNs(int ns) async {
+    final lens = activeLens;
+    if (lens == null || !lens.manualExposure) return;
+    manualExposure = true;
+    manualExposureNs = ns.clamp(lens.minExposureNs, lens.maxExposureNs);
+    notifyListeners();
+    await bridge.setControls(
+      exposureMode: 'manual',
+      iso: manualIso,
+      exposureNs: manualExposureNs,
+    );
+  }
+
+  Future<void> setAutoExposure() async {
+    manualExposure = false;
+    notifyListeners();
+    await bridge.setControls(exposureMode: 'auto', exposureBias: exposureBias);
+  }
+
+  Future<void> setExposureBias(double ev) async {
+    final lens = activeLens;
+    if (lens == null) return;
+    manualExposure = false;
+    exposureBias = ev.clamp(lens.exposureBiasMin, lens.exposureBiasMax);
+    notifyListeners();
+    await bridge.setControls(exposureMode: 'auto', exposureBias: exposureBias);
+  }
+
+  Future<void> setManualFocus(double distance01) async {
+    final lens = activeLens;
+    if (lens == null || !lens.manualFocus) return;
+    manualFocus = true;
+    manualFocusDistance = distance01.clamp(0.0, 1.0);
+    notifyListeners();
+    await bridge.setControls(
+      focusMode: 'manual',
+      focusDistance: manualFocusDistance,
+    );
+  }
+
+  Future<void> setAutoFocus() async {
+    manualFocus = false;
+    notifyListeners();
+    await bridge.setControls(focusMode: 'auto');
+  }
+
+  Future<void> setManualWhiteBalance({double? kelvin, double? tint}) async {
+    final lens = activeLens;
+    if (lens == null || !lens.manualWhiteBalance) return;
+    manualWb = true;
+    if (kelvin != null) {
+      manualKelvin = kelvin.clamp(lens.kelvinMin, lens.kelvinMax);
+    }
+    if (tint != null) {
+      manualTint = tint.clamp(-100.0, 100.0);
+    }
+    notifyListeners();
+    await bridge.setControls(
+      wbMode: 'manual',
+      kelvin: manualKelvin,
+      tint: manualTint,
+    );
+  }
+
+  Future<void> setAutoWhiteBalance() async {
+    manualWb = false;
+    notifyListeners();
+    await bridge.setControls(wbMode: 'auto');
+  }
+
+  Future<void> tapFocus(double nx, double ny, {bool lock = false}) async {
+    if (preview == null) return;
+    manualFocus = false;
+    aeAfLocked = lock;
+    focusPoint = Offset(nx.clamp(0.0, 1.0), ny.clamp(0.0, 1.0));
+    _haptic(lock ? HapticFeedback.mediumImpact : HapticFeedback.lightImpact);
+    notifyListeners();
+    _focusReticleTimer?.cancel();
+    if (!lock) {
+      _focusReticleTimer = Timer(const Duration(seconds: 2), () {
+        focusPoint = null;
+        notifyListeners();
+      });
+    }
+    try {
+      await bridge.tapToFocus(x: nx, y: ny, lock: lock);
+    } catch (_) {}
+  }
+
+  Future<void> toggleAeAfLock() async {
+    aeAfLocked = !aeAfLocked;
+    _haptic(HapticFeedback.selectionClick);
+    notifyListeners();
+    try {
+      await bridge.setAeAfLock(aeAfLocked);
+    } catch (_) {}
+  }
+
+  void cycleFlash() {
+    if (activeLens?.flash != true) return;
+    flashMode = switch (flashMode) {
+      FlashMode.off => FlashMode.auto,
+      FlashMode.auto => FlashMode.on,
+      FlashMode.on => FlashMode.off,
+    };
+    _haptic(HapticFeedback.selectionClick);
+    notifyListeners();
+  }
+
+  void cycleTimer() {
+    timerSeconds = switch (timerSeconds) {
+      0 => 3,
+      3 => 10,
+      _ => 0,
+    };
+    _haptic(HapticFeedback.selectionClick);
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------------ capture
+  Future<void> triggerShutter() async {
+    if (capturing || preview == null) return;
+
+    // Self-timer countdown if set
+    if (timerSeconds > 0 && timerCountdown == 0) {
+      timerCountdown = timerSeconds;
+      notifyListeners();
+      _countdownTimer?.cancel();
+      _countdownTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+        timerCountdown--;
+        _haptic(HapticFeedback.lightImpact);
+        notifyListeners();
+        if (timerCountdown <= 0) {
+          t.cancel();
+          _executeCapture();
+        }
+      });
+      return;
+    }
+
+    await _executeCapture();
+  }
+
+  void cancelTimer() {
+    _countdownTimer?.cancel();
+    timerCountdown = 0;
+    notifyListeners();
+  }
+
+  Future<void> _executeCapture() async {
+    final lens = activeLens;
+    if (lens == null) return;
+    final st = await bridge.getDeviceStatus();
+    if (st.isStorageCritical) {
+      showBanner('Not enough storage to save photograph.');
+      return;
+    }
+
+    capturing = true;
+    notifyListeners();
+    _haptic(HapticFeedback.heavyImpact);
+    if (settingsStore.settings.shutterSound) {
+      bridge.playShutterSound().catchError((_) {});
+    }
+
+    final recipeSnapshot = activeRecipe;
+    final importedLutSnapshot = activeImportedLutId;
+    final settingsSnapshot = settingsStore.settings;
+    final useHeif = settingsSnapshot.captureFormat == 'heif' && lens.heif;
+    final wantRaw = settingsSnapshot.captureRaw;
+    final frameNumber = filmRollStore.nextFrameNumber;
+    final rollNumber = filmRollStore.currentRollNumber;
+    final virtualLimit = settingsSnapshot.virtualRoll.limit;
+
+    try {
+      final captureDir = Directory(
+        '${filmRollStore.photosDir.path}/still_${DateTime.now().millisecondsSinceEpoch}',
+      );
+      await captureDir.create(recursive: true);
+
+      final nativeRes = await bridge.capture(
+        dir: captureDir.path,
+        format: useHeif ? 'heif' : 'jpeg',
+        raw: wantRaw,
+        flash: flashMode.name,
+        mirrorFront: settingsSnapshot.mirrorFront,
+        quality: 0.96,
+      );
+
+      if (nativeRes.rawFallbackReason != null && wantRaw) {
+        showBanner('RAW unavailable: ${nativeRes.rawFallbackReason}');
+      }
+
+      // Queue background processing so the user can keep shooting immediately.
+      processingCount++;
+      notifyListeners();
+
+      _processingQueue = _processingQueue.then((_) async {
+        try {
+          await _processCapturedPhoto(
+            captureDir: captureDir,
+            nativeRes: nativeRes,
+            recipe: recipeSnapshot,
+            importedLutId: importedLutSnapshot,
+            settings: settingsSnapshot,
+            frameNumber: frameNumber,
+            rollNumber: rollNumber,
+            virtualLimit: virtualLimit,
+          );
+        } catch (e) {
+          showBanner('Processing failed: $e');
+        } finally {
+          processingCount = (processingCount - 1).clamp(0, 999);
+          notifyListeners();
+        }
+      });
+    } on PlatformException catch (e) {
+      showBanner('Capture failed: ${e.message ?? e.code}');
+    } catch (e) {
+      showBanner('Capture failed: $e');
+    } finally {
+      capturing = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _processCapturedPhoto({
+    required Directory captureDir,
+    required NativeCaptureResult nativeRes,
+    required FilmRecipe recipe,
+    required String? importedLutId,
+    required AppSettings settings,
+    required int frameNumber,
+    required int rollNumber,
+    required int? virtualLimit,
+  }) async {
+    final decoded = await bridge.decodeUpright(path: nativeRes.originalPath);
+    final rawFile = File(decoded.rawPath);
+    try {
+      final rgba = await rawFile.readAsBytes();
+      final lut = await lutManager.resolveLut(recipe, importedLutId: importedLutId);
+      final crop = recipe.aspect.cropRect(decoded.width, decoded.height);
+      final qualityScale =
+          (thermalState == 'critical') ? 0.4 : (thermalState == 'serious' ? 0.8 : 1.0);
+
+      final job = PixelJob.build(
+        rgba: rgba,
+        width: decoded.width,
+        height: decoded.height,
+        crop: crop,
+        lut: lut,
+        recipe: recipe,
+        seed: nativeRes.meta.dateTime.millisecondsSinceEpoch & 0x7FFFFFFF,
+        qualityScale: qualityScale,
+      );
+
+      // Run heavy full-resolution pixel pipeline in a background isolate.
+      final processedRgba = await Isolate.run(() => runPixelJob(job));
+
+      final ext = nativeRes.format == 'heif' ? 'heic' : 'jpg';
+      final mime = nativeRes.format == 'heif' ? 'image/heif' : 'image/jpeg';
+      final unframedPath = '${captureDir.path}/processed.$ext';
+      final softwareTag = 'STILL. · ${recipe.name}';
+
+      // Apply default signature if frame signature is blank
+      final effectiveFrame = recipe.frame.signature.isEmpty
+          ? recipe.frame.copyWith(signature: settings.defaultSignature)
+          : recipe.frame;
+
+      String finalProcessedPath = unframedPath;
+      String? framedPath;
+      int finalW = crop.w;
+      int finalH = crop.h;
+
+      if (effectiveFrame.isClean) {
+        await _encodeBuffer(
+          rgba: processedRgba,
+          width: crop.w,
+          height: crop.h,
+          format: nativeRes.format,
+          exifSourcePath: nativeRes.originalPath,
+          outPath: unframedPath,
+          software: softwareTag,
+        );
+      } else {
+        // Render full-resolution frame (never cropping the photo)
+        final framed = await FrameRenderer.renderFullRes(
+          rgba: processedRgba,
+          width: crop.w,
+          height: crop.h,
+          settings: effectiveFrame,
+          metadata: nativeRes.meta,
+          recipeName: recipe.name,
+          frameNumber: frameNumber,
+        );
+        finalW = framed.width;
+        finalH = framed.height;
+
+        if (settings.saveBothFramedAndUnframed) {
+          await _encodeBuffer(
+            rgba: processedRgba,
+            width: crop.w,
+            height: crop.h,
+            format: nativeRes.format,
+            exifSourcePath: nativeRes.originalPath,
+            outPath: unframedPath,
+            software: softwareTag,
+          );
+          framedPath = '${captureDir.path}/framed.$ext';
+          await _encodeBuffer(
+            rgba: framed.rgba,
+            width: framed.width,
+            height: framed.height,
+            format: nativeRes.format,
+            exifSourcePath: nativeRes.originalPath,
+            outPath: framedPath,
+            software: softwareTag,
+          );
+        } else {
+          await _encodeBuffer(
+            rgba: framed.rgba,
+            width: framed.width,
+            height: framed.height,
+            format: nativeRes.format,
+            exifSourcePath: nativeRes.originalPath,
+            outPath: unframedPath,
+            software: softwareTag,
+          );
+        }
+      }
+
+      // Build lightweight thumbnail (max 420px) for fast Film Roll scrolling
+      final thumbPath =
+          '${filmRollStore.thumbsDir.path}/${captureDir.uri.pathSegments.where((s) => s.isNotEmpty).last}.jpg';
+      await _generateThumbnail(
+        sourcePath: framedPath ?? finalProcessedPath,
+        outPath: thumbPath,
+      );
+
+      // Save to system photo library if enabled
+      if (settings.autoSaveToLibrary) {
+        if (framedPath != null && settings.saveBothFramedAndUnframed) {
+          await bridge.saveToLibrary(
+            path: unframedPath,
+            mime: mime,
+            rawDngPath: nativeRes.rawPath,
+          );
+          await bridge.saveToLibrary(path: framedPath, mime: mime);
+        } else {
+          await bridge.saveToLibrary(
+            path: framedPath ?? finalProcessedPath,
+            mime: mime,
+            rawDngPath: nativeRes.rawPath,
+          );
+        }
+      }
+
+      final entry = FilmPhotoEntry(
+        id: 'photo_${DateTime.now().microsecondsSinceEpoch}',
+        capturedAt: nativeRes.meta.dateTime,
+        metadata: nativeRes.meta,
+        recipe: recipe,
+        frameSettings: effectiveFrame,
+        originalPath: nativeRes.originalPath,
+        processedPath: finalProcessedPath,
+        framedPath: framedPath,
+        rawPath: nativeRes.rawPath,
+        thumbnailPath: thumbPath,
+        rawFallbackReason: nativeRes.rawFallbackReason,
+        width: finalW,
+        height: finalH,
+        frameNumber: frameNumber,
+        rollNumber: rollNumber,
+      );
+
+      await filmRollStore.addEntry(entry, virtualRollLimit: virtualLimit);
+
+      if (!settings.retainOriginal) {
+        final orig = File(nativeRes.originalPath);
+        if (await orig.exists()) {
+          // Keep original only if user opted into retaining originals
+          await orig.delete().catchError((_) => orig);
+        }
+      }
+    } finally {
+      if (await rawFile.exists()) {
+        await rawFile.delete().catchError((_) => rawFile);
+      }
+    }
+  }
+
+  /// Non-destructively reprocesses an existing Film Roll entry from its
+  /// retained full-resolution original with a new [recipe] and/or [frame].
+  Future<FilmPhotoEntry> reprocessEntry(
+    FilmPhotoEntry entry, {
+    FilmRecipe? newRecipe,
+    FrameSettings? newFrame,
+  }) async {
+    if (!entry.hasOriginal) {
+      throw StateError('Original file is not retained for this photograph.');
+    }
+    final recipe = newRecipe ?? entry.recipe;
+    final frame = newFrame ?? entry.frameSettings;
+    final decoded = await bridge.decodeUpright(path: entry.originalPath);
+    final rawFile = File(decoded.rawPath);
+    try {
+      final rgba = await rawFile.readAsBytes();
+      final lut = await lutManager.resolveLut(recipe);
+      final crop = recipe.aspect.cropRect(decoded.width, decoded.height);
+      final job = PixelJob.build(
+        rgba: rgba,
+        width: decoded.width,
+        height: decoded.height,
+        crop: crop,
+        lut: lut,
+        recipe: recipe,
+        seed: entry.capturedAt.millisecondsSinceEpoch & 0x7FFFFFFF,
+      );
+      final processedRgba = await Isolate.run(() => runPixelJob(job));
+
+      final parentDir = File(entry.processedPath).parent.path;
+      final stamp = DateTime.now().millisecondsSinceEpoch;
+      final outPath = '$parentDir/reprocessed_$stamp.jpg';
+      final softwareTag = 'STILL. · ${recipe.name}';
+
+      int finalW = crop.w;
+      int finalH = crop.h;
+
+      if (frame.isClean) {
+        await _encodeBuffer(
+          rgba: processedRgba,
+          width: crop.w,
+          height: crop.h,
+          format: 'jpeg',
+          exifSourcePath: entry.originalPath,
+          outPath: outPath,
+          software: softwareTag,
+        );
+      } else {
+        final framed = await FrameRenderer.renderFullRes(
+          rgba: processedRgba,
+          width: crop.w,
+          height: crop.h,
+          settings: frame,
+          metadata: entry.metadata,
+          recipeName: recipe.name,
+          frameNumber: entry.frameNumber,
+        );
+        finalW = framed.width;
+        finalH = framed.height;
+        await _encodeBuffer(
+          rgba: framed.rgba,
+          width: framed.width,
+          height: framed.height,
+          format: 'jpeg',
+          exifSourcePath: entry.originalPath,
+          outPath: outPath,
+          software: softwareTag,
+        );
+      }
+
+      final thumbPath = '${filmRollStore.thumbsDir.path}/thumb_$stamp.jpg';
+      await _generateThumbnail(sourcePath: outPath, outPath: thumbPath);
+
+      final updated = entry.copyWith(
+        recipe: recipe,
+        frameSettings: frame,
+        processedPath: outPath,
+        framedPath: null,
+        thumbnailPath: thumbPath,
+        width: finalW,
+        height: finalH,
+      );
+      await filmRollStore.updateEntry(updated);
+      return updated;
+    } finally {
+      if (await rawFile.exists()) {
+        await rawFile.delete().catchError((_) => rawFile);
+      }
+    }
+  }
+
+  Future<void> _encodeBuffer({
+    required Uint8List rgba,
+    required int width,
+    required int height,
+    required String format,
+    required String exifSourcePath,
+    required String outPath,
+    required String software,
+  }) async {
+    final tmpRaw = File('${outPath}_tmp.rgba');
+    await tmpRaw.writeAsBytes(rgba, flush: true);
+    try {
+      await bridge.encodeImage(
+        rawPath: tmpRaw.path,
+        width: width,
+        height: height,
+        format: format,
+        quality: 0.94,
+        exifSourcePath: exifSourcePath,
+        outPath: outPath,
+        software: software,
+      );
+    } finally {
+      if (await tmpRaw.exists()) {
+        await tmpRaw.delete().catchError((_) => tmpRaw);
+      }
+    }
+  }
+
+  Future<void> _generateThumbnail({
+    required String sourcePath,
+    required String outPath,
+  }) async {
+    try {
+      final dec = await bridge.decodeUpright(path: sourcePath, maxDimension: 420);
+      try {
+        await bridge.encodeImage(
+          rawPath: dec.rawPath,
+          width: dec.width,
+          height: dec.height,
+          format: 'jpeg',
+          quality: 0.82,
+          outPath: outPath,
+          software: 'STILL.',
+        );
+      } finally {
+        final f = File(dec.rawPath);
+        if (await f.exists()) await f.delete().catchError((_) => f);
+      }
+    } catch (_) {}
+  }
+
+  // ------------------------------------------------------------------ events
+  void _onEvent(CameraEvent event) {
+    switch (event) {
+      case ExposureTelemetryEvent():
+        telemetry = event;
+        notifyListeners();
+      case LevelEvent():
+        level = event;
+        notifyListeners();
+      case OrientationEvent():
+        if (uiRotationDegrees != event.degrees) {
+          uiRotationDegrees = event.degrees;
+          notifyListeners();
+        }
+      case FocusStateEvent():
+        final prev = focusState;
+        focusState = event.state;
+        if (prev != 'focused' && event.state == 'focused') {
+          _haptic(HapticFeedback.selectionClick);
+        }
+        notifyListeners();
+      case ThermalStateEvent():
+        thermalState = event.state;
+        if (thermalState == 'serious' || thermalState == 'critical') {
+          showBanner('Device warm — adaptive preview quality active.');
+        }
+        notifyListeners();
+      case SessionStateEvent():
+        if (event.state == 'interrupted') {
+          showBanner('Camera paused by system.');
+        } else if (event.state == 'error' && event.message != null) {
+          errorMessage = event.message;
+        }
+        notifyListeners();
+      case AnalysisFrameEvent():
+        final s = settingsStore.settings;
+        if (s.showHistogram || s.showZebra || s.showFocusPeaking) {
+          analysis = FrameAnalyzer.analyze(
+            luma: event.luma,
+            width: event.width,
+            height: event.height,
+            computeZebra: s.showZebra,
+            computePeaking: s.showFocusPeaking,
+          );
+          notifyListeners();
+        }
+    }
+  }
+
+  void showBanner(String message) {
+    statusBanner = message;
+    notifyListeners();
+    _bannerTimer?.cancel();
+    _bannerTimer = Timer(const Duration(seconds: 3), () {
+      statusBanner = null;
+      notifyListeners();
+    });
+  }
+
+  void _haptic(Future<void> Function() fn) {
+    if (settingsStore.settings.haptics) {
+      fn();
+    }
+  }
+
+  @override
+  void dispose() {
+    _eventSub?.cancel();
+    _focusReticleTimer?.cancel();
+    _bannerTimer?.cancel();
+    _countdownTimer?.cancel();
+    bridge.stop().catchError((_) {});
+    super.dispose();
+  }
+}

@@ -1,0 +1,25 @@
+# Third-Party Licences
+
+STILL. intentionally keeps its dependency footprint minimal, offline-only, and free of analytics, cloud SDKs, or proprietary camera profiles.
+
+## Direct Flutter Dependencies (`pubspec.yaml`)
+
+| Package | Version Constraint | Licence | Purpose |
+|---|---|---|---|
+| `flutter` | SDK | BSD-3-Clause | Cross-platform UI framework |
+| `cupertino_icons` | `^1.0.8` | MIT | Standard iOS iconography |
+| `path_provider` | `^2.1.6` | BSD-3-Clause | Local application documents & cache directories |
+| `share_plus` | `^13.3.1` | BSD-3-Clause | Native share sheet for photographs and exported recipe JSON |
+| `file_picker` | `^13.6.0` | MIT | Local file selection for `.cube` LUTs and `.json` recipe imports |
+| `image` | `^4.13.1` | MIT | Pure-Dart image utilities (fallback/test support) |
+
+## Native Platform Dependencies
+
+- **iOS:** Apple system frameworks only (`AVFoundation`, `CoreImage`, `CoreMotion`, `CoreMedia`, `ImageIO`, `Metal`, `Photos`, `AudioToolbox`, `UIKit`). No third-party CocoaPods beyond Flutter plugins.
+- **Android:** AndroidX `androidx.exifinterface:exifinterface` (Apache-2.0) + Android SDK system APIs (`android.hardware.camera2`, `android.opengl`, `android.provider.MediaStore`, `android.media.MediaActionSound`).
+
+## Colour Science & Assets
+
+- OKLab colour space equations by Björn Ottosson (public domain / MIT).
+- Fritsch–Carlson monotone cubic interpolation (standard numerical method).
+- All 27 photographic profiles in `lib/core/film/profile_catalog.dart` are original mathematical parameter sets authored for STILL. Manufacturer and film stock names appear only in internal reference documentation (`inspiredBy`) and are not trademarks or proprietary profiles of STILL.
