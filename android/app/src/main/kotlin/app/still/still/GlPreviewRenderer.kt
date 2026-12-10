@@ -197,14 +197,23 @@ class GlPreviewRenderer(
     }
 
     /** rot * mirror about centre; the SurfaceTexture matrix is multiplied in per frame. */
-    private val base = FloatArray(16)
+    private val baseRotated = FloatArray(16)
+    private val baseMirrorOnly = FloatArray(16)
+    private var loggedMatrix = false
 
     private fun buildTexMatrixBase() {
-        Matrix.setIdentityM(base, 0)
-        Matrix.translateM(base, 0, 0.5f, 0.5f, 0f)
-        Matrix.rotateM(base, 0, sensorOrientation.toFloat(), 0f, 0f, 1f)
-        if (mirror) Matrix.scaleM(base, 0, -1f, 1f, 1f)
-        Matrix.translateM(base, 0, -0.5f, -0.5f, 0f)
+        Matrix.setIdentityM(baseRotated, 0)
+        Matrix.translateM(baseRotated, 0, 0.5f, 0.5f, 0f)
+        Matrix.rotateM(baseRotated, 0, sensorOrientation.toFloat(), 0f, 0f, 1f)
+        if (mirror) Matrix.scaleM(baseRotated, 0, -1f, 1f, 1f)
+        Matrix.translateM(baseRotated, 0, -0.5f, -0.5f, 0f)
+
+        Matrix.setIdentityM(baseMirrorOnly, 0)
+        if (mirror) {
+            Matrix.translateM(baseMirrorOnly, 0, 0.5f, 0.5f, 0f)
+            Matrix.scaleM(baseMirrorOnly, 0, -1f, 1f, 1f)
+            Matrix.translateM(baseMirrorOnly, 0, -0.5f, -0.5f, 0f)
+        }
     }
 
     private fun applyLut() {
@@ -241,7 +250,24 @@ class GlPreviewRenderer(
         }
         applyLut()
         st.getTransformMatrix(stMatrix)
-        Matrix.multiplyMM(texMatrix, 0, stMatrix, 0, base, 0)
+        // Some Android Camera2 HALs (e.g. Samsung Galaxy S21) already bake the
+        // 90°/270° sensor rotation into SurfaceTexture's transform matrix
+        // (off-diagonal |m[1]| > |m[0]|). Avoid rotating a second time.
+        val stAlreadyRotated = kotlin.math.abs(stMatrix[1]) > kotlin.math.abs(stMatrix[0])
+        if (!loggedMatrix) {
+            loggedMatrix = true
+            Log.d(
+                TAG,
+                "sensorOrientation=$sensorOrientation mirror=$mirror stAlreadyRotated=$stAlreadyRotated " +
+                    "st=[${stMatrix[0]}, ${stMatrix[1]}, ${stMatrix[4]}, ${stMatrix[5]}]"
+            )
+        }
+        val activeBase = if (stAlreadyRotated && sensorOrientation % 180 == 90) {
+            baseMirrorOnly
+        } else {
+            baseRotated
+        }
+        Matrix.multiplyMM(texMatrix, 0, stMatrix, 0, activeBase, 0)
 
         GLES30.glViewport(0, 0, outWidth, outHeight)
         GLES30.glUseProgram(program)

@@ -78,7 +78,7 @@ class _CameraScreenState extends State<CameraScreen> {
                 _buildShutterDeck(compact: compact),
                 SizedBox(height: compact ? 6 : 10),
                 _buildModeBar(),
-                const SizedBox(height: 4),
+                const SizedBox(height: 8),
               ],
             ),
           ),
