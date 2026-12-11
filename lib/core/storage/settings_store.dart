@@ -39,6 +39,7 @@ class AppSettings {
   final bool showHistogram;
   final bool showZebra;
   final bool showFocusPeaking;
+  final bool cameraExperiences;
   final VirtualRollMode virtualRoll;
   final String defaultSignature;
   final ShootingMode lastMode;
@@ -64,6 +65,7 @@ class AppSettings {
     this.showHistogram = false,
     this.showZebra = false,
     this.showFocusPeaking = false,
+    this.cameraExperiences = true,
     this.virtualRoll = VirtualRollMode.off,
     this.defaultSignature = 'STILL.',
     this.lastMode = ShootingMode.film,
@@ -94,6 +96,7 @@ class AppSettings {
     bool? showHistogram,
     bool? showZebra,
     bool? showFocusPeaking,
+    bool? cameraExperiences,
     VirtualRollMode? virtualRoll,
     String? defaultSignature,
     ShootingMode? lastMode,
@@ -119,6 +122,7 @@ class AppSettings {
     showHistogram: showHistogram ?? this.showHistogram,
     showZebra: showZebra ?? this.showZebra,
     showFocusPeaking: showFocusPeaking ?? this.showFocusPeaking,
+    cameraExperiences: cameraExperiences ?? this.cameraExperiences,
     virtualRoll: virtualRoll ?? this.virtualRoll,
     defaultSignature: defaultSignature ?? this.defaultSignature,
     lastMode: lastMode ?? this.lastMode,
@@ -145,6 +149,7 @@ class AppSettings {
     'showHistogram': showHistogram,
     'showZebra': showZebra,
     'showFocusPeaking': showFocusPeaking,
+    'cameraExperiences': cameraExperiences,
     'virtualRoll': virtualRoll.name,
     'defaultSignature': defaultSignature,
     'lastMode': lastMode.name,
@@ -195,6 +200,8 @@ class AppSettings {
       showHistogram: j['showHistogram'] as bool? ?? d.showHistogram,
       showZebra: j['showZebra'] as bool? ?? d.showZebra,
       showFocusPeaking: j['showFocusPeaking'] as bool? ?? d.showFocusPeaking,
+      cameraExperiences:
+          j['cameraExperiences'] as bool? ?? d.cameraExperiences,
       virtualRoll: VirtualRollMode.values.firstWhere(
         (v) => v.name == j['virtualRoll'],
         orElse: () => d.virtualRoll,

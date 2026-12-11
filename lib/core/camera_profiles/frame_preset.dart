@@ -1,7 +1,7 @@
 import '../frame/frame_settings.dart';
 import 'camera_profile.dart';
 
-/// Named frame presets, including camera-family recommended styles.
+/// Named frame presets covering all camera families and photographic traditions.
 class FramePreset {
   final String id;
   final String name;
@@ -22,7 +22,11 @@ class FramePreset {
   static const String leicaMinimal = 'leica_minimal';
   static const String leicaMonochrome = 'leica_monochrome';
   static const String hasselbladEditorial = 'hasselblad_editorial';
+  static const String hasselbladSquareFineArt = 'hasselblad_square_fine_art';
   static const String hasselbladXpan = 'hasselblad_xpan';
+  static const String mediumFormatWhite = 'medium_format_white';
+  static const String halfFrameBorder = 'half_frame_border';
+  static const String largeFormatGallery = 'large_format_gallery';
   static const String contactFilm = 'contact_film';
   static const String instantPrint = 'instant_print';
 
@@ -57,8 +61,8 @@ class FramePreset {
     ),
     const FramePreset(
       id: fujifilmDate,
-      name: 'Fujifilm Date & Border',
-      subtitle: 'White border + classic orange date back',
+      name: 'Classic Date & Border',
+      subtitle: 'White border + classic orange quartz date back',
       settings: FrameSettings(
         style: FrameStyle.nordicSignature,
         signature: 'STILL.',
@@ -70,7 +74,7 @@ class FramePreset {
     ),
     const FramePreset(
       id: leicaMinimal,
-      name: 'Leica Minimal Ivory',
+      name: 'Minimal Rangefinder',
       subtitle: 'Minimal ivory border & refined serif typography',
       settings: FrameSettings(
         style: FrameStyle.nordicSignature,
@@ -83,8 +87,8 @@ class FramePreset {
     ),
     const FramePreset(
       id: leicaMonochrome,
-      name: 'Leica Dark Border',
-      subtitle: 'Matte black border tailored for monochrome',
+      name: 'Monochrome Dark Border',
+      subtitle: 'Matte black border tailored for black-and-white',
       settings: FrameSettings(
         style: FrameStyle.nordicSignature,
         signature: 'STILL.',
@@ -110,8 +114,38 @@ class FramePreset {
       ),
     ),
     const FramePreset(
+      id: hasselbladSquareFineArt,
+      name: 'Square Fine-Art',
+      subtitle: 'Museum-style square medium-format matte presentation',
+      settings: FrameSettings(
+        style: FrameStyle.editorial,
+        signature: 'STILL.',
+        font: FrameFont.serif,
+        borderScale: 1.25,
+        backgroundColor: 0xFFF5F2EA,
+        showDate: true,
+        showExposure: true,
+        showRecipe: true,
+      ),
+    ),
+    const FramePreset(
+      id: mediumFormatWhite,
+      name: 'Medium-Format White',
+      subtitle: 'Classic 120 gallery white border with clean metadata',
+      settings: FrameSettings(
+        style: FrameStyle.nordicSignature,
+        signature: 'STILL.',
+        font: FrameFont.serif,
+        borderScale: 1.12,
+        backgroundColor: 0xFFF8F6F1,
+        showDate: true,
+        showExposure: true,
+        showRecipe: true,
+      ),
+    ),
+    const FramePreset(
       id: hasselbladXpan,
-      name: 'XPan Panoramic Strip',
+      name: 'Panoramic Editorial',
       subtitle: 'Black film border framed for panoramic 65:24 captures',
       settings: FrameSettings(
         style: FrameStyle.contactSheet,
@@ -124,9 +158,39 @@ class FramePreset {
       ),
     ),
     const FramePreset(
+      id: halfFrameBorder,
+      name: 'Half-Frame Film Strip',
+      subtitle: 'Compact dark rebate with consecutive frame numbering',
+      settings: FrameSettings(
+        style: FrameStyle.contactSheet,
+        signature: 'STILL.',
+        font: FrameFont.mono,
+        borderScale: 0.9,
+        filmEdge: true,
+        showDate: true,
+        showExposure: false,
+        showRecipe: true,
+      ),
+    ),
+    const FramePreset(
+      id: largeFormatGallery,
+      name: 'Large-Format Gallery',
+      subtitle: 'Generous archival off-white mat for 4×5 sheet film',
+      settings: FrameSettings(
+        style: FrameStyle.editorial,
+        signature: 'STILL.',
+        font: FrameFont.serif,
+        borderScale: 1.35,
+        backgroundColor: 0xFFEFECE4,
+        showDate: true,
+        showExposure: true,
+        showRecipe: true,
+      ),
+    ),
+    const FramePreset(
       id: contactFilm,
-      name: 'Black Film Border',
-      subtitle: '35mm contact-sheet border with frame number',
+      name: 'Black Negative Border',
+      subtitle: '35mm contact-sheet border with frame number & rebate',
       settings: FrameSettings(
         style: FrameStyle.contactSheet,
         signature: 'STILL.',

@@ -10,6 +10,7 @@ import '../camera_profiles/camera_manufacturer.dart';
 import '../camera_profiles/camera_profile.dart';
 import '../camera_profiles/capture_configuration.dart';
 import '../camera_profiles/frame_preset.dart';
+import '../camera_profiles/iconic_kits.dart';
 import '../color/lut_manager.dart';
 import '../film/film_profile.dart';
 import '../film/pixel_pipeline.dart';
@@ -113,6 +114,27 @@ class CameraController extends ChangeNotifier {
     activeFilm = recipe.profile;
     await updateActiveRecipe(recipe);
     await rememberKit();
+  }
+
+  /// Applies a curated [IconicKit] in one tap: selects the camera body,
+  /// compatible film stock/profile, native aspect ratio, and recommended frame.
+  Future<void> applyIconicKit(IconicKit kit) async {
+    final camera = kit.camera;
+    await selectCamera(camera);
+    final film = ProfileCatalog.byId(kit.filmId);
+    if (camera.isFilmCompatible(film.id)) {
+      await selectFilm(film);
+    }
+    final frame = FramePreset.byId(kit.framePresetId).settings.copyWith(
+      signature: settingsStore.settings.defaultSignature,
+      styleLabel: camera.frameStyleLabel,
+    );
+    final updated = activeRecipe.copyWith(
+      aspect: kit.aspect,
+      frame: frame,
+    );
+    await updateActiveRecipe(updated);
+    showBanner('${kit.title} · ${camera.shortModelName}');
   }
 
   // Shooting state

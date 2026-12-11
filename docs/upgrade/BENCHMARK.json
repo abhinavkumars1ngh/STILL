@@ -3,7 +3,7 @@
   "sceneSize": "128x96",
   "profiles": 126,
   "renders": 378,
-  "pipelineMedianMs": 91.814,
-  "pipelineP95Ms": 95.929,
+  "pipelineMedianMs": 90.931,
+  "pipelineP95Ms": 95.442,
   "excludes": "JPEG encoding, LUT baking, native preview, full-resolution device capture"
 }

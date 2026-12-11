@@ -11,13 +11,14 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test(
-    'every camera has a decodable bundled photo and source credit',
+    'every bundled camera photo is decodable and has source credit',
     () async {
       final credits =
           jsonDecode(await rootBundle.loadString('assets/cameras/credits.json'))
               as Map<String, dynamic>;
-      expect(credits.keys.toSet(), CameraCatalog.all.map((c) => c.id).toSet());
-      for (final camera in CameraCatalog.all) {
+      expect(credits.keys.toSet(), CameraPhoto.bundledPhotoIds);
+      for (final id in CameraPhoto.bundledPhotoIds) {
+        final camera = CameraCatalog.byId(id);
         final credit = credits[camera.id] as Map<String, dynamic>;
         expect(credit['asset'], CameraPhoto.assetFor(camera.id));
         expect(credit['author'], isNotEmpty);

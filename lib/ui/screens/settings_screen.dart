@@ -62,8 +62,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               ListTile(
-                title: const Text('Camera Kits'),
-                subtitle: const Text('Save and restore complete setups'),
+                title: const Text('Iconic Kits & Saved Setups'),
+                subtitle: const Text(
+                  'Curated heritage kits plus your own saved camera setups',
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.push(
                   context,
@@ -143,6 +145,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 value: s.autoRecommendedFrame,
                 onChanged: (v) =>
                     store.update((c) => c.copyWith(autoRecommendedFrame: v)),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Camera-Specific Viewfinder Guides'),
+                subtitle: const Text(
+                  'Subtle rangefinder framelines, medium-format matte screen & large-format guides',
+                  style: StillText.monoSmall,
+                ),
+                value: s.cameraExperiences,
+                onChanged: (v) =>
+                    store.update((c) => c.copyWith(cameraExperiences: v)),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,

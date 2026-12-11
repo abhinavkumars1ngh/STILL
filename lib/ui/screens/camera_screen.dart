@@ -13,6 +13,7 @@ import '../theme/still_theme.dart';
 import '../widgets/camera_zoom_controls.dart';
 import '../widgets/manual_controls_panel.dart';
 import '../widgets/viewfinder_overlays.dart';
+import 'camera_kits_screen.dart';
 import 'camera_library_screen.dart';
 import 'film_picker_sheet.dart';
 import 'film_roll_screen.dart';
@@ -257,6 +258,20 @@ class _CameraScreenState extends State<CameraScreen> {
               ),
               onPressed: c.cycleFlash,
             ),
+          IconButton(
+            tooltip: 'Iconic Kits',
+            visualDensity: VisualDensity.compact,
+            icon: const Icon(
+              Icons.style_outlined,
+              size: 19,
+              color: StillColors.ivory,
+            ),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => CameraKitsScreen(controller: c),
+              ),
+            ),
+          ),
           IconButton(
             tooltip: 'Full Viewfinder',
             visualDensity: VisualDensity.compact,
@@ -509,6 +524,12 @@ class _CameraScreenState extends State<CameraScreen> {
                                       CustomPaint(
                                         painter: GridOverlayPainter(s.grid),
                                       ),
+                                    if (s.cameraExperiences)
+                                      CustomPaint(
+                                        painter: CameraExperienceOverlayPainter(
+                                          c.activeCamera.experience,
+                                        ),
+                                      ),
                                     if (s.showLevel)
                                       CustomPaint(
                                         painter: SpiritLevelPainter(
@@ -741,30 +762,51 @@ class _CameraScreenState extends State<CameraScreen> {
     );
   }
 
-  // ------------------------------------------------ FUJIFILM · LEICA · HASSELBLAD
+  // ------------------------------------------------ FUJIFILM · LEICA · HASSELBLAD + HERITAGE
   Widget _buildManufacturerRow() {
     final activeMfg = c.activeCamera.manufacturer;
+    final barMakers = <CameraManufacturer>[
+      ...CameraManufacturer.primaryBar,
+      if (!CameraManufacturer.primaryBar.contains(activeMfg)) activeMfg,
+    ];
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: CameraManufacturer.values.map((m) {
-          final active = m == activeMfg;
-          return GestureDetector(
+        children: [
+          ...barMakers.map((m) {
+            final active = m == activeMfg;
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => c.selectManufacturer(m),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                child: Text(
+                  m.upperLabel,
+                  style: StillText.dialLabel.copyWith(
+                    color: active ? StillColors.amber : StillColors.mutedSilver,
+                    fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                  ),
+                ),
+              ),
+            );
+          }),
+          GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => c.selectManufacturer(m),
+            onTap: _openCameraLibraryPopup,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
               child: Text(
-                m.upperLabel,
+                'ALL',
                 style: StillText.dialLabel.copyWith(
-                  color: active ? StillColors.amber : StillColors.mutedSilver,
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+                  color: StillColors.dimSilver,
+                  fontSize: 10.5,
+                  letterSpacing: 1.2,
                 ),
               ),
             ),
-          );
-        }).toList(),
+          ),
+        ],
       ),
     );
   }

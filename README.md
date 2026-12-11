@@ -6,12 +6,12 @@
 <p align="center"><strong>A moment, as you remember it.</strong></p>
 <p align="center">
   A free, offline, privacy-first digital film camera for <strong>iOS 17+</strong> and <strong>Android 10+</strong>.<br/>
-  Native AVFoundation/Metal &amp; Camera2/OpenGL ES 3.0 · 27 Original Film Profiles · Custom Recipes · Signature Borders · Bayer RAW DNG
+  Native AVFoundation/Metal &amp; Camera2/OpenGL ES 3.0 · 191 Heritage Cameras · 126 Film Stocks · 17 Iconic Kits · Signature Borders · Bayer RAW DNG
 </p>
 
 <p align="center">
   <a href="https://github.com/abhinavkumars1ngh/STILL/releases/latest">
-    <img src="https://img.shields.io/badge/Release-v1.2.1-D8AD72?style=for-the-badge&logo=github&logoColor=121210" alt="Latest Release" />
+    <img src="https://img.shields.io/badge/Release-v1.3.0-D8AD72?style=for-the-badge&logo=github&logoColor=121210" alt="Latest Release" />
   </a>
   <img src="https://img.shields.io/badge/iOS-17%2B-121210?style=for-the-badge&logo=apple&logoColor=EAE6DC" alt="iOS 17+" />
   <img src="https://img.shields.io/badge/Android-10%2B%20(API%2029)-121210?style=for-the-badge&logo=android&logoColor=EAE6DC" alt="Android 10+" />
@@ -34,8 +34,8 @@
 
 | Platform | Package | Direct Link | Notes |
 |---|---|---|---|
-| **Android (10+ / API 29+)** | Release APK | [**Download STILL-v1.2.1-android.apk**](https://github.com/abhinavkumars1ngh/STILL/releases/download/v1.2.1/STILL-v1.2.1-android.apk) | Ready to install directly on Android devices (e.g. Samsung Galaxy S21). |
-| **iOS (17+)** | Unsigned IPA | [**Download STILL-v1.2.1-ios-unsigned.ipa**](https://github.com/abhinavkumars1ngh/STILL/releases/download/v1.2.1/STILL-v1.2.1-ios-unsigned.ipa) | Sideload with AltStore / SideStore / Sideloadly, or deploy directly from Xcode with a free Apple ID. |
+| **Android (10+ / API 29+)** | Release APK | [**Download STILL-v1.3.0-android.apk**](https://github.com/abhinavkumars1ngh/STILL/releases/download/v1.3.0/STILL-v1.3.0-android.apk) | Ready to install directly on Android devices (e.g. Samsung Galaxy S21). |
+| **iOS (17+)** | Unsigned IPA | [**Download STILL-v1.3.0-ios-unsigned.ipa**](https://github.com/abhinavkumars1ngh/STILL/releases/download/v1.3.0/STILL-v1.3.0-ios-unsigned.ipa) | Sideload with AltStore / SideStore / Sideloadly, or deploy directly from Xcode with a free Apple ID. |
 | **All Releases** | Release Notes & Checksums | [**View GitHub Releases**](https://github.com/abhinavkumars1ngh/STILL/releases) | Full release history and binary assets. |
 
 ---
@@ -47,7 +47,10 @@ STILL. is built as a genuine **photographic instrument**, not a filter app or ge
 - **Real Native Camera Pipelines** — Swift (`AVFoundation` + `CoreImage`/Metal + `ImageIO` + `PhotoKit` add-only) on iOS and Kotlin (`Camera2` + OpenGL ES 3.0 `GL_TEXTURE_3D` + `DngCreator` + `MediaStore`) on Android. Never screenshots the preview.
 - **Preview ↔ Full-Res Colour Parity** — Live GPU preview and full-resolution background-isolate capture share the exact same 33³ sRGB 3D LUT and radial vignette math.
 - **Optimised for Older Hardware** — Specifically tuned for the **iPhone SE (2020, A13)** and **Samsung Galaxy S21** with adaptive preview quality, thermal-state throttling, and bounded memory.
-- **Actual Camera Photographs** — All 21 camera models have offline photo tiles. Tap a camera photo to enlarge it and see its source credit.
+- **191 Heritage Camera Profiles across 16 Manufacturers** — Explore Hasselblad (including the focal-plane **Hasselblad 205FCC**), Leica, Fujifilm, Mamiya, Pentax, Contax, Yashica, Nikon, Canon, Olympus, Rolleiflex & Rollei, Ricoh, Polaroid, Kodak, Lomography, and Large Format bodies across 13 curated collections. See [CAMERA_PROVENANCE.md](docs/heritage/CAMERA_PROVENANCE.md).
+- **17 Curated Iconic Kits** — One-tap camera + reference lens + compatible film + authentic gate format + border pairings (*The Editorial*, *The Fashion Portrait*, *The Street Photographer*, *The Cinematic Traveller*, *The Square Documentary*, *The Grand Landscape*, and more), plus saveable custom kits.
+- **Authentic Photographic Formats & Optional Viewfinder Guides** — Supports 35mm `3:2`, Half-Frame `24×18`, Medium Format `6×4.5` / `6×6` / `6×7` / `6×8` / `6×9` / `6×12`, XPan `65:24`, Large Format `4×5` / `8×10`, and Polaroid/Instax proportions, with subtle optional rangefinder framelines and medium-format ground-glass guides.
+- **Actual Camera Photographs & Silhouettes** — Bundled offline photographs for the core 21 models (tap to enlarge with credit) and original vector silhouettes with historical provenance for the expanded heritage catalogue.
 - **Real-photo Look Previews** — Bundled offline landscape photograph graded with the capture colour and effects pipeline in camera, film, and recipe previews. Hold a thumbnail to compare the original; tune recipes against a larger photo preview. Border Studio also uses the real photograph. These previews illustrate STILL rendering, not photos shot with the named camera models.
 - **Zero Cloud, Zero Subscriptions, Zero Compromise** — Free forever, works in Airplane Mode, no accounts, no ads, no analytics, no GPS permission requested.
 - **Integrated Film Roll Gallery** — Chronological roll, recipe filtering, favourites, before/after comparison, non-destructive recipe & border reprocessing from retained originals, and an optional 24- or 36-exposure virtual film roll mode.

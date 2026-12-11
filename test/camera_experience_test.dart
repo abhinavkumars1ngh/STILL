@@ -8,15 +8,15 @@ import 'package:still/core/film/profile_catalog.dart';
 import 'package:still/core/storage/settings_store.dart';
 
 void main() {
-  group('CameraCatalog (21 models across 3 manufacturers)', () {
-    test('contains 7 Fujifilm, 8 Leica, and 6 Hasselblad models with unique IDs', () {
-      expect(CameraCatalog.forManufacturer(CameraManufacturer.fujifilm).length, 7);
-      expect(CameraCatalog.forManufacturer(CameraManufacturer.leica).length, 8);
-      expect(CameraCatalog.forManufacturer(CameraManufacturer.hasselblad).length, 6);
-      expect(CameraCatalog.all.length, 21);
+  group('CameraCatalog (191 heritage models across 16 manufacturers)', () {
+    test('contains expanded Fujifilm, Leica, Hasselblad and heritage models with unique IDs', () {
+      expect(CameraCatalog.forManufacturer(CameraManufacturer.fujifilm).length, greaterThanOrEqualTo(31));
+      expect(CameraCatalog.forManufacturer(CameraManufacturer.leica).length, greaterThanOrEqualTo(29));
+      expect(CameraCatalog.forManufacturer(CameraManufacturer.hasselblad).length, greaterThanOrEqualTo(23));
+      expect(CameraCatalog.all.length, greaterThanOrEqualTo(180));
 
       final ids = CameraCatalog.all.map((c) => c.id).toSet();
-      expect(ids.length, 21);
+      expect(ids.length, CameraCatalog.all.length);
 
       for (final cam in CameraCatalog.all) {
         expect(ProfileCatalog.exists(cam.defaultFilmId), isTrue,

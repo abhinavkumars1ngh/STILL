@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/camera/frame_analysis.dart';
+import '../../core/camera_profiles/camera_profile.dart';
 import '../../core/frame/date_stamp_formatter.dart';
 import '../../core/frame/frame_settings.dart';
 import '../../core/metadata/capture_metadata.dart';
@@ -391,4 +392,100 @@ class LiveFramePreviewBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Optional, non-blocking camera-specific viewfinder guides inspired by
+/// rangefinder bright-line framelines, medium-format / TLR ground-glass
+/// matte screens, half-frame masks, and large-format view camera grids.
+class CameraExperienceOverlayPainter extends CustomPainter {
+  final ShootingExperience experience;
+  const CameraExperienceOverlayPainter(this.experience);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (experience == ShootingExperience.standard ||
+        experience == ShootingExperience.pointAndShoot ||
+        experience == ShootingExperience.instant ||
+        experience == ShootingExperience.panoramic) {
+      return;
+    }
+
+    switch (experience) {
+      case ShootingExperience.rangefinder:
+        // Classic bright-line corner brackets + subtle central focus patch
+        final line = Paint()
+          ..color = StillColors.ivory.withValues(alpha: 0.36)
+          ..strokeWidth = 1.0
+          ..style = PaintingStyle.stroke;
+        const inset = 10.0;
+        const arm = 16.0;
+        final l = inset, t = inset, r = size.width - inset, b = size.height - inset;
+        // Top-left
+        canvas.drawLine(Offset(l, t), Offset(l + arm, t), line);
+        canvas.drawLine(Offset(l, t), Offset(l, t + arm), line);
+        // Top-right
+        canvas.drawLine(Offset(r - arm, t), Offset(r, t), line);
+        canvas.drawLine(Offset(r, t), Offset(r, t + arm), line);
+        // Bottom-left
+        canvas.drawLine(Offset(l, b - arm), Offset(l, b), line);
+        canvas.drawLine(Offset(l, b), Offset(l + arm, b), line);
+        // Bottom-right
+        canvas.drawLine(Offset(r - arm, b), Offset(r, b), line);
+        canvas.drawLine(Offset(r, b - arm), Offset(r, b), line);
+        // Subtle rangefinder focusing patch in centre
+        final patch = Paint()
+          ..color = StillColors.amber.withValues(alpha: 0.22)
+          ..strokeWidth = 0.9
+          ..style = PaintingStyle.stroke;
+        canvas.drawRect(
+          Rect.fromCenter(
+            center: Offset(size.width / 2, size.height / 2),
+            width: 24,
+            height: 16,
+          ),
+          patch,
+        );
+      case ShootingExperience.mediumFormat:
+        // Delicate Acute-Matte / ground-glass split-circle & hairlines
+        final p = Paint()
+          ..color = StillColors.ivory.withValues(alpha: 0.20)
+          ..strokeWidth = 0.7
+          ..style = PaintingStyle.stroke;
+        final cx = size.width / 2;
+        final cy = size.height / 2;
+        canvas.drawCircle(Offset(cx, cy), 14, p);
+        canvas.drawLine(Offset(cx - 24, cy), Offset(cx - 14, cy), p);
+        canvas.drawLine(Offset(cx + 14, cy), Offset(cx + 24, cy), p);
+        canvas.drawLine(Offset(cx, cy - 24), Offset(cx, cy - 14), p);
+        canvas.drawLine(Offset(cx, cy + 14), Offset(cx, cy + 24), p);
+      case ShootingExperience.halfFrame:
+        // Subtle vertical centre alignment ticks for half-frame portrait composition
+        final p = Paint()
+          ..color = StillColors.amber.withValues(alpha: 0.32)
+          ..strokeWidth = 1.0;
+        final cx = size.width / 2;
+        canvas.drawLine(Offset(cx, 6), Offset(cx, 16), p);
+        canvas.drawLine(Offset(cx, size.height - 16), Offset(cx, size.height - 6), p);
+      case ShootingExperience.largeFormat:
+        // Ground-glass 4×5 architectural alignment grid (subtle)
+        final p = Paint()
+          ..color = StillColors.ivory.withValues(alpha: 0.16)
+          ..strokeWidth = 0.7;
+        for (var i = 1; i <= 3; i++) {
+          final fx = size.width * (i / 4);
+          final fy = size.height * (i / 4);
+          canvas.drawLine(Offset(fx, 0), Offset(fx, size.height), p);
+          canvas.drawLine(Offset(0, fy), Offset(size.width, fy), p);
+        }
+      case ShootingExperience.standard:
+      case ShootingExperience.pointAndShoot:
+      case ShootingExperience.instant:
+      case ShootingExperience.panoramic:
+        break;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CameraExperienceOverlayPainter old) =>
+      old.experience != experience;
 }
