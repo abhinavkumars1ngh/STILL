@@ -240,11 +240,24 @@ class Camera2Session(
 
         // Create CaptureSession (try with RAW first if available, fallback without RAW if hardware rejects combo)
         val withRaw = rawReader != null
-        val sessionOk = createSession(dev, includeRaw = withRaw) || (withRaw && run {
+        var sessionOk = createSession(dev, includeRaw = withRaw) || (withRaw && run {
             rawReader?.close()
             rawReader = null
             createSession(dev, includeRaw = false)
         })
+        if (!sessionOk) {
+            // High-resolution JPEG combinations can be advertised but reject a
+            // simultaneous preview/YUV stream. Retry a standard native size.
+            val fallback = cam.map?.getOutputSizes(ImageFormat.JPEG)?.maxByOrNull { it.width.toLong()*it.height }
+            if (fallback != null && fallback != jpegSize) {
+                jpegReader?.close()
+                jpegReader = ImageReader.newInstance(fallback.width, fallback.height, ImageFormat.JPEG, 2).apply {
+                    setOnImageAvailableListener({ r -> onJpegImage(r) }, captureHandler)
+                }
+                sessionOk = createSession(dev, includeRaw = false)
+                emit(mapOf("type" to "notice", "message" to "High-resolution stream unavailable with preview; using ${fallback.width}×${fallback.height} native JPEG"))
+            }
+        }
         if (!sessionOk) {
             stop()
             throw CamError("unsupported", "Failed to configure camera capture session")
@@ -947,6 +960,8 @@ class Camera2Session(
             val rowStride = yPlane.rowStride
             val pixelStride = yPlane.pixelStride
             val out = ByteArray(uw * uh)
+            val rgba = ByteArray(uw * uh * 4)
+            val up = img.planes[1]; val vp = img.planes[2]
             val rot = cam.sensorOrientation
             val mirror = cam.isFront
 
@@ -975,7 +990,15 @@ class Camera2Session(
                         }
                     }
                     val pos = sy.coerceIn(0, sh - 1) * rowStride + sx.coerceIn(0, sw - 1) * pixelStride
-                    out[idx++] = yBuf.get(pos)
+                    val yy = (yBuf.get(pos).toInt() and 255)
+                    val uu = (up.buffer.get((sy/2)*up.rowStride+(sx/2)*up.pixelStride).toInt() and 255)-128
+                    val vv = (vp.buffer.get((sy/2)*vp.rowStride+(sx/2)*vp.pixelStride).toInt() and 255)-128
+                    val lum = 1.164 * (yy-16)
+                    rgba[idx*4] = (lum+1.596*vv).roundToInt().coerceIn(0,255).toByte()
+                    rgba[idx*4+1] = (lum-.392*uu-.813*vv).roundToInt().coerceIn(0,255).toByte()
+                    rgba[idx*4+2] = (lum+2.017*uu).roundToInt().coerceIn(0,255).toByte()
+                    rgba[idx*4+3] = 255.toByte()
+                    out[idx++] = yy.toByte()
                 }
             }
 
@@ -985,6 +1008,7 @@ class Camera2Session(
                     "width" to uw,
                     "height" to uh,
                     "luma" to out,
+                    "rgba" to rgba,
                 )
             )
         } catch (t: Throwable) {

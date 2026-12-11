@@ -15,6 +15,7 @@ import '../widgets/manual_controls_panel.dart';
 import '../widgets/viewfinder_overlays.dart';
 import 'camera_library_screen.dart';
 import 'film_picker_sheet.dart';
+import 'lens_library_sheet.dart';
 import 'film_roll_screen.dart';
 import 'frame_studio_screen.dart';
 import 'recipe_studio_screen.dart';
@@ -89,6 +90,22 @@ class _CameraScreenState extends State<CameraScreen> {
         Expanded(child: _buildViewfinderArea(compact: compact)),
         SizedBox(height: compact ? 4 : 6),
         _buildZoomStrip(),
+        SizedBox(
+          height: 30,
+          child: TextButton(
+            onPressed: () => showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => LensLibrarySheet(controller: c),
+            ),
+            child: Text(
+              'LENS · ${c.referenceLens.name}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: StillText.monoSmall,
+            ),
+          ),
+        ),
         if (c.mode == ShootingMode.manual && _manualControlsExpanded)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -96,7 +113,9 @@ class _CameraScreenState extends State<CameraScreen> {
           ),
         Padding(
           padding: EdgeInsets.symmetric(
-              horizontal: 16, vertical: compact ? 4 : 6),
+            horizontal: 16,
+            vertical: compact ? 4 : 6,
+          ),
           child: const Divider(height: 1, color: StillColors.graphiteLight),
         ),
         _buildManufacturerRow(),
@@ -127,20 +146,26 @@ class _CameraScreenState extends State<CameraScreen> {
               GestureDetector(
                 onTap: _openCameraLibraryPopup,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     color: StillColors.graphite.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(14),
-                    border:
-                        Border.all(color: StillColors.graphiteLight, width: 0.7),
+                    border: Border.all(
+                      color: StillColors.graphiteLight,
+                      width: 0.7,
+                    ),
                   ),
                   child: Text(
                     c.mode == ShootingMode.photo
                         ? c.activeCamera.shortModelName
                         : '${c.activeCamera.shortModelName} · ${c.activeFilm.name}',
-                    style: StillText.monoSmall
-                        .copyWith(color: StillColors.ivory, fontSize: 11),
+                    style: StillText.monoSmall.copyWith(
+                      color: StillColors.ivory,
+                      fontSize: 11,
+                    ),
                   ),
                 ),
               ),
@@ -149,18 +174,24 @@ class _CameraScreenState extends State<CameraScreen> {
                 GestureDetector(
                   onTap: _openFilmPickerPopup,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: StillColors.graphite.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                          color: StillColors.graphiteLight, width: 0.7),
+                        color: StillColors.graphiteLight,
+                        width: 0.7,
+                      ),
                     ),
                     child: Text(
                       'FILM',
-                      style: StillText.monoSmall
-                          .copyWith(color: StillColors.amber, fontSize: 10.5),
+                      style: StillText.monoSmall.copyWith(
+                        color: StillColors.amber,
+                        fontSize: 10.5,
+                      ),
                     ),
                   ),
                 ),
@@ -168,15 +199,21 @@ class _CameraScreenState extends State<CameraScreen> {
               IconButton(
                 tooltip: 'Quick Controls',
                 visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.tune,
-                    size: 19, color: StillColors.mutedSilver),
+                icon: const Icon(
+                  Icons.tune,
+                  size: 19,
+                  color: StillColors.mutedSilver,
+                ),
                 onPressed: _openFullViewfinderQuickSheet,
               ),
               IconButton(
                 tooltip: 'Exit Full Viewfinder',
                 visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.fullscreen_exit,
-                    size: 21, color: StillColors.amber),
+                icon: const Icon(
+                  Icons.fullscreen_exit,
+                  size: 21,
+                  color: StillColors.amber,
+                ),
                 onPressed: () => setState(() => _fullViewfinder = false),
               ),
             ],
@@ -185,6 +222,22 @@ class _CameraScreenState extends State<CameraScreen> {
         Expanded(child: _buildViewfinderArea(compact: compact)),
         const SizedBox(height: 6),
         _buildZoomStrip(),
+        SizedBox(
+          height: 30,
+          child: TextButton(
+            onPressed: () => showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => LensLibrarySheet(controller: c),
+            ),
+            child: Text(
+              'LENS · ${c.referenceLens.name}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: StillText.monoSmall,
+            ),
+          ),
+        ),
         const SizedBox(height: 8),
         _buildShutterDeck(compact: compact),
         const SizedBox(height: 10),
@@ -216,8 +269,10 @@ class _CameraScreenState extends State<CameraScreen> {
               ),
               child: Text(
                 '${c.filmRollStore.currentRollExposures}/${c.settingsStore.settings.virtualRoll.limit}',
-                style: StillText.monoSmall
-                    .copyWith(color: StillColors.amber, fontSize: 10),
+                style: StillText.monoSmall.copyWith(
+                  color: StillColors.amber,
+                  fontSize: 10,
+                ),
               ),
             ),
           ],
@@ -248,8 +303,11 @@ class _CameraScreenState extends State<CameraScreen> {
           IconButton(
             tooltip: 'Settings',
             visualDensity: VisualDensity.compact,
-            icon: const Icon(Icons.settings_outlined,
-                size: 20, color: StillColors.ivory),
+            icon: const Icon(
+              Icons.settings_outlined,
+              size: 20,
+              color: StillColors.ivory,
+            ),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => SettingsScreen(controller: c)),
             ),
@@ -330,9 +388,11 @@ class _CameraScreenState extends State<CameraScreen> {
     final recipe = c.activeRecipe;
     final preview = c.preview;
     final lens = c.activeLens;
-    final showStamp = recipe.frame.style == FrameStyle.analogueDateBack ||
+    final showStamp =
+        recipe.frame.style == FrameStyle.analogueDateBack ||
         recipe.frame.stamp.enabled;
-    final hasBorderCard = recipe.frame.style != FrameStyle.clean &&
+    final hasBorderCard =
+        recipe.frame.style != FrameStyle.clean &&
         recipe.frame.style != FrameStyle.analogueDateBack;
     final sensorW = preview?.width ?? 3;
     final sensorH = preview?.height ?? 4;
@@ -356,7 +416,10 @@ class _CameraScreenState extends State<CameraScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: LayoutBuilder(
         builder: (ctx, outer) {
-          final availPhotoH = (outer.maxHeight - cardReserve).clamp(80.0, outer.maxHeight);
+          final availPhotoH = (outer.maxHeight - cardReserve).clamp(
+            80.0,
+            outer.maxHeight,
+          );
           final geom = ViewfinderGeometry.compute(
             containerSize: Size(outer.maxWidth, availPhotoH),
             sensorWidth: sensorW,
@@ -399,17 +462,25 @@ class _CameraScreenState extends State<CameraScreen> {
                           }
                         },
                         onTapUp: (d) {
-                          final nx =
-                              (d.localPosition.dx / frameW).clamp(0.0, 1.0);
-                          final ny =
-                              (d.localPosition.dy / frameH).clamp(0.0, 1.0);
+                          final nx = (d.localPosition.dx / frameW).clamp(
+                            0.0,
+                            1.0,
+                          );
+                          final ny = (d.localPosition.dy / frameH).clamp(
+                            0.0,
+                            1.0,
+                          );
                           c.tapFocus(nx, ny, lock: false);
                         },
                         onLongPressStart: (d) {
-                          final nx =
-                              (d.localPosition.dx / frameW).clamp(0.0, 1.0);
-                          final ny =
-                              (d.localPosition.dy / frameH).clamp(0.0, 1.0);
+                          final nx = (d.localPosition.dx / frameW).clamp(
+                            0.0,
+                            1.0,
+                          );
+                          final ny = (d.localPosition.dy / frameH).clamp(
+                            0.0,
+                            1.0,
+                          );
                           c.tapFocus(nx, ny, lock: true);
                         },
                         child: Stack(
@@ -437,6 +508,34 @@ class _CameraScreenState extends State<CameraScreen> {
                                     ),
                             ),
 
+                            if (c.usesCreativePreview)
+                              Positioned.fromRect(
+                                rect: localCrop,
+                                child: ColoredBox(
+                                  color: Colors.black,
+                                  child: c.creativePreview == null
+                                      ? const Center(
+                                          child: CircularProgressIndicator(),
+                                        )
+                                      : RawImage(
+                                          image: c.creativePreview,
+                                          fit: BoxFit.fill,
+                                        ),
+                                ),
+                              ),
+                            if (c.usesCreativePreview)
+                              Positioned(
+                                left: localCrop.left + 6,
+                                top: localCrop.top + 6,
+                                child: const Text(
+                                  'CREATIVE · ADAPTIVE PREVIEW',
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    color: Colors.white,
+                                    backgroundColor: Colors.black54,
+                                  ),
+                                ),
+                              ),
                             // 2. Zebra / focus peaking over full sensor
                             if (s.showZebra || s.showFocusPeaking)
                               IgnorePointer(
@@ -473,12 +572,14 @@ class _CameraScreenState extends State<CameraScreen> {
                                       ),
                                     if (s.showLevel)
                                       CustomPaint(
-                                        painter:
-                                            SpiritLevelPainter(c.level.roll),
+                                        painter: SpiritLevelPainter(
+                                          c.level.roll,
+                                        ),
                                       ),
                                     if (showStamp)
                                       LiveDateStampOverlay(
-                                          stamp: recipe.frame.stamp),
+                                        stamp: recipe.frame.stamp,
+                                      ),
                                   ],
                                 ),
                               ),
@@ -489,8 +590,9 @@ class _CameraScreenState extends State<CameraScreen> {
                               Positioned(
                                 top: 8,
                                 left: 8,
-                                child:
-                                    LiveHistogramWidget(analysis: c.analysis),
+                                child: LiveHistogramWidget(
+                                  analysis: c.analysis,
+                                ),
                               ),
 
                             // 6. AE/AF lock pill
@@ -502,7 +604,9 @@ class _CameraScreenState extends State<CameraScreen> {
                                   onTap: c.toggleAeAfLock,
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 3),
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: StillColors.amber,
                                       borderRadius: BorderRadius.circular(4),
@@ -547,21 +651,27 @@ class _CameraScreenState extends State<CameraScreen> {
                                 child: IgnorePointer(
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 5),
+                                      horizontal: 12,
+                                      vertical: 5,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: StillColors.matteBlack
-                                          .withValues(alpha: 0.72),
+                                      color: StillColors.matteBlack.withValues(
+                                        alpha: 0.72,
+                                      ),
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
-                                          color: StillColors.amber
-                                              .withValues(alpha: 0.6)),
+                                        color: StillColors.amber.withValues(
+                                          alpha: 0.6,
+                                        ),
+                                      ),
                                     ),
                                     child: Text(
                                       c.isDigitalZoomActive
                                           ? '${c.zoom.toStringAsFixed(1)}× DIGITAL'
                                           : '${c.zoom.toStringAsFixed(1)}×',
-                                      style: StillText.telemetry
-                                          .copyWith(color: StillColors.amber),
+                                      style: StillText.telemetry.copyWith(
+                                        color: StillColors.amber,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -576,14 +686,18 @@ class _CameraScreenState extends State<CameraScreen> {
                                   onTap: _openFrameStudio,
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 4),
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: StillColors.matteBlack
-                                          .withValues(alpha: 0.62),
+                                      color: StillColors.matteBlack.withValues(
+                                        alpha: 0.62,
+                                      ),
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                          color: StillColors.graphiteLight,
-                                          width: 0.7),
+                                        color: StillColors.graphiteLight,
+                                        width: 0.7,
+                                      ),
                                     ),
                                     child: Text(
                                       showStamp ? 'DATE BACK' : 'FRAME',
@@ -603,8 +717,9 @@ class _CameraScreenState extends State<CameraScreen> {
                               GestureDetector(
                                 onTap: c.cancelTimer,
                                 child: Container(
-                                  color: StillColors.matteBlack
-                                      .withValues(alpha: 0.45),
+                                  color: StillColors.matteBlack.withValues(
+                                    alpha: 0.45,
+                                  ),
                                   child: Center(
                                     child: Text(
                                       '${c.timerCountdown}',
@@ -626,20 +741,26 @@ class _CameraScreenState extends State<CameraScreen> {
                                 right: 12,
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 6),
+                                    horizontal: 10,
+                                    vertical: 6,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: StillColors.matteBlack
-                                        .withValues(alpha: 0.85),
+                                    color: StillColors.matteBlack.withValues(
+                                      alpha: 0.85,
+                                    ),
                                     borderRadius: BorderRadius.circular(6),
                                     border: Border.all(
-                                        color: StillColors.amber
-                                            .withValues(alpha: 0.6)),
+                                      color: StillColors.amber.withValues(
+                                        alpha: 0.6,
+                                      ),
+                                    ),
                                   ),
                                   child: Text(
                                     c.statusBanner!,
                                     textAlign: TextAlign.center,
-                                    style: StillText.monoSmall
-                                        .copyWith(color: StillColors.ivory),
+                                    style: StillText.monoSmall.copyWith(
+                                      color: StillColors.ivory,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -724,8 +845,7 @@ class _CameraScreenState extends State<CameraScreen> {
               behavior: HitTestBehavior.opaque,
               onTap: _openCameraLibraryPopup,
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 child: Text(
                   c.activeCamera.shortModelName,
                   maxLines: 1,
@@ -743,10 +863,7 @@ class _CameraScreenState extends State<CameraScreen> {
           if (showFilm) ...[
             const Text(
               ' · ',
-              style: TextStyle(
-                color: StillColors.mutedSilver,
-                fontSize: 15,
-              ),
+              style: TextStyle(color: StillColors.mutedSilver, fontSize: 15),
             ),
             // Tap film/style name -> popup to select among compatible film styles
             Flexible(
@@ -754,8 +871,10 @@ class _CameraScreenState extends State<CameraScreen> {
                 behavior: HitTestBehavior.opaque,
                 onTap: _openFilmPickerPopup,
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 4,
+                  ),
                   child: Text(
                     c.activeFilm.name,
                     maxLines: 1,
@@ -781,9 +900,7 @@ class _CameraScreenState extends State<CameraScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: GestureDetector(
         onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => RecipeStudioScreen(controller: c),
-          ),
+          MaterialPageRoute(builder: (_) => RecipeStudioScreen(controller: c)),
         ),
         child: Container(
           height: 32,
@@ -798,8 +915,10 @@ class _CameraScreenState extends State<CameraScreen> {
             children: [
               Text(
                 'CUSTOM RECIPE & .CUBE LUTS',
-                style: StillText.monoSmall
-                    .copyWith(color: StillColors.amber, fontSize: 10.5),
+                style: StillText.monoSmall.copyWith(
+                  color: StillColors.amber,
+                  fontSize: 10.5,
+                ),
               ),
               const Icon(Icons.tune, color: StillColors.mutedSilver, size: 15),
             ],
@@ -812,7 +931,8 @@ class _CameraScreenState extends State<CameraScreen> {
   // ---------------------------------------------------------- SHUTTER DECK
   Widget _buildShutterDeck({required bool compact}) {
     final latest = c.filmRollStore.latest;
-    final thumbPath = latest?.thumbnailPath != null &&
+    final thumbPath =
+        latest?.thumbnailPath != null &&
             File(latest!.thumbnailPath!).existsSync()
         ? latest.thumbnailPath!
         : latest?.displayPath;
@@ -838,7 +958,9 @@ class _CameraScreenState extends State<CameraScreen> {
                     shape: BoxShape.circle,
                     color: StillColors.graphite,
                     border: Border.all(
-                        color: StillColors.graphiteLight, width: 1.2),
+                      color: StillColors.graphiteLight,
+                      width: 1.2,
+                    ),
                     image: thumbPath != null && File(thumbPath).existsSync()
                         ? DecorationImage(
                             image: FileImage(File(thumbPath)),
@@ -847,8 +969,11 @@ class _CameraScreenState extends State<CameraScreen> {
                         : null,
                   ),
                   child: thumbPath == null
-                      ? const Icon(Icons.photo_library_outlined,
-                          size: 19, color: StillColors.mutedSilver)
+                      ? const Icon(
+                          Icons.photo_library_outlined,
+                          size: 19,
+                          color: StillColors.mutedSilver,
+                        )
                       : null,
                 ),
                 if (c.processingCount > 0)
@@ -894,8 +1019,11 @@ class _CameraScreenState extends State<CameraScreen> {
             height: 46,
             child: IconButton(
               tooltip: 'Switch Camera',
-              icon: const Icon(Icons.cameraswitch_outlined,
-                  color: StillColors.ivory, size: 25),
+              icon: const Icon(
+                Icons.cameraswitch_outlined,
+                color: StillColors.ivory,
+                size: 25,
+              ),
               onPressed: c.flipCamera,
             ),
           ),
@@ -1003,10 +1131,14 @@ class _CameraScreenState extends State<CameraScreen> {
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: StillColors.ivory,
-                        side: const BorderSide(color: StillColors.graphiteLight),
+                        side: const BorderSide(
+                          color: StillColors.graphiteLight,
+                        ),
                       ),
-                      child: const Text('FRAME & DATE',
-                          style: StillText.monoSmall),
+                      child: const Text(
+                        'FRAME & DATE',
+                        style: StillText.monoSmall,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -1016,17 +1148,22 @@ class _CameraScreenState extends State<CameraScreen> {
                         Navigator.pop(ctx);
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                              builder: (_) => SettingsScreen(controller: c)),
+                            builder: (_) => SettingsScreen(controller: c),
+                          ),
                         );
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: StillColors.amber,
                         side: BorderSide(
-                            color: StillColors.amber.withValues(alpha: 0.7)),
+                          color: StillColors.amber.withValues(alpha: 0.7),
+                        ),
                       ),
-                      child: Text('SETTINGS',
-                          style: StillText.monoSmall
-                              .copyWith(color: StillColors.amber)),
+                      child: Text(
+                        'SETTINGS',
+                        style: StillText.monoSmall.copyWith(
+                          color: StillColors.amber,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -1070,7 +1207,8 @@ class _CameraScreenState extends State<CameraScreen> {
                 ),
                 onPressed: denied ? c.openSystemSettings : c.retryPermission,
                 child: Text(
-                    denied ? 'OPEN SYSTEM SETTINGS' : 'GRANT CAMERA ACCESS'),
+                  denied ? 'OPEN SYSTEM SETTINGS' : 'GRANT CAMERA ACCESS',
+                ),
               ),
             ],
           ),
@@ -1125,17 +1263,26 @@ class _WysiwygCropMaskPainter extends CustomPainter {
     }
     if (cropRect.bottom < size.height) {
       canvas.drawRect(
-          Rect.fromLTRB(0, cropRect.bottom, size.width, size.height), dim);
+        Rect.fromLTRB(0, cropRect.bottom, size.width, size.height),
+        dim,
+      );
     }
     if (cropRect.left > 0) {
       canvas.drawRect(
-          Rect.fromLTRB(0, cropRect.top, cropRect.left, cropRect.bottom), dim);
+        Rect.fromLTRB(0, cropRect.top, cropRect.left, cropRect.bottom),
+        dim,
+      );
     }
     if (cropRect.right < size.width) {
       canvas.drawRect(
-          Rect.fromLTRB(
-              cropRect.right, cropRect.top, size.width, cropRect.bottom),
-          dim);
+        Rect.fromLTRB(
+          cropRect.right,
+          cropRect.top,
+          size.width,
+          cropRect.bottom,
+        ),
+        dim,
+      );
     }
 
     // Crisp composition boundary

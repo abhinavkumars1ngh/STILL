@@ -1,0 +1,4222 @@
+{
+  "schema": 1,
+  "renderingDisclaimer": "Original artistic interpretations from documented film characteristics; no proprietary LUTs or measured emulsion claims. ISO describes the stock, not phone exposure. Infrared looks do not capture infrared wavelengths.",
+  "stocks": [
+    {
+      "id": "stock_kodak_portra_160",
+      "manufacturer": "Kodak",
+      "name": "Portra 160",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 160,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, restrained colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 0.86,
+        "saturation": 0.88,
+        "warmth": 4.0,
+        "grain": 12.0,
+        "grainSize": 27.6,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_portra_400",
+      "manufacturer": "Kodak",
+      "name": "Portra 400",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, restrained colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 0.9,
+        "saturation": 0.91,
+        "warmth": 5.0,
+        "grain": 22.0,
+        "grainSize": 35.6,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_portra_800",
+      "manufacturer": "Kodak",
+      "name": "Portra 800",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 800,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, restrained colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 0.96,
+        "saturation": 0.96,
+        "warmth": 7.0,
+        "grain": 34.0,
+        "grainSize": 45.2,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_ektar_100",
+      "manufacturer": "Kodak",
+      "name": "Ektar 100",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 1.17,
+        "saturation": 1.22,
+        "warmth": 1.0,
+        "grain": 9.0,
+        "grainSize": 25.2,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_gold_200",
+      "manufacturer": "Kodak",
+      "name": "Gold 200",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 1.1,
+        "saturation": 1.12,
+        "warmth": 12.0,
+        "grain": 25.0,
+        "grainSize": 38.0,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_ultramax_400",
+      "manufacturer": "Kodak",
+      "name": "Ultramax 400",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 1.13,
+        "saturation": 1.15,
+        "warmth": 8.0,
+        "grain": 35.0,
+        "grainSize": 46.0,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_colorplus_200",
+      "manufacturer": "Kodak",
+      "name": "ColorPlus 200",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 1.05,
+        "saturation": 1.06,
+        "warmth": 11.0,
+        "grain": 28.0,
+        "grainSize": 40.400000000000006,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_pro_image_100",
+      "manufacturer": "Kodak",
+      "name": "Pro Image 100",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, rich colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 0.98,
+        "saturation": 1.04,
+        "warmth": 6.0,
+        "grain": 18.0,
+        "grainSize": 32.4,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_fujifilm_fujicolor_c200",
+      "manufacturer": "Fujifilm",
+      "name": "Fujicolor C200",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.03,
+        "saturation": 1.02,
+        "warmth": -3.0,
+        "grain": 27.0,
+        "grainSize": 39.6,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_superia_x_tra_400",
+      "manufacturer": "Fujifilm",
+      "name": "Superia X-TRA 400",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.12,
+        "saturation": 1.1,
+        "warmth": -6.0,
+        "grain": 33.0,
+        "grainSize": 44.400000000000006,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_pro_160ns",
+      "manufacturer": "Fujifilm",
+      "name": "Pro 160NS",
+      "category": "Colour negative",
+      "formats": [
+        "120",
+        "220"
+      ],
+      "iso": 160,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, restrained colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 0.85,
+        "saturation": 0.9,
+        "warmth": -2.0,
+        "grain": 13.0,
+        "grainSize": 28.4,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_pro_400h",
+      "manufacturer": "Fujifilm",
+      "name": "Pro 400H",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, restrained colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 0.87,
+        "saturation": 0.88,
+        "warmth": -5.0,
+        "grain": 21.0,
+        "grainSize": 34.8,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_natura_1600",
+      "manufacturer": "Fujifilm",
+      "name": "Natura 1600",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 1600,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, restrained colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 0.95,
+        "saturation": 0.93,
+        "warmth": -3.0,
+        "grain": 46.0,
+        "grainSize": 54.800000000000004,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_superia_premium_400",
+      "manufacturer": "Fujifilm",
+      "name": "Superia Premium 400",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.08,
+        "saturation": 1.13,
+        "warmth": 2.0,
+        "grain": 30.0,
+        "grainSize": 42.0,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_fujicolor_100",
+      "manufacturer": "Fujifilm",
+      "name": "Fujicolor 100",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.0,
+        "saturation": 1.06,
+        "warmth": -2.0,
+        "grain": 18.0,
+        "grainSize": 32.4,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_superia_200",
+      "manufacturer": "Fujifilm",
+      "name": "Superia 200",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.07,
+        "saturation": 1.08,
+        "warmth": -4.0,
+        "grain": 26.0,
+        "grainSize": 38.8,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_superia_800",
+      "manufacturer": "Fujifilm",
+      "name": "Superia 800",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 800,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.09,
+        "saturation": 1.04,
+        "warmth": -5.0,
+        "grain": 42.0,
+        "grainSize": 51.6,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_superia_1600",
+      "manufacturer": "Fujifilm",
+      "name": "Superia 1600",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 1600,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, restrained colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.12,
+        "saturation": 0.99,
+        "warmth": -7.0,
+        "grain": 55.0,
+        "grainSize": 62.0,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_reala_100",
+      "manufacturer": "Fujifilm",
+      "name": "Reala 100",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, rich colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 0.94,
+        "saturation": 1.02,
+        "warmth": -1.0,
+        "grain": 11.0,
+        "grainSize": 26.8,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_lomography_color_negative_100",
+      "manufacturer": "Lomography",
+      "name": "Color Negative 100",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://shop.lomography.com/film",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Lomography"
+      ],
+      "rendering": {
+        "contrast": 1.08,
+        "saturation": 1.17,
+        "warmth": 6.0,
+        "grain": 21.0,
+        "grainSize": 34.8,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_lomography_color_negative_400",
+      "manufacturer": "Lomography",
+      "name": "Color Negative 400",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://shop.lomography.com/film",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Lomography"
+      ],
+      "rendering": {
+        "contrast": 1.12,
+        "saturation": 1.19,
+        "warmth": 7.0,
+        "grain": 34.0,
+        "grainSize": 45.2,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_lomography_color_negative_800",
+      "manufacturer": "Lomography",
+      "name": "Color Negative 800",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 800,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://shop.lomography.com/film",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Lomography"
+      ],
+      "rendering": {
+        "contrast": 1.06,
+        "saturation": 1.15,
+        "warmth": 10.0,
+        "grain": 43.0,
+        "grainSize": 52.4,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_harman_phoenix_200",
+      "manufacturer": "Harman",
+      "name": "Phoenix 200",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://harmanphoto.co.uk/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Harman"
+      ],
+      "rendering": {
+        "contrast": 1.28,
+        "saturation": 1.2,
+        "warmth": 9.0,
+        "grain": 42.0,
+        "grainSize": 51.6,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 18,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_harman_phoenix_ii_200",
+      "manufacturer": "Harman",
+      "name": "Phoenix II 200",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://harmanphoto.co.uk/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Harman"
+      ],
+      "rendering": {
+        "contrast": 1.17,
+        "saturation": 1.12,
+        "warmth": 7.0,
+        "grain": 33.0,
+        "grainSize": 44.400000000000006,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_cinestill_50d",
+      "manufacturer": "CineStill",
+      "name": "50D",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 50,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, rich colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://cinestillfilm.com/collections/filmstock",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#CineStill"
+      ],
+      "rendering": {
+        "contrast": 0.92,
+        "saturation": 1.02,
+        "warmth": 3.0,
+        "grain": 11.0,
+        "grainSize": 26.8,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 30,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_cinestill_400d",
+      "manufacturer": "CineStill",
+      "name": "400D",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, rich colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://cinestillfilm.com/collections/filmstock",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#CineStill"
+      ],
+      "rendering": {
+        "contrast": 0.96,
+        "saturation": 1.04,
+        "warmth": 4.0,
+        "grain": 26.0,
+        "grainSize": 38.8,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 30,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_cinestill_800t",
+      "manufacturer": "CineStill",
+      "name": "800T",
+      "category": "Colour negative",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 800,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, restrained colour, visible grain.",
+      "bestFor": "Night and artificial light",
+      "references": [
+        "https://cinestillfilm.com/collections/filmstock",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#CineStill"
+      ],
+      "rendering": {
+        "contrast": 1.02,
+        "saturation": 0.96,
+        "warmth": -24.0,
+        "grain": 38.0,
+        "grainSize": 48.400000000000006,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 30,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_vista_100",
+      "manufacturer": "Agfa",
+      "name": "Vista 100",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.06,
+        "saturation": 1.16,
+        "warmth": 5.0,
+        "grain": 20.0,
+        "grainSize": 34.0,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_vista_200",
+      "manufacturer": "Agfa",
+      "name": "Vista 200",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.09,
+        "saturation": 1.14,
+        "warmth": 6.0,
+        "grain": 29.0,
+        "grainSize": 41.2,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_vista_400",
+      "manufacturer": "Agfa",
+      "name": "Vista 400",
+      "category": "Colour negative",
+      "formats": [
+        "135"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.12,
+        "saturation": 1.1,
+        "warmth": 4.0,
+        "grain": 39.0,
+        "grainSize": 49.2,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_fujifilm_velvia_50",
+      "manufacturer": "Fujifilm",
+      "name": "Velvia 50",
+      "category": "Slide",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 50,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.3,
+        "saturation": 1.38,
+        "warmth": 1.0,
+        "grain": 8.0,
+        "grainSize": 24.4,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_velvia_100",
+      "manufacturer": "Fujifilm",
+      "name": "Velvia 100",
+      "category": "Slide",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.26,
+        "saturation": 1.32,
+        "warmth": 0.0,
+        "grain": 10.0,
+        "grainSize": 26.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_velvia_100f",
+      "manufacturer": "Fujifilm",
+      "name": "Velvia 100F",
+      "category": "Slide",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.22,
+        "saturation": 1.24,
+        "warmth": -1.0,
+        "grain": 12.0,
+        "grainSize": 27.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_provia_100f",
+      "manufacturer": "Fujifilm",
+      "name": "Provia 100F",
+      "category": "Slide",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.14,
+        "saturation": 1.08,
+        "warmth": -2.0,
+        "grain": 9.0,
+        "grainSize": 25.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_provia_400x",
+      "manufacturer": "Fujifilm",
+      "name": "Provia 400X",
+      "category": "Slide",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.12,
+        "saturation": 1.1,
+        "warmth": -3.0,
+        "grain": 23.0,
+        "grainSize": 36.400000000000006,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_astia_100f",
+      "manufacturer": "Fujifilm",
+      "name": "Astia 100F",
+      "category": "Slide",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, restrained colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.02,
+        "saturation": 0.96,
+        "warmth": 1.0,
+        "grain": 10.0,
+        "grainSize": 26.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_kodak_ektachrome_e100",
+      "manufacturer": "Kodak",
+      "name": "Ektachrome E100",
+      "category": "Slide",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 1.16,
+        "saturation": 1.13,
+        "warmth": 0.0,
+        "grain": 10.0,
+        "grainSize": 26.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_ektachrome_e100vs",
+      "manufacturer": "Kodak",
+      "name": "Ektachrome E100VS",
+      "category": "Slide",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.29,
+        "saturation": 1.35,
+        "warmth": 4.0,
+        "grain": 14.0,
+        "grainSize": 29.200000000000003,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_elite_chrome_100",
+      "manufacturer": "Kodak",
+      "name": "Elite Chrome 100",
+      "category": "Slide",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.18,
+        "saturation": 1.16,
+        "warmth": 3.0,
+        "grain": 15.0,
+        "grainSize": 30.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_kodachrome_25",
+      "manufacturer": "Kodak",
+      "name": "Kodachrome 25",
+      "category": "Slide",
+      "formats": [
+        "135"
+      ],
+      "iso": 25,
+      "mono": false,
+      "balance": "daylight",
+      "process": "K-14",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.24,
+        "saturation": 1.16,
+        "warmth": 8.0,
+        "grain": 7.0,
+        "grainSize": 23.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_kodachrome_64",
+      "manufacturer": "Kodak",
+      "name": "Kodachrome 64",
+      "category": "Slide",
+      "formats": [
+        "135"
+      ],
+      "iso": 64,
+      "mono": false,
+      "balance": "daylight",
+      "process": "K-14",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.23,
+        "saturation": 1.19,
+        "warmth": 7.0,
+        "grain": 12.0,
+        "grainSize": 27.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_kodachrome_200",
+      "manufacturer": "Kodak",
+      "name": "Kodachrome 200",
+      "category": "Slide",
+      "formats": [
+        "135"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "K-14",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.25,
+        "saturation": 1.13,
+        "warmth": 6.0,
+        "grain": 27.0,
+        "grainSize": 39.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_agfachrome_ct_precisa_100",
+      "manufacturer": "Agfa",
+      "name": "Agfachrome CT Precisa 100",
+      "category": "Slide",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "E-6",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Night and artificial light",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.16,
+        "saturation": 1.15,
+        "warmth": 2.0,
+        "grain": 18.0,
+        "grainSize": 32.4,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_fujifilm_sensia_100",
+      "manufacturer": "Fujifilm",
+      "name": "Sensia 100",
+      "category": "Slide",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.1,
+        "saturation": 1.06,
+        "warmth": -1.0,
+        "grain": 14.0,
+        "grainSize": 29.200000000000003,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_sensia_200",
+      "manufacturer": "Fujifilm",
+      "name": "Sensia 200",
+      "category": "Slide",
+      "formats": [
+        "135"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.11,
+        "saturation": 1.05,
+        "warmth": -2.0,
+        "grain": 22.0,
+        "grainSize": 35.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_fujifilm_sensia_400",
+      "manufacturer": "Fujifilm",
+      "name": "Sensia 400",
+      "category": "Slide",
+      "formats": [
+        "135"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.16,
+        "saturation": 1.04,
+        "warmth": -3.0,
+        "grain": 31.0,
+        "grainSize": 42.8,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": 12
+      }
+    },
+    {
+      "id": "stock_kodak_ektachrome_64t",
+      "manufacturer": "Kodak",
+      "name": "Ektachrome 64T",
+      "category": "Slide",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 64,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "E-6",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Night and artificial light",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.15,
+        "saturation": 1.09,
+        "warmth": -26.0,
+        "grain": 12.0,
+        "grainSize": 27.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_ektachrome_e200",
+      "manufacturer": "Kodak",
+      "name": "Ektachrome E200",
+      "category": "Slide",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "E-6",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.14,
+        "saturation": 1.1,
+        "warmth": 1.0,
+        "grain": 20.0,
+        "grainSize": 34.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_tri_x_400",
+      "manufacturer": "Kodak",
+      "name": "Tri-X 400",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 1.18,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 39.0,
+        "grainSize": 49.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_t_max_100",
+      "manufacturer": "Kodak",
+      "name": "T-Max 100",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 1.08,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 10.0,
+        "grainSize": 26.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_t_max_400",
+      "manufacturer": "Kodak",
+      "name": "T-Max 400",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 1.11,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 22.0,
+        "grainSize": 35.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_t_max_p3200",
+      "manufacturer": "Kodak",
+      "name": "T-Max P3200",
+      "category": "Black and white",
+      "formats": [
+        "135"
+      ],
+      "iso": 800,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources"
+      ],
+      "rendering": {
+        "contrast": 1.22,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 59.0,
+        "grainSize": 65.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_hp5_plus",
+      "manufacturer": "Ilford",
+      "name": "HP5 Plus",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.05,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 35.0,
+        "grainSize": 46.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_fp4_plus",
+      "manufacturer": "Ilford",
+      "name": "FP4 Plus",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 125,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.1,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 21.0,
+        "grainSize": 34.8,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_pan_f_plus",
+      "manufacturer": "Ilford",
+      "name": "Pan F Plus",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 50,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.24,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 9.0,
+        "grainSize": 25.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_delta_100",
+      "manufacturer": "Ilford",
+      "name": "Delta 100",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.12,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 11.0,
+        "grainSize": 26.8,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_delta_400",
+      "manufacturer": "Ilford",
+      "name": "Delta 400",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.1,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 24.0,
+        "grainSize": 37.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_delta_3200",
+      "manufacturer": "Ilford",
+      "name": "Delta 3200",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 1000,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.02,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 57.0,
+        "grainSize": 63.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_xp2_super",
+      "manufacturer": "Ilford",
+      "name": "XP2 Super",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, monochrome tones, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 0.96,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 17.0,
+        "grainSize": 31.6,
+        "knee": 0.94,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_sfx_200",
+      "manufacturer": "Ilford",
+      "name": "SFX 200",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 200,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.2,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 28.0,
+        "grainSize": 40.400000000000006,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.42,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_ortho_plus",
+      "manufacturer": "Ilford",
+      "name": "Ortho Plus",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 80,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.18,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 14.0,
+        "grainSize": 29.200000000000003,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.08,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_pan_100",
+      "manufacturer": "Ilford",
+      "name": "Pan 100",
+      "category": "Black and white",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.08,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 23.0,
+        "grainSize": 36.400000000000006,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ilford_pan_400",
+      "manufacturer": "Ilford",
+      "name": "Pan 400",
+      "category": "Black and white",
+      "formats": [
+        "135"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.09,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 38.0,
+        "grainSize": 48.400000000000006,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kentmere_pan_100",
+      "manufacturer": "Kentmere",
+      "name": "Pan 100",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.07,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 24.0,
+        "grainSize": 37.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kentmere_pan_400",
+      "manufacturer": "Kentmere",
+      "name": "Pan 400",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.ilfordphoto.com/technical-data/"
+      ],
+      "rendering": {
+        "contrast": 1.03,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 37.0,
+        "grainSize": 47.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_foma_fomapan_100_classic",
+      "manufacturer": "Foma",
+      "name": "Fomapan 100 Classic",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.foma.cz/en/catalogue-of-products",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Foma"
+      ],
+      "rendering": {
+        "contrast": 1.14,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 25.0,
+        "grainSize": 38.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_foma_fomapan_200_creative",
+      "manufacturer": "Foma",
+      "name": "Fomapan 200 Creative",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 200,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.foma.cz/en/catalogue-of-products",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Foma"
+      ],
+      "rendering": {
+        "contrast": 1.06,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 27.0,
+        "grainSize": 39.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_foma_fomapan_400_action",
+      "manufacturer": "Foma",
+      "name": "Fomapan 400 Action",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.foma.cz/en/catalogue-of-products",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Foma"
+      ],
+      "rendering": {
+        "contrast": 1.17,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 44.0,
+        "grainSize": 53.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_foma_retropan_320_soft",
+      "manufacturer": "Foma",
+      "name": "Retropan 320 Soft",
+      "category": "Black and white",
+      "formats": [
+        "135"
+      ],
+      "iso": 320,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, monochrome tones, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.foma.cz/en/catalogue-of-products",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Foma"
+      ],
+      "rendering": {
+        "contrast": 0.86,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 48.0,
+        "grainSize": 56.400000000000006,
+        "knee": 0.94,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_fujifilm_neopan_acros_100",
+      "manufacturer": "Fujifilm",
+      "name": "Neopan Acros 100",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.08,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 8.0,
+        "grainSize": 24.4,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_fujifilm_neopan_acros_ii_100",
+      "manufacturer": "Fujifilm",
+      "name": "Neopan Acros II 100",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.12,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 9.0,
+        "grainSize": 25.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_fujifilm_neopan_400",
+      "manufacturer": "Fujifilm",
+      "name": "Neopan 400",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.2,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 31.0,
+        "grainSize": 42.8,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_fujifilm_neopan_1600",
+      "manufacturer": "Fujifilm",
+      "name": "Neopan 1600",
+      "category": "Black and white",
+      "formats": [
+        "135"
+      ],
+      "iso": 1600,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.fujifilm.com/products/professional_films/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Fujifilm"
+      ],
+      "rendering": {
+        "contrast": 1.29,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 52.0,
+        "grainSize": 59.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_rollei_retro_80s",
+      "manufacturer": "Rollei",
+      "name": "Retro 80S",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 80,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.rolleianalog.com/products/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Rollei"
+      ],
+      "rendering": {
+        "contrast": 1.24,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 12.0,
+        "grainSize": 27.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_rollei_retro_400s",
+      "manufacturer": "Rollei",
+      "name": "Retro 400S",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.rolleianalog.com/products/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Rollei"
+      ],
+      "rendering": {
+        "contrast": 1.28,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 28.0,
+        "grainSize": 40.400000000000006,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_rollei_rpx_25",
+      "manufacturer": "Rollei",
+      "name": "RPX 25",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 25,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.rolleianalog.com/products/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Rollei"
+      ],
+      "rendering": {
+        "contrast": 1.23,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 7.0,
+        "grainSize": 23.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_rollei_rpx_100",
+      "manufacturer": "Rollei",
+      "name": "RPX 100",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.rolleianalog.com/products/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Rollei"
+      ],
+      "rendering": {
+        "contrast": 1.08,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 20.0,
+        "grainSize": 34.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_rollei_rpx_400",
+      "manufacturer": "Rollei",
+      "name": "RPX 400",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.rolleianalog.com/products/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Rollei"
+      ],
+      "rendering": {
+        "contrast": 1.06,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 33.0,
+        "grainSize": 44.400000000000006,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_adox_chs_100_ii",
+      "manufacturer": "ADOX",
+      "name": "CHS 100 II",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.adox.de/Photo/films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#ADOX"
+      ],
+      "rendering": {
+        "contrast": 1.09,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 19.0,
+        "grainSize": 33.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_adox_silvermax_100",
+      "manufacturer": "ADOX",
+      "name": "Silvermax 100",
+      "category": "Black and white",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.adox.de/Photo/films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#ADOX"
+      ],
+      "rendering": {
+        "contrast": 1.16,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 16.0,
+        "grainSize": 30.8,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_bergger_pancro_400",
+      "manufacturer": "Bergger",
+      "name": "Pancro 400",
+      "category": "Black and white",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://bergger.com/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Bergger"
+      ],
+      "rendering": {
+        "contrast": 1.03,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 41.0,
+        "grainSize": 50.800000000000004,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ferrania_p30",
+      "manufacturer": "Ferrania",
+      "name": "P30",
+      "category": "Black and white",
+      "formats": [
+        "135"
+      ],
+      "iso": 80,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.filmferrania.com/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Ferrania"
+      ],
+      "rendering": {
+        "contrast": 1.34,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 14.0,
+        "grainSize": 29.200000000000003,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_ferrania_p33",
+      "manufacturer": "Ferrania",
+      "name": "P33",
+      "category": "Black and white",
+      "formats": [
+        "135"
+      ],
+      "iso": 160,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.filmferrania.com/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Ferrania"
+      ],
+      "rendering": {
+        "contrast": 1.18,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 20.0,
+        "grainSize": 34.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision3_50d_5203",
+      "manufacturer": "Kodak",
+      "name": "VISION3 50D 5203",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 50,
+      "mono": false,
+      "balance": "daylight",
+      "process": "ECN-2",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, rich colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/"
+      ],
+      "rendering": {
+        "contrast": 0.88,
+        "saturation": 1.02,
+        "warmth": 0.0,
+        "grain": 8.0,
+        "grainSize": 24.4,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision3_200t_5213",
+      "manufacturer": "Kodak",
+      "name": "VISION3 200T 5213",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "ECN-2",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, rich colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/"
+      ],
+      "rendering": {
+        "contrast": 0.89,
+        "saturation": 1.0,
+        "warmth": -22.0,
+        "grain": 16.0,
+        "grainSize": 30.8,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision3_250d_5207",
+      "manufacturer": "Kodak",
+      "name": "VISION3 250D 5207",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 250,
+      "mono": false,
+      "balance": "daylight",
+      "process": "ECN-2",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, rich colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/"
+      ],
+      "rendering": {
+        "contrast": 0.9,
+        "saturation": 1.03,
+        "warmth": 1.0,
+        "grain": 19.0,
+        "grainSize": 33.2,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision3_500t_5219",
+      "manufacturer": "Kodak",
+      "name": "VISION3 500T 5219",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 500,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "ECN-2",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Soft contrast, restrained colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/"
+      ],
+      "rendering": {
+        "contrast": 0.91,
+        "saturation": 0.98,
+        "warmth": -24.0,
+        "grain": 28.0,
+        "grainSize": 40.400000000000006,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_eastman_double_x_5222",
+      "manufacturer": "Kodak",
+      "name": "Eastman Double-X 5222",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 250,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/"
+      ],
+      "rendering": {
+        "contrast": 1.14,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 34.0,
+        "grainSize": 45.2,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_eastman_plus_x_5231",
+      "manufacturer": "Kodak",
+      "name": "Eastman Plus-X 5231",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 80,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.12,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 17.0,
+        "grainSize": 31.6,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision2_100t_5212",
+      "manufacturer": "Kodak",
+      "name": "VISION2 100T 5212",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "ECN-2",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, rich colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 0.95,
+        "saturation": 1.01,
+        "warmth": -20.0,
+        "grain": 13.0,
+        "grainSize": 28.4,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision2_200t_5217",
+      "manufacturer": "Kodak",
+      "name": "VISION2 200T 5217",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "ECN-2",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, rich colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 0.96,
+        "saturation": 1.02,
+        "warmth": -22.0,
+        "grain": 20.0,
+        "grainSize": 34.0,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision2_250d_5205",
+      "manufacturer": "Kodak",
+      "name": "VISION2 250D 5205",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 250,
+      "mono": false,
+      "balance": "daylight",
+      "process": "ECN-2",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, rich colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 0.97,
+        "saturation": 1.05,
+        "warmth": 2.0,
+        "grain": 24.0,
+        "grainSize": 37.2,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision2_500t_5218",
+      "manufacturer": "Kodak",
+      "name": "VISION2 500T 5218",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 500,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "ECN-2",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, rich colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 0.98,
+        "saturation": 1.0,
+        "warmth": -23.0,
+        "grain": 33.0,
+        "grainSize": 44.400000000000006,
+        "knee": 0.72,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision_200t_5274",
+      "manufacturer": "Kodak",
+      "name": "VISION 200T 5274",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "ECN-2",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Night and artificial light",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.02,
+        "saturation": 1.07,
+        "warmth": -21.0,
+        "grain": 26.0,
+        "grainSize": 38.8,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision_250d_5246",
+      "manufacturer": "Kodak",
+      "name": "VISION 250D 5246",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 250,
+      "mono": false,
+      "balance": "daylight",
+      "process": "ECN-2",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.04,
+        "saturation": 1.11,
+        "warmth": 3.0,
+        "grain": 29.0,
+        "grainSize": 41.2,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision_500t_5279",
+      "manufacturer": "Kodak",
+      "name": "VISION 500T 5279",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 500,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "ECN-2",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Night and artificial light",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.06,
+        "saturation": 1.06,
+        "warmth": -20.0,
+        "grain": 39.0,
+        "grainSize": 49.2,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vision_800t_5289",
+      "manufacturer": "Kodak",
+      "name": "VISION 800T 5289",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 800,
+      "mono": false,
+      "balance": "tungsten",
+      "process": "ECN-2",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Night and artificial light",
+      "references": [
+        "https://www.kodak.com/en/motion/page/chronology-of-film/",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.08,
+        "saturation": 1.04,
+        "warmth": -24.0,
+        "grain": 49.0,
+        "grainSize": 57.2,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_orwo_un54",
+      "manufacturer": "ORWO",
+      "name": "UN54",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.orwo.shop/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#ORWO"
+      ],
+      "rendering": {
+        "contrast": 1.13,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 22.0,
+        "grainSize": 35.6,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_orwo_n74_plus",
+      "manufacturer": "ORWO",
+      "name": "N74 Plus",
+      "category": "Motion picture",
+      "formats": [
+        "135"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.orwo.shop/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#ORWO"
+      ],
+      "rendering": {
+        "contrast": 1.19,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 40.0,
+        "grainSize": 50.0,
+        "knee": 0.72,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_lomography_lomochrome_purple",
+      "manufacturer": "Lomography",
+      "name": "LomoChrome Purple",
+      "category": "Speciality",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://shop.lomography.com/film",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Lomography"
+      ],
+      "rendering": {
+        "contrast": 1.16,
+        "saturation": 1.12,
+        "warmth": 0.0,
+        "grain": 32.0,
+        "grainSize": 43.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_lomography_lomochrome_turquoise",
+      "manufacturer": "Lomography",
+      "name": "LomoChrome Turquoise",
+      "category": "Speciality",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://shop.lomography.com/film",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Lomography"
+      ],
+      "rendering": {
+        "contrast": 1.21,
+        "saturation": 1.2,
+        "warmth": 0.0,
+        "grain": 35.0,
+        "grainSize": 46.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_lomography_lomochrome_metropolis",
+      "manufacturer": "Lomography",
+      "name": "LomoChrome Metropolis",
+      "category": "Speciality",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, restrained colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://shop.lomography.com/film",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Lomography"
+      ],
+      "rendering": {
+        "contrast": 1.3,
+        "saturation": 0.6,
+        "warmth": 3.0,
+        "grain": 37.0,
+        "grainSize": 47.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_lomography_lomochrome_color_92",
+      "manufacturer": "Lomography",
+      "name": "LomoChrome Color 92",
+      "category": "Speciality",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, restrained colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://shop.lomography.com/film",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Lomography"
+      ],
+      "rendering": {
+        "contrast": 1.08,
+        "saturation": 0.96,
+        "warmth": 6.0,
+        "grain": 40.0,
+        "grainSize": 50.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_lomography_redscale_xr",
+      "manufacturer": "Lomography",
+      "name": "Redscale XR",
+      "category": "Speciality",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 50,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, restrained colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://shop.lomography.com/film",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Lomography"
+      ],
+      "rendering": {
+        "contrast": 1.1,
+        "saturation": 0.9,
+        "warmth": 45.0,
+        "grain": 34.0,
+        "grainSize": 45.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_rollei_infrared_400",
+      "manufacturer": "Rollei",
+      "name": "Infrared 400",
+      "category": "Speciality",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.rolleianalog.com/products/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Rollei"
+      ],
+      "rendering": {
+        "contrast": 1.26,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 27.0,
+        "grainSize": 39.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.42,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_adox_cms_20_ii",
+      "manufacturer": "ADOX",
+      "name": "CMS 20 II",
+      "category": "Speciality",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 20,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.adox.de/Photo/films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#ADOX"
+      ],
+      "rendering": {
+        "contrast": 1.32,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 3.0,
+        "grainSize": 20.4,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_adox_hr_50",
+      "manufacturer": "ADOX",
+      "name": "HR-50",
+      "category": "Speciality",
+      "formats": [
+        "135"
+      ],
+      "iso": 50,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.adox.de/Photo/films/",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#ADOX"
+      ],
+      "rendering": {
+        "contrast": 1.2,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 9.0,
+        "grainSize": 25.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_foma_fomapan_r100",
+      "manufacturer": "Foma",
+      "name": "Fomapan R100",
+      "category": "Speciality",
+      "formats": [
+        "135"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W reversal",
+      "status": "Documented commercial stock; availability varies",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.foma.cz/en/catalogue-of-products",
+        "https://en.wikipedia.org/wiki/List_of_photographic_films#Foma"
+      ],
+      "rendering": {
+        "contrast": 1.35,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 18.0,
+        "grainSize": 32.4,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_technical_pan",
+      "manufacturer": "Kodak",
+      "name": "Technical Pan",
+      "category": "Speciality",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 25,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.38,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 4.0,
+        "grainSize": 21.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_hie_high_speed_infrared",
+      "manufacturer": "Kodak",
+      "name": "HIE High Speed Infrared",
+      "category": "Speciality",
+      "formats": [
+        "135"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.28,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 47.0,
+        "grainSize": 55.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 18,
+        "bloom": 8,
+        "redWeight": 0.42,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_ektar_25",
+      "manufacturer": "Kodak",
+      "name": "Ektar 25",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 25,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.21,
+        "saturation": 1.2,
+        "warmth": 3.0,
+        "grain": 5.0,
+        "grainSize": 22.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_ektar_1000",
+      "manufacturer": "Kodak",
+      "name": "Ektar 1000",
+      "category": "Historical",
+      "formats": [
+        "135"
+      ],
+      "iso": 1000,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.18,
+        "saturation": 1.15,
+        "warmth": 5.0,
+        "grain": 56.0,
+        "grainSize": 62.800000000000004,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_portra_160nc",
+      "manufacturer": "Kodak",
+      "name": "Portra 160NC",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 160,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, restrained colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 0.82,
+        "saturation": 0.84,
+        "warmth": 4.0,
+        "grain": 15.0,
+        "grainSize": 30.0,
+        "knee": 0.94,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_portra_160vc",
+      "manufacturer": "Kodak",
+      "name": "Portra 160VC",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 160,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, rich colour, fine grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 0.96,
+        "saturation": 1.12,
+        "warmth": 5.0,
+        "grain": 17.0,
+        "grainSize": 31.6,
+        "knee": 0.94,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_portra_400nc",
+      "manufacturer": "Kodak",
+      "name": "Portra 400NC",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, restrained colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 0.86,
+        "saturation": 0.86,
+        "warmth": 5.0,
+        "grain": 28.0,
+        "grainSize": 40.400000000000006,
+        "knee": 0.94,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_portra_400vc",
+      "manufacturer": "Kodak",
+      "name": "Portra 400VC",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.0,
+        "saturation": 1.16,
+        "warmth": 6.0,
+        "grain": 30.0,
+        "grainSize": 42.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_portra_400uc",
+      "manufacturer": "Kodak",
+      "name": "Portra 400UC",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.12,
+        "saturation": 1.3,
+        "warmth": 7.0,
+        "grain": 31.0,
+        "grainSize": 42.8,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_vericolor_iii",
+      "manufacturer": "Kodak",
+      "name": "Vericolor III",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120",
+        "220"
+      ],
+      "iso": 160,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Soft contrast, restrained colour, visible grain.",
+      "bestFor": "Portraits and everyday daylight",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 0.8,
+        "saturation": 0.85,
+        "warmth": 7.0,
+        "grain": 23.0,
+        "grainSize": 36.400000000000006,
+        "knee": 0.94,
+        "black": 0.018,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_kodak_plus_x_125",
+      "manufacturer": "Kodak",
+      "name": "Plus-X 125",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 125,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://www.kodakprofessional.com/photographers/resources",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Kodak"
+      ],
+      "rendering": {
+        "contrast": 1.14,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 22.0,
+        "grainSize": 35.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_apx_25",
+      "manufacturer": "Agfa",
+      "name": "APX 25",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 25,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, monochrome tones, fine grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.21,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 8.0,
+        "grainSize": 24.4,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_apx_100_original",
+      "manufacturer": "Agfa",
+      "name": "APX 100 original",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.12,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 24.0,
+        "grainSize": 37.2,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_apx_400_original",
+      "manufacturer": "Agfa",
+      "name": "APX 400 original",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": true,
+      "balance": "daylight",
+      "process": "B&W",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, monochrome tones, visible grain.",
+      "bestFor": "Street, architecture and texture",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.18,
+        "saturation": 0.0,
+        "warmth": 0.0,
+        "grain": 41.0,
+        "grainSize": 50.800000000000004,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 8,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_ultra_50",
+      "manufacturer": "Agfa",
+      "name": "Ultra 50",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 50,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, fine grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.22,
+        "saturation": 1.45,
+        "warmth": 9.0,
+        "grain": 15.0,
+        "grainSize": 30.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_optima_100",
+      "manufacturer": "Agfa",
+      "name": "Optima 100",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 100,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.02,
+        "saturation": 1.1,
+        "warmth": 4.0,
+        "grain": 20.0,
+        "grainSize": 34.0,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_optima_200",
+      "manufacturer": "Agfa",
+      "name": "Optima 200",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 200,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.04,
+        "saturation": 1.12,
+        "warmth": 5.0,
+        "grain": 27.0,
+        "grainSize": 39.6,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    },
+    {
+      "id": "stock_agfa_optima_400",
+      "manufacturer": "Agfa",
+      "name": "Optima 400",
+      "category": "Historical",
+      "formats": [
+        "135",
+        "120"
+      ],
+      "iso": 400,
+      "mono": false,
+      "balance": "daylight",
+      "process": "C-41",
+      "status": "Historical / discontinued",
+      "description": "Firm contrast, rich colour, visible grain.",
+      "bestFor": "Travel, foliage and landscapes",
+      "references": [
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films",
+        "https://en.wikipedia.org/wiki/List_of_discontinued_photographic_films#Agfa"
+      ],
+      "rendering": {
+        "contrast": 1.07,
+        "saturation": 1.09,
+        "warmth": 4.0,
+        "grain": 36.0,
+        "grainSize": 46.8,
+        "knee": 0.94,
+        "black": 0.002,
+        "halation": 3,
+        "bloom": 2,
+        "redWeight": 0.25,
+        "greenShift": -3
+      }
+    }
+  ]
+}

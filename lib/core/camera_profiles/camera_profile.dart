@@ -1,5 +1,6 @@
 import '../film/aspect.dart';
 import '../film/film_profile.dart';
+import '../film/film_stock.dart';
 import '../film/profile_catalog.dart';
 import 'camera_manufacturer.dart';
 
@@ -55,7 +56,8 @@ class CameraProfile {
   final String modelName; // e.g. "Fujifilm X100VI"
   final String shortModelName; // e.g. "X100VI"
   final CameraCategory category;
-  final String filmFormatLabel; // e.g. "Digital", "35mm Film", "120 Medium Format"
+  final String
+  filmFormatLabel; // e.g. "Digital", "35mm Film", "120 Medium Format"
   final CameraBaseRendering baseRendering;
   final List<String> compatibleFilmIds;
   final String defaultFilmId;
@@ -90,12 +92,22 @@ class CameraProfile {
   /// claims to have been shot on the physical manufacturer camera.
   String get frameStyleLabel => '${modelName.toUpperCase()} STYLE';
 
-  List<FilmProfile> get compatibleFilms => compatibleFilmIds
-      .where(ProfileCatalog.exists)
-      .map(ProfileCatalog.byId)
-      .toList(growable: false);
+  List<FilmProfile> get compatibleFilms => [
+    ...compatibleFilmIds.where(ProfileCatalog.exists).map(ProfileCatalog.byId),
+    ...FilmStockCatalog.profiles.where((f) => isFilmCompatible(f.id)),
+  ];
 
   FilmProfile get defaultFilm => ProfileCatalog.byId(defaultFilmId);
 
-  bool isFilmCompatible(String filmId) => compatibleFilmIds.contains(filmId);
+  bool isFilmCompatible(String filmId) {
+    final stock = FilmStockCatalog.byId[filmId];
+    if (stock == null) return compatibleFilmIds.contains(filmId);
+    if (monochromeOnly && !stock.mono) return false;
+    if (category == CameraCategory.digital) {
+      return true; // explicitly extended simulations in UI
+    }
+    return stock.formats.contains(
+      filmFormatLabel.contains('120') ? '120' : '135',
+    );
+  }
 }

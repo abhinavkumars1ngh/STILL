@@ -11,18 +11,19 @@ enum VirtualRollMode { off, exp24, exp36 }
 
 extension VirtualRollModeExt on VirtualRollMode {
   int? get limit => switch (this) {
-        VirtualRollMode.off => null,
-        VirtualRollMode.exp24 => 24,
-        VirtualRollMode.exp36 => 36,
-      };
+    VirtualRollMode.off => null,
+    VirtualRollMode.exp24 => 24,
+    VirtualRollMode.exp36 => 36,
+  };
   String get label => switch (this) {
-        VirtualRollMode.off => 'Unlimited',
-        VirtualRollMode.exp24 => '24 Exposures',
-        VirtualRollMode.exp36 => '36 Exposures',
-      };
+    VirtualRollMode.off => 'Unlimited',
+    VirtualRollMode.exp24 => '24 Exposures',
+    VirtualRollMode.exp36 => '36 Exposures',
+  };
 }
 
 class AppSettings {
+  final Map<String, dynamic> library;
   final String captureFormat; // 'jpeg' | 'heif'
   final bool captureRaw;
   final bool retainOriginal;
@@ -47,6 +48,7 @@ class AppSettings {
   final Map<String, String> lastFilmByCamera;
 
   const AppSettings({
+    this.library = const {},
     this.captureFormat = 'jpeg',
     this.captureRaw = false,
     this.retainOriginal = true,
@@ -67,11 +69,16 @@ class AppSettings {
     this.lastMode = ShootingMode.film,
     this.lastRecipeId = 'builtin_jp_documentary_chrome',
     this.selectedCameraId = 'fuji_x100vi',
-    this.favoriteCameraIds = const ['fuji_x100vi', 'leica_m11', 'hassy_x2d100c'],
+    this.favoriteCameraIds = const [
+      'fuji_x100vi',
+      'leica_m11',
+      'hassy_x2d100c',
+    ],
     this.lastFilmByCamera = const {},
   });
 
   AppSettings copyWith({
+    Map<String, dynamic>? library,
     String? captureFormat,
     bool? captureRaw,
     bool? retainOriginal,
@@ -94,68 +101,70 @@ class AppSettings {
     String? selectedCameraId,
     List<String>? favoriteCameraIds,
     Map<String, String>? lastFilmByCamera,
-  }) =>
-      AppSettings(
-        captureFormat: captureFormat ?? this.captureFormat,
-        captureRaw: captureRaw ?? this.captureRaw,
-        retainOriginal: retainOriginal ?? this.retainOriginal,
-        saveBothFramedAndUnframed:
-            saveBothFramedAndUnframed ?? this.saveBothFramedAndUnframed,
-        autoSaveToLibrary: autoSaveToLibrary ?? this.autoSaveToLibrary,
-        autoRecommendedFrame: autoRecommendedFrame ?? this.autoRecommendedFrame,
-        shutterSound: shutterSound ?? this.shutterSound,
-        haptics: haptics ?? this.haptics,
-        mirrorFront: mirrorFront ?? this.mirrorFront,
-        previewQuality: previewQuality ?? this.previewQuality,
-        grid: grid ?? this.grid,
-        showLevel: showLevel ?? this.showLevel,
-        showHistogram: showHistogram ?? this.showHistogram,
-        showZebra: showZebra ?? this.showZebra,
-        showFocusPeaking: showFocusPeaking ?? this.showFocusPeaking,
-        virtualRoll: virtualRoll ?? this.virtualRoll,
-        defaultSignature: defaultSignature ?? this.defaultSignature,
-        lastMode: lastMode ?? this.lastMode,
-        lastRecipeId: lastRecipeId ?? this.lastRecipeId,
-        selectedCameraId: selectedCameraId ?? this.selectedCameraId,
-        favoriteCameraIds: favoriteCameraIds ?? this.favoriteCameraIds,
-        lastFilmByCamera: lastFilmByCamera ?? this.lastFilmByCamera,
-      );
+  }) => AppSettings(
+    library: library ?? this.library,
+    captureFormat: captureFormat ?? this.captureFormat,
+    captureRaw: captureRaw ?? this.captureRaw,
+    retainOriginal: retainOriginal ?? this.retainOriginal,
+    saveBothFramedAndUnframed:
+        saveBothFramedAndUnframed ?? this.saveBothFramedAndUnframed,
+    autoSaveToLibrary: autoSaveToLibrary ?? this.autoSaveToLibrary,
+    autoRecommendedFrame: autoRecommendedFrame ?? this.autoRecommendedFrame,
+    shutterSound: shutterSound ?? this.shutterSound,
+    haptics: haptics ?? this.haptics,
+    mirrorFront: mirrorFront ?? this.mirrorFront,
+    previewQuality: previewQuality ?? this.previewQuality,
+    grid: grid ?? this.grid,
+    showLevel: showLevel ?? this.showLevel,
+    showHistogram: showHistogram ?? this.showHistogram,
+    showZebra: showZebra ?? this.showZebra,
+    showFocusPeaking: showFocusPeaking ?? this.showFocusPeaking,
+    virtualRoll: virtualRoll ?? this.virtualRoll,
+    defaultSignature: defaultSignature ?? this.defaultSignature,
+    lastMode: lastMode ?? this.lastMode,
+    lastRecipeId: lastRecipeId ?? this.lastRecipeId,
+    selectedCameraId: selectedCameraId ?? this.selectedCameraId,
+    favoriteCameraIds: favoriteCameraIds ?? this.favoriteCameraIds,
+    lastFilmByCamera: lastFilmByCamera ?? this.lastFilmByCamera,
+  );
 
   Map<String, dynamic> toJson() => {
-        'captureFormat': captureFormat,
-        'captureRaw': captureRaw,
-        'retainOriginal': retainOriginal,
-        'saveBothFramedAndUnframed': saveBothFramedAndUnframed,
-        'autoSaveToLibrary': autoSaveToLibrary,
-        'autoRecommendedFrame': autoRecommendedFrame,
-        'shutterSound': shutterSound,
-        'haptics': haptics,
-        'mirrorFront': mirrorFront,
-        'previewQuality': previewQuality,
-        'grid': grid.name,
-        'showLevel': showLevel,
-        'showHistogram': showHistogram,
-        'showZebra': showZebra,
-        'showFocusPeaking': showFocusPeaking,
-        'virtualRoll': virtualRoll.name,
-        'defaultSignature': defaultSignature,
-        'lastMode': lastMode.name,
-        'lastRecipeId': lastRecipeId,
-        'selectedCameraId': selectedCameraId,
-        'favoriteCameraIds': favoriteCameraIds,
-        'lastFilmByCamera': lastFilmByCamera,
-      };
+    'library': library,
+    'captureFormat': captureFormat,
+    'captureRaw': captureRaw,
+    'retainOriginal': retainOriginal,
+    'saveBothFramedAndUnframed': saveBothFramedAndUnframed,
+    'autoSaveToLibrary': autoSaveToLibrary,
+    'autoRecommendedFrame': autoRecommendedFrame,
+    'shutterSound': shutterSound,
+    'haptics': haptics,
+    'mirrorFront': mirrorFront,
+    'previewQuality': previewQuality,
+    'grid': grid.name,
+    'showLevel': showLevel,
+    'showHistogram': showHistogram,
+    'showZebra': showZebra,
+    'showFocusPeaking': showFocusPeaking,
+    'virtualRoll': virtualRoll.name,
+    'defaultSignature': defaultSignature,
+    'lastMode': lastMode.name,
+    'lastRecipeId': lastRecipeId,
+    'selectedCameraId': selectedCameraId,
+    'favoriteCameraIds': favoriteCameraIds,
+    'lastFilmByCamera': lastFilmByCamera,
+  };
 
   factory AppSettings.fromJson(Map<String, dynamic> j) {
     const d = AppSettings();
     final modeRaw = j['lastMode'] as String?;
     final parsedMode = modeRaw == 'auto'
         ? ShootingMode.photo
-        : ShootingMode.values
-            .firstWhere((m) => m.name == modeRaw, orElse: () => d.lastMode);
-    final favs = (j['favoriteCameraIds'] as List?)
-            ?.whereType<String>()
-            .toList() ??
+        : ShootingMode.values.firstWhere(
+            (m) => m.name == modeRaw,
+            orElse: () => d.lastMode,
+          );
+    final favs =
+        (j['favoriteCameraIds'] as List?)?.whereType<String>().toList() ??
         d.favoriteCameraIds;
     final lastFilms = <String, String>{};
     if (j['lastFilmByCamera'] is Map) {
@@ -164,11 +173,13 @@ class AppSettings {
       });
     }
     return AppSettings(
+      library: Map<String, dynamic>.from(j['library'] as Map? ?? {}),
       captureFormat: (j['captureFormat'] as String?) ?? d.captureFormat,
       captureRaw: j['captureRaw'] as bool? ?? d.captureRaw,
       retainOriginal: j['retainOriginal'] as bool? ?? d.retainOriginal,
       saveBothFramedAndUnframed:
-          j['saveBothFramedAndUnframed'] as bool? ?? d.saveBothFramedAndUnframed,
+          j['saveBothFramedAndUnframed'] as bool? ??
+          d.saveBothFramedAndUnframed,
       autoSaveToLibrary: j['autoSaveToLibrary'] as bool? ?? d.autoSaveToLibrary,
       autoRecommendedFrame:
           j['autoRecommendedFrame'] as bool? ?? d.autoRecommendedFrame,
@@ -176,19 +187,24 @@ class AppSettings {
       haptics: j['haptics'] as bool? ?? d.haptics,
       mirrorFront: j['mirrorFront'] as bool? ?? d.mirrorFront,
       previewQuality: (j['previewQuality'] as String?) ?? d.previewQuality,
-      grid: GridOverlay.values
-          .firstWhere((g) => g.name == j['grid'], orElse: () => d.grid),
+      grid: GridOverlay.values.firstWhere(
+        (g) => g.name == j['grid'],
+        orElse: () => d.grid,
+      ),
       showLevel: j['showLevel'] as bool? ?? d.showLevel,
       showHistogram: j['showHistogram'] as bool? ?? d.showHistogram,
       showZebra: j['showZebra'] as bool? ?? d.showZebra,
       showFocusPeaking: j['showFocusPeaking'] as bool? ?? d.showFocusPeaking,
       virtualRoll: VirtualRollMode.values.firstWhere(
-          (v) => v.name == j['virtualRoll'],
-          orElse: () => d.virtualRoll),
-      defaultSignature: (j['defaultSignature'] as String?) ?? d.defaultSignature,
+        (v) => v.name == j['virtualRoll'],
+        orElse: () => d.virtualRoll,
+      ),
+      defaultSignature:
+          (j['defaultSignature'] as String?) ?? d.defaultSignature,
       lastMode: parsedMode,
       lastRecipeId: (j['lastRecipeId'] as String?) ?? d.lastRecipeId,
-      selectedCameraId: (j['selectedCameraId'] as String?) ?? d.selectedCameraId,
+      selectedCameraId:
+          (j['selectedCameraId'] as String?) ?? d.selectedCameraId,
       favoriteCameraIds: favs,
       lastFilmByCamera: lastFilms,
     );
@@ -198,6 +214,7 @@ class AppSettings {
 class SettingsStore extends ChangeNotifier {
   final Directory rootDir;
   AppSettings _settings = const AppSettings();
+  Future<void> _writes = Future<void>.value();
 
   SettingsStore(this.rootDir);
 
@@ -219,10 +236,18 @@ class SettingsStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> update(AppSettings Function(AppSettings current) transform) async {
+  Future<void> update(
+    AppSettings Function(AppSettings current) transform,
+  ) async {
     _settings = transform(_settings);
     notifyListeners();
-    await _file.writeAsString(
-        const JsonEncoder.withIndent('  ').convert(_settings.toJson()));
+    final text = const JsonEncoder.withIndent('  ').convert(_settings.toJson());
+    _writes = _writes.catchError((_) {}).then((_) async {
+      await rootDir.create(recursive: true);
+      final temporary = File('${_file.path}.tmp');
+      await temporary.writeAsString(text, flush: true);
+      await temporary.rename(_file.path);
+    });
+    await _writes;
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/camera/capture_controller.dart';
 import '../../core/storage/settings_store.dart';
 import '../theme/still_theme.dart';
+import 'hardware_screen.dart';
+import 'camera_kits_screen.dart';
 
 /// STILL. Camera & Application Settings, plus live hardware capability readout.
 class SettingsScreen extends StatefulWidget {
@@ -20,7 +22,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _sigCtrl = TextEditingController(
-        text: widget.controller.settingsStore.settings.defaultSignature);
+      text: widget.controller.settingsStore.settings.defaultSignature,
+    );
   }
 
   @override
@@ -44,6 +47,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 36),
             children: [
+              ListTile(
+                title: const Text('Camera Hardware'),
+                subtitle: const Text(
+                  'Physical cameras, access tests & diagnostics',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        HardwareScreen(controller: widget.controller),
+                  ),
+                ),
+              ),
+              ListTile(
+                title: const Text('Camera Kits'),
+                subtitle: const Text('Save and restore complete setups'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        CameraKitsScreen(controller: widget.controller),
+                  ),
+                ),
+              ),
               _section('IMAGE CAPTURE'),
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -78,14 +107,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: StillText.monoSmall,
                 ),
                 value: s.captureRaw,
-                onChanged: (v) => store.update((c) => c.copyWith(captureRaw: v)),
+                onChanged: (v) =>
+                    store.update((c) => c.copyWith(captureRaw: v)),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Retain Uncropped Original'),
                 subtitle: const Text(
-                    'Enables before/after comparison & non-destructive reprocessing',
-                    style: StillText.monoSmall),
+                  'Enables before/after comparison & non-destructive reprocessing',
+                  style: StillText.monoSmall,
+                ),
                 value: s.retainOriginal,
                 onChanged: (v) =>
                     store.update((c) => c.copyWith(retainOriginal: v)),
@@ -94,18 +125,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Save Both Framed & Unframed'),
                 subtitle: const Text(
-                    'When a border is active, also keep a clean processed copy',
-                    style: StillText.monoSmall),
+                  'When a border is active, also keep a clean processed copy',
+                  style: StillText.monoSmall,
+                ),
                 value: s.saveBothFramedAndUnframed,
                 onChanged: (v) => store.update(
-                    (c) => c.copyWith(saveBothFramedAndUnframed: v)),
+                  (c) => c.copyWith(saveBothFramedAndUnframed: v),
+                ),
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Automatic Camera Frame'),
                 subtitle: const Text(
-                    'Apply each camera’s recommended frame when switching cameras',
-                    style: StillText.monoSmall),
+                  'Apply each camera’s recommended frame when switching cameras',
+                  style: StillText.monoSmall,
+                ),
                 value: s.autoRecommendedFrame,
                 onChanged: (v) =>
                     store.update((c) => c.copyWith(autoRecommendedFrame: v)),
@@ -114,8 +148,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Auto-Save to Photo Library'),
                 subtitle: const Text(
-                    'Uses write-only photo library permission (no full library read)',
-                    style: StillText.monoSmall),
+                  'Uses write-only photo library permission (no full library read)',
+                  style: StillText.monoSmall,
+                ),
                 value: s.autoSaveToLibrary,
                 onChanged: (v) =>
                     store.update((c) => c.copyWith(autoSaveToLibrary: v)),
@@ -138,10 +173,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   dropdownColor: StillColors.graphite,
                   value: s.virtualRoll,
                   items: VirtualRollMode.values
-                      .map((m) => DropdownMenuItem(
-                            value: m,
-                            child: Text(m.label),
-                          ))
+                      .map(
+                        (m) => DropdownMenuItem(value: m, child: Text(m.label)),
+                      )
                       .toList(),
                   onChanged: (v) {
                     if (v != null) {
@@ -178,8 +212,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Shutter Sound'),
                 subtitle: const Text(
-                    'Subject to device silent switch & regional regulations',
-                    style: StillText.monoSmall),
+                  'Subject to device silent switch & regional regulations',
+                  style: StillText.monoSmall,
+                ),
                 value: s.shutterSound,
                 onChanged: (v) =>
                     store.update((c) => c.copyWith(shutterSound: v)),
@@ -197,8 +232,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   items: const [
                     DropdownMenuItem(value: 'auto', child: Text('Adaptive')),
                     DropdownMenuItem(value: 'high', child: Text('High')),
-                    DropdownMenuItem(value: 'balanced', child: Text('Balanced')),
-                    DropdownMenuItem(value: 'low', child: Text('Battery Saver')),
+                    DropdownMenuItem(
+                      value: 'balanced',
+                      child: Text('Balanced'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'low',
+                      child: Text('Battery Saver'),
+                    ),
                   ],
                   onChanged: (v) {
                     if (v != null) {
@@ -211,8 +252,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(height: 24),
               _section('DETECTED HARDWARE CAPABILITIES'),
               if (caps == null || caps.cameras.isEmpty)
-                const Text('No camera capabilities reported yet.',
-                    style: StillText.monoSmall)
+                const Text(
+                  'No camera capabilities reported yet.',
+                  style: StillText.monoSmall,
+                )
               else
                 ...caps.cameras.map(
                   (cam) => Container(
@@ -227,8 +270,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       children: [
                         Text(
                           '${cam.label} (${cam.position.toUpperCase()} · ${cam.shortFocalLabel})',
-                          style: StillText.telemetry
-                              .copyWith(color: StillColors.amber),
+                          style: StillText.telemetry.copyWith(
+                            color: StillColors.amber,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -266,8 +310,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   foregroundColor: StillColors.ivory,
                   side: const BorderSide(color: StillColors.graphiteLight),
                 ),
-                child: const Text('OPEN SOURCE LICENCES',
-                    style: StillText.monoSmall),
+                child: const Text(
+                  'OPEN SOURCE LICENCES',
+                  style: StillText.monoSmall,
+                ),
               ),
             ],
           );
@@ -277,9 +323,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _section(String title) => Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 6),
-        child: Text(title,
-            style: StillText.monoSmall
-                .copyWith(color: StillColors.amber, letterSpacing: 1.5)),
-      );
+    padding: const EdgeInsets.only(top: 8, bottom: 6),
+    child: Text(
+      title,
+      style: StillText.monoSmall.copyWith(
+        color: StillColors.amber,
+        letterSpacing: 1.5,
+      ),
+    ),
+  );
 }

@@ -3,6 +3,9 @@ import 'dart:typed_data';
 
 import '../color/lut3d.dart';
 import 'recipe.dart';
+import 'development.dart';
+import '../lenses/optical_settings.dart';
+import '../lenses/optical_pipeline.dart';
 
 /// Vignette parameters shared by the GPU preview (`setLut`) and this CPU path.
 class VignetteParams {
@@ -10,8 +13,10 @@ class VignetteParams {
   final double feather; // 0..1
   const VignetteParams(this.strength, this.feather);
 
-  factory VignetteParams.fromRecipe(FilmRecipe r) =>
-      VignetteParams((r.vignette / 100.0 * 0.6).clamp(0.0, 0.8).toDouble(), 0.5);
+  factory VignetteParams.fromRecipe(FilmRecipe r) => VignetteParams(
+    (r.vignette / 100.0 * 0.6).clamp(0.0, 0.8).toDouble(),
+    0.5,
+  );
 
   /// Gain at normalised image coordinates u,v ∈ [0,1] (see NATIVE_CONTRACT.md).
   double gain(double u, double v) {
@@ -28,6 +33,7 @@ class VignetteParams {
 /// Serialisable job for the background isolate. `rgba` holds the full
 /// upright source image (RGBA8888, straight alpha, sRGB).
 class PixelJob {
+  final OpticalSettings optics;
   final Uint8List rgba;
   final int width, height;
   final int cropX, cropY, cropW, cropH;
@@ -38,9 +44,11 @@ class PixelJob {
   final List<double> halationTint;
   final bool colourGrain;
   final int seed;
-  final double qualityScale; // 1 = full quality; <1 skips expensive stages under thermal stress
+  final double
+  qualityScale; // 1 = full quality; <1 skips expensive stages under thermal stress
 
   const PixelJob({
+    this.optics = const OpticalSettings(),
     required this.rgba,
     required this.width,
     required this.height,
@@ -76,6 +84,7 @@ class PixelJob {
   }) {
     final v = VignetteParams.fromRecipe(recipe);
     return PixelJob(
+      optics: recipe.optics,
       rgba: rgba,
       width: width,
       height: height,
@@ -87,7 +96,20 @@ class PixelJob {
       lutData: lut.data,
       vignette: v.strength,
       vignetteFeather: v.feather,
-      grain: recipe.grain,
+      grain:
+          (recipe.grain *
+                  (Development.allowed(
+                        recipe.baseProfileId,
+                      ).contains(recipe.development)
+                      ? switch (recipe.development) {
+                          'push1' => 1.2,
+                          'push2' => 1.45,
+                          'pull1' => .85,
+                          'pull2' => .7,
+                          _ => 1.0,
+                        }
+                      : 1.0))
+              .clamp(0, 100),
       grainSize: recipe.grainSize,
       halation: recipe.halation,
       bloom: recipe.bloom,
@@ -114,10 +136,23 @@ class PixelPipeline {
     _lutAndVignette(out);
 
     final longSide = math.max(w, h);
-    final doHalo = j.qualityScale > 0.5 && (j.halation > 0 || j.bloom > 0 || j.clarity != 0);
+    final doHalo =
+        j.qualityScale > 0.5 &&
+        (j.halation > 0 || j.bloom > 0 || j.clarity != 0);
     if (doHalo) _lowFrequencyEffects(out, w, h, longSide);
     if (j.sharpness > 0 || j.grain > 0) _sharpenAndGrain(out, w, h, longSide);
-    return out;
+    final rendered = OpticalPipeline.apply(out, w, h, j.optics);
+    if (!j.colourGrain) {
+      for (var i = 0; i < rendered.length; i += 4) {
+        final grey =
+            (rendered[i] * .2126 +
+                    rendered[i + 1] * .7152 +
+                    rendered[i + 2] * .0722)
+                .round();
+        rendered[i] = rendered[i + 1] = rendered[i + 2] = grey;
+      }
+    }
+    return rendered;
   }
 
   // ------------------------------------------------------------- pass 1
@@ -151,7 +186,9 @@ class PixelPipeline {
           final c00 = lut[i] + (lut[i + dR] - lut[i]) * tr;
           final c10 = lut[i + dG] + (lut[i + dG + dR] - lut[i + dG]) * tr;
           final c01 = lut[i + dB] + (lut[i + dB + dR] - lut[i + dB]) * tr;
-          final c11 = lut[i + dB + dG] + (lut[i + dB + dG + dR] - lut[i + dB + dG]) * tr;
+          final c11 =
+              lut[i + dB + dG] +
+              (lut[i + dB + dG + dR] - lut[i + dB + dG]) * tr;
           final c0 = c00 + (c10 - c00) * tg;
           final c1 = c01 + (c11 - c01) * tg;
           final val = (c0 + (c1 - c0) * tb) * gain;
@@ -175,7 +212,9 @@ class PixelPipeline {
     final lw = (w + f - 1) ~/ f, lh = (h + f - 1) ~/ f;
     final n = lw * lh;
     final lumaLow = Float32List(n);
-    final halo = Float32List(n * 3); // halation + bloom accumulation (pre-blur separate)
+    final halo = Float32List(
+      n * 3,
+    ); // halation + bloom accumulation (pre-blur separate)
     final bloomSrc = Float32List(n);
     final halSrc = Float32List(n);
     final counts = Float32List(n);
@@ -184,7 +223,9 @@ class PixelPipeline {
       final ly = y ~/ f;
       for (var x = 0; x < w; x += 2) {
         final i = (y * w + x) * 4;
-        final r = out[i] / 255.0, g = out[i + 1] / 255.0, b = out[i + 2] / 255.0;
+        final r = out[i] / 255.0,
+            g = out[i + 1] / 255.0,
+            b = out[i + 2] / 255.0;
         final l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
         final li = ly * lw + (x ~/ f);
         lumaLow[li] += l;
@@ -235,13 +276,20 @@ class PixelPipeline {
         final tx = gx - x0;
         final x1 = (x0 + 1).clamp(0, lw - 1);
         x0 = x0.clamp(0, lw - 1);
-        final w00 = (1 - tx) * (1 - ty), w10 = tx * (1 - ty), w01 = (1 - tx) * ty, w11 = tx * ty;
-        final a = y0 * lw + x0, b = y0 * lw + x1, c = y1 * lw + x0, d = y1 * lw + x1;
+        final w00 = (1 - tx) * (1 - ty),
+            w10 = tx * (1 - ty),
+            w01 = (1 - tx) * ty,
+            w11 = tx * ty;
+        final a = y0 * lw + x0,
+            b = y0 * lw + x1,
+            c = y1 * lw + x0,
+            d = y1 * lw + x1;
         final i = (y * w + x) * 4;
         var r = out[i] / 255.0, g = out[i + 1] / 255.0, bl = out[i + 2] / 255.0;
 
         if (doClar) {
-          final low = clarB[a] * w00 + clarB[b] * w10 + clarB[c] * w01 + clarB[d] * w11;
+          final low =
+              clarB[a] * w00 + clarB[b] * w10 + clarB[c] * w01 + clarB[d] * w11;
           final l = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
           final mid = 4 * l * (1 - l);
           final delta = cl * 0.9 * (l - low) * (0.35 + 0.65 * mid);
@@ -249,9 +297,21 @@ class PixelPipeline {
           g += delta;
           bl += delta;
         }
-        final ar = halo[a * 3] * w00 + halo[b * 3] * w10 + halo[c * 3] * w01 + halo[d * 3] * w11;
-        final ag = halo[a * 3 + 1] * w00 + halo[b * 3 + 1] * w10 + halo[c * 3 + 1] * w01 + halo[d * 3 + 1] * w11;
-        final ab = halo[a * 3 + 2] * w00 + halo[b * 3 + 2] * w10 + halo[c * 3 + 2] * w01 + halo[d * 3 + 2] * w11;
+        final ar =
+            halo[a * 3] * w00 +
+            halo[b * 3] * w10 +
+            halo[c * 3] * w01 +
+            halo[d * 3] * w11;
+        final ag =
+            halo[a * 3 + 1] * w00 +
+            halo[b * 3 + 1] * w10 +
+            halo[c * 3 + 1] * w01 +
+            halo[d * 3 + 1] * w11;
+        final ab =
+            halo[a * 3 + 2] * w00 +
+            halo[b * 3 + 2] * w10 +
+            halo[c * 3 + 2] * w01 +
+            halo[d * 3 + 2] * w11;
         if (ar > 0 || ag > 0 || ab > 0) {
           // screen blend keeps highlights from clipping harshly
           r = 1 - (1 - _c(r)) * (1 - _c(ar));
@@ -269,7 +329,13 @@ class PixelPipeline {
 
   /// Separable box blur on a single-channel float image, repeated [passes]
   /// times (≈ Gaussian), clamp-to-edge.
-  static Float32List _boxBlur(Float32List src, int w, int h, int radius, int passes) {
+  static Float32List _boxBlur(
+    Float32List src,
+    int w,
+    int h,
+    int radius,
+    int passes,
+  ) {
     var a = Float32List.fromList(src);
     var b = Float32List(a.length);
     for (var p = 0; p < passes; p++) {
@@ -289,7 +355,9 @@ class PixelPipeline {
       }
       for (var x = 0; x < w; x++) {
         d[row + x] = acc * norm;
-        acc += s[row + (x + r + 1).clamp(0, w - 1)] - s[row + (x - r).clamp(0, w - 1)];
+        acc +=
+            s[row + (x + r + 1).clamp(0, w - 1)] -
+            s[row + (x - r).clamp(0, w - 1)];
       }
     }
   }
@@ -303,7 +371,9 @@ class PixelPipeline {
       }
       for (var y = 0; y < h; y++) {
         d[y * w + x] = acc * norm;
-        acc += s[(y + r + 1).clamp(0, h - 1) * w + x] - s[(y - r).clamp(0, h - 1) * w + x];
+        acc +=
+            s[(y + r + 1).clamp(0, h - 1) * w + x] -
+            s[(y - r).clamp(0, h - 1) * w + x];
       }
     }
   }
@@ -312,12 +382,14 @@ class PixelPipeline {
   static const int tileSize = 512;
 
   void _sharpenAndGrain(Uint8List out, int w, int h, int longSide) {
-    final sharp = j.sharpness / 100.0 * 1.4 * (j.qualityScale > 0.5 ? 1.0 : 0.0);
+    final sharp =
+        j.sharpness / 100.0 * 1.4 * (j.qualityScale > 0.5 ? 1.0 : 0.0);
     final doSharp = sharp > 0;
     final shortSide = math.min(w, h);
     // grain scale relative to image resolution so a 12 MP and a 48 MP capture
     // show the same visual grain.
-    final gsPx = (0.7 + 3.3 * j.grainSize / 100.0) * math.max(0.8, shortSide / 2200.0);
+    final gsPx =
+        (0.7 + 3.3 * j.grainSize / 100.0) * math.max(0.8, shortSide / 2200.0);
     final doGrain = j.grain > 0;
     final tile = doGrain ? makeGrainTile(gsPx, j.seed) : null;
     final sd = j.grain / 100.0 * 0.065;
@@ -338,9 +410,16 @@ class PixelPipeline {
             return 0.2126 * src![k] + 0.7152 * src[k + 1] + 0.0722 * src[k + 2];
           }
 
-          final blur = (L(xm, ym) + 2 * L(x, ym) + L(xp, ym) +
-                  2 * L(xm, y) + 4 * L(x, y) + 2 * L(xp, y) +
-                  L(xm, yp) + 2 * L(x, yp) + L(xp, yp)) /
+          final blur =
+              (L(xm, ym) +
+                  2 * L(x, ym) +
+                  L(xp, ym) +
+                  2 * L(xm, y) +
+                  4 * L(x, y) +
+                  2 * L(xp, y) +
+                  L(xm, yp) +
+                  2 * L(x, yp) +
+                  L(xp, yp)) /
               16.0;
           final detail = (L(x, y) - blur) / 255.0;
           final d = detail * sharp;
@@ -368,7 +447,8 @@ class PixelPipeline {
     }
   }
 
-  int _tileOff(int bx, int by, int k) => _hash(bx, by, j.seed + 17 * k + 3) % tileSize;
+  int _tileOff(int bx, int by, int k) =>
+      _hash(bx, by, j.seed + 17 * k + 3) % tileSize;
 
   static int _hash(int x, int y, int seed) {
     var h = (x * 374761393 + y * 668265263 + seed * 2246822519) & 0xFFFFFFFF;
@@ -387,7 +467,12 @@ class PixelPipeline {
       var a = Float32List(n * n);
       for (var i = 0; i < a.length; i++) {
         // approx gaussian: sum of 4 uniforms
-        a[i] = (rnd.nextDouble() + rnd.nextDouble() + rnd.nextDouble() + rnd.nextDouble() - 2.0);
+        a[i] =
+            (rnd.nextDouble() +
+            rnd.nextDouble() +
+            rnd.nextDouble() +
+            rnd.nextDouble() -
+            2.0);
       }
       if (radius > 0) {
         final b = Float32List(n * n);

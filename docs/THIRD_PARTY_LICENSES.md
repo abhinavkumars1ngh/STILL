@@ -36,3 +36,17 @@ Previews demonstrate STILL's rendering, not photographs captured by the named ca
 ## Camera library photographs
 
 See [Camera photograph credits](CAMERA_PHOTO_CREDITS.md) for model-specific sources, authors, and license notices. Credits are bundled offline and available by tapping a camera photo.
+
+## Additional photographic reference scenes
+
+- `assets/samples/portrait.png`: NASA portrait of astronaut Eileen Collins,
+  public domain. Distributed through scikit-image's `astronaut` dataset.
+- `assets/samples/night_launch.jpg`: SpaceX DSCOVR/Falcon 9 launch photograph,
+  public domain. Distributed through scikit-image's `rocket` dataset.
+- Provenance and rights: https://scikit-image.org/docs/0.20.x/api/skimage.data.html
+- Original distributed files:
+  https://github.com/scikit-image/scikit-image/tree/v0.19.3/skimage/data
+
+These real photographs are reference scenes for original STILL renderings;
+subjects and photographers do not endorse the application. Images are cropped
+in the UI to fit preview tiles; the bundled source files are retained unchanged.

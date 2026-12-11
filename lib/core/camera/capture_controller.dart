@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:ui' as ui;
+import '../lenses/lens_profile.dart';
+import '../lenses/optical_settings.dart';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -36,18 +39,242 @@ class CameraController extends ChangeNotifier {
   final FilmRollStore filmRollStore;
   final SettingsStore settingsStore;
 
-  PermissionStatusInfo permission =
-      const PermissionStatusInfo(camera: 'notDetermined', photoAdd: 'notDetermined');
+  PermissionStatusInfo permission = const PermissionStatusInfo(
+    camera: 'notDetermined',
+    photoAdd: 'notDetermined',
+  );
   DeviceCameraCapabilities? capabilities;
   CameraLensInfo? activeLens;
   PreviewSessionInfo? preview;
 
+  final Map<String, String> hardwareChecks = {};
+  String? lastCaptureHardwareId;
   bool initialized = false;
   bool starting = false;
   bool capturing = false;
   int processingCount = 0;
   String? errorMessage;
   String? statusBanner;
+
+  ui.Image? creativePreview;
+  bool _creativeBusy = false;
+  int _lastCreativeMs = 0;
+  LensProfile get referenceLens => activeRecipe.optics.lensId.isEmpty
+      ? LensCatalog.recommended(activeCamera)
+      : LensCatalog.byId(activeRecipe.optics.lensId);
+  bool get usesCreativePreview => activeRecipe.optics.strength > 0;
+
+  Future<void> renderCreativePreview(AnalysisFrameEvent event) async {
+    if (!usesCreativePreview ||
+        event.rgba == null ||
+        _creativeBusy ||
+        _disposed) {
+      return;
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (now - _lastCreativeMs < 200) return;
+    _lastCreativeMs = now;
+    _creativeBusy = true;
+    final recipe = activeRecipe;
+    final session = _zoomSession;
+    try {
+      final lut = await lutManager.resolveLut(
+        recipe,
+        importedLutId: activeImportedLutId,
+      );
+      final crop = recipe.aspect.cropRect(event.width, event.height);
+      final job = PixelJob.build(
+        rgba: event.rgba!,
+        width: event.width,
+        height: event.height,
+        crop: crop,
+        lut: lut,
+        recipe: recipe,
+      );
+      final pixels = await Isolate.run(() => runPixelJob(job));
+      final done = Completer<ui.Image>();
+      ui.decodeImageFromPixels(
+        pixels,
+        crop.w,
+        crop.h,
+        ui.PixelFormat.rgba8888,
+        done.complete,
+      );
+      final next = await done.future;
+      if (_disposed ||
+          !identical(recipe, activeRecipe) ||
+          session != _zoomSession) {
+        next.dispose();
+        return;
+      }
+      final old = creativePreview;
+      creativePreview = next;
+      notifyListeners();
+      // Let the previous frame leave the render tree before disposal.
+      Future.delayed(const Duration(milliseconds: 100), () => old?.dispose());
+    } catch (e) {
+      if (!_disposed) showBanner('Creative preview unavailable: $e');
+    } finally {
+      _creativeBusy = false;
+    }
+  }
+
+  Future<bool> selectReferenceLens(LensProfile lens, {double? focal}) async {
+    if (!lens.compatible(activeCamera) || starting || capturing) return false;
+    final framingFamily = const [
+      'ultraWide',
+      'wide',
+      'standard',
+      'portrait',
+      'telephoto',
+      'superTelephoto',
+      'macro',
+      'zoom',
+    ].contains(lens.family.name);
+    final target = lens.creative
+        ? (framingFamily ? lens.focal : activeRecipe.optics.equivalent)
+        : lens.equivalent(activeCamera, activeRecipe.aspect, focal);
+    if (!lens.creative || framingFamily) {
+      final plans = FramingPlan.options(
+        capabilities?.cameras ?? [],
+        target,
+        activeRecipe.aspect,
+        macro: lens.family == LensFamily.macro,
+        iso: manualExposure ? manualIso : 100,
+      );
+      if (plans.isEmpty) {
+        showBanner('This framing is outside the available camera range.');
+        return false;
+      }
+      var applied = false;
+      for (final p in plans) {
+        if (activeLens?.id != p.hardware.id) await selectLens(p.hardware);
+        if (preview == null ||
+            activeLens?.id != p.hardware.id ||
+            errorMessage != null) {
+          continue;
+        }
+        setZoom(p.zoom);
+        _zoomTimer?.cancel();
+        _zoomTimer = null;
+        while (_sendingZoom) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        await _sendZoom();
+        applied = true;
+        break;
+      }
+      if (!applied) {
+        showBanner(
+          'The camera could not open this framing. See Camera Hardware.',
+        );
+        return false;
+      }
+    }
+    final optics = OpticalSettings(
+      lensId: lens.creative ? referenceLens.id : lens.id,
+      family: lens.family.name,
+      strength: lens.creative ? .65 : 0,
+      equivalent: target,
+    );
+    final base = CaptureConfiguration(
+      camera: activeCamera,
+      film: activeFilm,
+      frame: activeRecipe.frame,
+      aspect: activeRecipe.aspect,
+    ).toRecipe();
+    await updateActiveRecipe(
+      activeRecipe.copyWith(
+        optics: optics,
+        contrast: (base.contrast + (lens.data['contrast'] as num).toDouble())
+            .clamp(-1, 1),
+        bloom: (base.bloom + (lens.data['bloom'] as num).toDouble()).clamp(
+          0,
+          100,
+        ),
+        vignette: (base.vignette + (lens.data['vignette'] as num).toDouble())
+            .clamp(0, 100),
+      ),
+    );
+    await rememberKit();
+    return true;
+  }
+
+  List<String> get favoriteFilms => List<String>.from(
+    settingsStore.settings.library['favorites'] as List? ?? [],
+  );
+  List<String> get recentFilms => List<String>.from(
+    settingsStore.settings.library['recent'] as List? ?? [],
+  );
+  List<Map<String, dynamic>> get savedKits =>
+      (settingsStore.settings.library['kits'] as List? ?? [])
+          .map((v) => Map<String, dynamic>.from(v as Map))
+          .toList();
+  Future<void> toggleFavoriteFilm(String id) async {
+    final ids = favoriteFilms;
+    ids.contains(id) ? ids.remove(id) : ids.add(id);
+    await settingsStore.update(
+      (s) => s.copyWith(library: {...s.library, 'favorites': ids}),
+    );
+    notifyListeners();
+  }
+
+  Future<void> rememberKit() async {
+    await settingsStore.update(
+      (s) => s.copyWith(
+        library: {
+          ...s.library,
+          'last_${activeCamera.id}': activeRecipe.toJson(),
+        },
+      ),
+    );
+  }
+
+  Future<void> saveKit(String name) async {
+    final kits = savedKits
+      ..add({
+        'name': name,
+        'camera': activeCamera.id,
+        'recipe': activeRecipe.toJson(),
+      });
+    await settingsStore.update(
+      (s) => s.copyWith(library: {...s.library, 'kits': kits}),
+    );
+    notifyListeners();
+  }
+
+  Future<void> deleteKit(int index) async {
+    final kits = savedKits..removeAt(index);
+    await settingsStore.update(
+      (s) => s.copyWith(library: {...s.library, 'kits': kits}),
+    );
+    notifyListeners();
+  }
+
+  Future<void> applyKit(Map<String, dynamic> kit) async {
+    await selectCamera(CameraCatalog.byId(kit['camera'] as String));
+    final recipe = FilmRecipe.fromJson(
+      Map<String, dynamic>.from(kit['recipe'] as Map),
+    );
+    if (!activeCamera.isFilmCompatible(recipe.baseProfileId)) return;
+    final lens = LensCatalog.byId(recipe.optics.lensId);
+    // Restore output aspect before computing the physical crop.
+    await updateActiveRecipe(activeRecipe.copyWith(aspect: recipe.aspect));
+    if (recipe.optics.lensId.isNotEmpty &&
+        !await selectReferenceLens(
+          lens,
+          focal: recipe.optics.equivalent > 0
+              ? lens.focal *
+                    recipe.optics.equivalent /
+                    lens.equivalent(activeCamera, recipe.aspect)
+              : null,
+        )) {
+      return;
+    }
+    activeFilm = recipe.profile;
+    await updateActiveRecipe(recipe);
+    await rememberKit();
+  }
 
   // Shooting state
   ShootingMode mode = ShootingMode.film;
@@ -81,8 +308,14 @@ class CameraController extends ChangeNotifier {
 
   double get zoomMin => activeLens?.zoomMin ?? 1.0;
   double get zoomMax => activeLens?.zoomMax ?? 1.0;
-  bool get canZoom => preview != null && !starting && !capturing &&
-      zoomMin.isFinite && zoomMax.isFinite && zoomMin > 0 && zoomMax > zoomMin;
+  bool get canZoom =>
+      preview != null &&
+      !starting &&
+      !capturing &&
+      zoomMin.isFinite &&
+      zoomMax.isFinite &&
+      zoomMin > 0 &&
+      zoomMax > zoomMin;
 
   /// Hardware-honest zoom presets derived strictly from [zoomMin]..[zoomMax].
   List<double> get zoomPresets {
@@ -181,8 +414,8 @@ class CameraController extends ChangeNotifier {
     final savedFilmId = s.lastFilmByCamera[activeCamera.id];
     final resolvedFilmId =
         (savedFilmId != null && activeCamera.isFilmCompatible(savedFilmId))
-            ? savedFilmId
-            : activeCamera.defaultFilmId;
+        ? savedFilmId
+        : activeCamera.defaultFilmId;
     activeFilm = ProfileCatalog.byId(resolvedFilmId);
     final initialFrame = FramePreset.recommendedFor(
       activeCamera,
@@ -214,7 +447,8 @@ class CameraController extends ChangeNotifier {
       }
 
       capabilities = await bridge.getCapabilities();
-      final lens = capabilities!.defaultBack ?? capabilities!.cameras.firstOrNull;
+      final lens =
+          capabilities!.defaultBack ?? capabilities!.cameras.firstOrNull;
       if (lens == null) {
         errorMessage = 'No physical camera was detected on this device.';
         starting = false;
@@ -227,6 +461,7 @@ class CameraController extends ChangeNotifier {
       await _checkDeviceStatus();
       await selectLens(lens);
       initialized = true;
+      await selectCamera(activeCamera);
     } on PlatformException catch (e) {
       errorMessage = e.message ?? e.code;
     } catch (e) {
@@ -270,14 +505,21 @@ class CameraController extends ChangeNotifier {
     _cancelZoomUpdates();
     starting = true;
     errorMessage = null;
+    preview = null;
+    creativePreview?.dispose();
+    creativePreview = null;
     notifyListeners();
     try {
       activeLens = lens;
       manualIso = manualIso.clamp(lens.minIso, lens.maxIso);
-      manualExposureNs =
-          manualExposureNs.clamp(lens.minExposureNs, lens.maxExposureNs);
-      exposureBias =
-          exposureBias.clamp(lens.exposureBiasMin, lens.exposureBiasMax);
+      manualExposureNs = manualExposureNs.clamp(
+        lens.minExposureNs,
+        lens.maxExposureNs,
+      );
+      exposureBias = exposureBias.clamp(
+        lens.exposureBiasMin,
+        lens.exposureBiasMax,
+      );
       manualKelvin = manualKelvin.clamp(lens.kelvinMin, lens.kelvinMax);
       if (!lens.manualExposure) manualExposure = false;
       if (!lens.manualFocus) manualFocus = false;
@@ -291,11 +533,14 @@ class CameraController extends ChangeNotifier {
         cameraId: lens.id,
         quality: _resolvedPreviewQuality(),
       );
+      hardwareChecks[lens.id] =
+          'Preview session opened; still capture not yet verified';
       _lastUploadedLutKey = null;
       await syncLutToPreview();
       await _applyAllControls();
     } on PlatformException catch (e) {
       errorMessage = e.message ?? e.code;
+      hardwareChecks[lens.id] = 'Preview failed: ${e.message ?? e.code}';
     } finally {
       starting = false;
       notifyListeners();
@@ -383,7 +628,8 @@ class CameraController extends ChangeNotifier {
     // In PHOTO mode use camera's default look; in FILM/MANUAL restore last
     // compatible film for this camera (never carrying an incompatible film over).
     final rememberedId = s.lastFilmByCamera[camera.id];
-    final targetFilmId = (mode != ShootingMode.photo &&
+    final targetFilmId =
+        (mode != ShootingMode.photo &&
             rememberedId != null &&
             camera.isFilmCompatible(rememberedId))
         ? rememberedId
@@ -402,18 +648,51 @@ class CameraController extends ChangeNotifier {
       aspect: camera.recommendedAspect,
     ).toRecipe();
 
-    await settingsStore.update((cur) => cur.copyWith(
-          selectedCameraId: camera.id,
-          lastRecipeId: activeRecipe.id,
-        ));
+    final remembered = s.library['last_${camera.id}'];
+    if (remembered is Map) {
+      final restored = FilmRecipe.fromJson(
+        Map<String, dynamic>.from(remembered),
+      );
+      if (camera.isFilmCompatible(restored.baseProfileId)) {
+        activeRecipe = restored;
+        activeFilm = restored.profile;
+      }
+    }
+    await settingsStore.update(
+      (cur) => cur.copyWith(
+        selectedCameraId: camera.id,
+        lastRecipeId: activeRecipe.id,
+      ),
+    );
     notifyListeners();
     await syncLutToPreview();
+    if (preview != null && activeRecipe.optics.lensId.isNotEmpty) {
+      final saved = activeRecipe;
+      final lens = LensCatalog.byId(saved.optics.lensId);
+      if (await selectReferenceLens(
+        lens,
+        focal: saved.optics.equivalent > 0
+            ? lens.focal *
+                  saved.optics.equivalent /
+                  lens.equivalent(activeCamera, saved.aspect)
+            : null,
+      )) {
+        activeRecipe = saved;
+        await rememberKit();
+        notifyListeners();
+        await syncLutToPreview();
+      } else {
+        activeRecipe = saved.copyWith(optics: const OpticalSettings());
+        notifyListeners();
+      }
+    }
   }
 
   Future<void> selectFilm(
     FilmProfile film, {
     bool persistForCamera = true,
   }) async {
+    final previousOptics = activeRecipe.optics;
     final safeFilm = activeCamera.isFilmCompatible(film.id)
         ? film
         : activeCamera.defaultFilm;
@@ -426,7 +705,7 @@ class CameraController extends ChangeNotifier {
       film: safeFilm,
       frame: activeRecipe.frame,
       aspect: activeRecipe.aspect,
-    ).toRecipe();
+    ).toRecipe().copyWith(optics: previousOptics);
 
     if (persistForCamera) {
       await settingsStore.update((cur) {
@@ -438,6 +717,15 @@ class CameraController extends ChangeNotifier {
         );
       });
     }
+    final recent = recentFilms
+      ..remove(safeFilm.id)
+      ..insert(0, safeFilm.id);
+    await settingsStore.update(
+      (s) => s.copyWith(
+        library: {...s.library, 'recent': recent.take(20).toList()},
+      ),
+    );
+    await rememberKit();
     notifyListeners();
     await syncLutToPreview();
   }
@@ -476,6 +764,10 @@ class CameraController extends ChangeNotifier {
 
   // ------------------------------------------------------------- recipe & LUT
   Future<void> selectRecipe(FilmRecipe recipe, {String? importedLutId}) async {
+    if (activeCamera.monochromeOnly && !recipe.profile.mono) {
+      showBanner('This body requires a monochrome profile.');
+      return;
+    }
     activeRecipe = recipe;
     activeImportedLutId = importedLutId;
     _haptic(HapticFeedback.selectionClick);
@@ -485,7 +777,12 @@ class CameraController extends ChangeNotifier {
   }
 
   Future<void> updateActiveRecipe(FilmRecipe updated) async {
+    if (activeCamera.monochromeOnly && !updated.profile.mono) {
+      showBanner('This body requires a monochrome profile.');
+      return;
+    }
     activeRecipe = updated;
+    await rememberKit();
     notifyListeners();
     await syncLutToPreview();
   }
@@ -517,14 +814,18 @@ class CameraController extends ChangeNotifier {
     if (lens == null || preview == null) return;
     try {
       await bridge.setControls(
-        exposureMode: (manualExposure && lens.manualExposure) ? 'manual' : 'auto',
+        exposureMode: (manualExposure && lens.manualExposure)
+            ? 'manual'
+            : 'auto',
         iso: (manualExposure && lens.manualExposure) ? manualIso : null,
-        exposureNs:
-            (manualExposure && lens.manualExposure) ? manualExposureNs : null,
+        exposureNs: (manualExposure && lens.manualExposure)
+            ? manualExposureNs
+            : null,
         exposureBias: (!manualExposure) ? exposureBias : null,
         focusMode: (manualFocus && lens.manualFocus) ? 'manual' : 'auto',
-        focusDistance:
-            (manualFocus && lens.manualFocus) ? manualFocusDistance : null,
+        focusDistance: (manualFocus && lens.manualFocus)
+            ? manualFocusDistance
+            : null,
         wbMode: (manualWb && lens.manualWhiteBalance) ? 'manual' : 'auto',
         kelvin: (manualWb && lens.manualWhiteBalance) ? manualKelvin : null,
         tint: (manualWb && lens.manualWhiteBalance) ? manualTint : null,
@@ -709,6 +1010,10 @@ class CameraController extends ChangeNotifier {
       return;
     }
 
+    if (processingCount >= 2) {
+      showBanner('Finishing photographs — please wait.');
+      return;
+    }
     capturing = true;
     _cancelZoomUpdates();
     notifyListeners();
@@ -717,7 +1022,18 @@ class CameraController extends ChangeNotifier {
       bridge.playShutterSound().catchError((_) {});
     }
 
-    final recipeSnapshot = activeRecipe;
+    final recipeSnapshot = activeRecipe.copyWith(
+      captureContext: {
+        'maxNativeDimension': lens.maxPhotoWidth > lens.maxPhotoHeight
+            ? lens.maxPhotoWidth
+            : lens.maxPhotoHeight,
+        'hardwareId': lens.id,
+        'physicalFocalMm': lens.focalLengthMm,
+        'physicalEquivalentMm': lens.focalLength35mm,
+        'zoom': zoom,
+        'referenceCamera': activeCamera.id,
+      },
+    );
     final importedLutSnapshot = activeImportedLutId;
     final settingsSnapshot = settingsStore.settings;
     final useHeif = settingsSnapshot.captureFormat == 'heif' && lens.heif;
@@ -743,6 +1059,9 @@ class CameraController extends ChangeNotifier {
         quality: 0.96,
       );
 
+      hardwareChecks[lens.id] =
+          'Native still captured: ${nativeRes.width}×${nativeRes.height}';
+      lastCaptureHardwareId = lens.id;
       if (nativeRes.rawFallbackReason != null && wantRaw) {
         showBanner('RAW unavailable: ${nativeRes.rawFallbackReason}');
       }
@@ -790,14 +1109,28 @@ class CameraController extends ChangeNotifier {
     required int rollNumber,
     required int? virtualLimit,
   }) async {
-    final decoded = await bridge.decodeUpright(path: nativeRes.originalPath);
+    final captureZoom =
+        (recipe.captureContext['zoom'] as num?)?.toDouble() ?? 1;
+    final dimension = (nativeRes.width > nativeRes.height
+        ? nativeRes.width
+        : nativeRes.height);
+    final decoded = await bridge.decodeUpright(
+      path: nativeRes.originalPath,
+      maxDimension: captureZoom > 1
+          ? (dimension / captureZoom).floor().clamp(1, dimension)
+          : null,
+    );
     final rawFile = File(decoded.rawPath);
     try {
       final rgba = await rawFile.readAsBytes();
-      final lut = await lutManager.resolveLut(recipe, importedLutId: importedLutId);
+      final lut = await lutManager.resolveLut(
+        recipe,
+        importedLutId: importedLutId,
+      );
       final crop = recipe.aspect.cropRect(decoded.width, decoded.height);
-      final qualityScale =
-          (thermalState == 'critical') ? 0.4 : (thermalState == 'serious' ? 0.8 : 1.0);
+      final qualityScale = (thermalState == 'critical')
+          ? 0.4
+          : (thermalState == 'serious' ? 0.8 : 1.0);
 
       final job = PixelJob.build(
         rgba: rgba,
@@ -955,9 +1288,20 @@ class CameraController extends ChangeNotifier {
     if (!entry.hasOriginal) {
       throw StateError('Original file is not retained for this photograph.');
     }
-    final recipe = newRecipe ?? entry.recipe;
+    final recipe = (newRecipe ?? entry.recipe).copyWith(
+      captureContext: entry.recipe.captureContext,
+    );
     final frame = newFrame ?? entry.frameSettings;
-    final decoded = await bridge.decodeUpright(path: entry.originalPath);
+    final captureZoom =
+        (recipe.captureContext['zoom'] as num?)?.toDouble() ?? 1;
+    final nativeDimension =
+        (recipe.captureContext['maxNativeDimension'] as num?)?.toInt();
+    final decoded = await bridge.decodeUpright(
+      path: entry.originalPath,
+      maxDimension: captureZoom > 1 && nativeDimension != null
+          ? (nativeDimension / captureZoom).floor().clamp(1, nativeDimension)
+          : null,
+    );
     final rawFile = File(decoded.rawPath);
     try {
       final rgba = await rawFile.readAsBytes();
@@ -1070,7 +1414,10 @@ class CameraController extends ChangeNotifier {
     required String outPath,
   }) async {
     try {
-      final dec = await bridge.decodeUpright(path: sourcePath, maxDimension: 420);
+      final dec = await bridge.decodeUpright(
+        path: sourcePath,
+        maxDimension: 420,
+      );
       try {
         await bridge.encodeImage(
           rawPath: dec.rawPath,
@@ -1123,6 +1470,15 @@ class CameraController extends ChangeNotifier {
         }
         notifyListeners();
       case AnalysisFrameEvent():
+        if (activeLens != null &&
+            hardwareChecks[activeLens!.id]?.startsWith(
+                  'Preview session opened',
+                ) ==
+                true) {
+          hardwareChecks[activeLens!.id] =
+              'Preview frames received; still capture not yet verified';
+        }
+        unawaited(renderCreativePreview(event));
         final s = settingsStore.settings;
         if (s.showHistogram || s.showZebra || s.showFocusPeaking) {
           analysis = FrameAnalyzer.analyze(
@@ -1155,6 +1511,8 @@ class CameraController extends ChangeNotifier {
 
   @override
   void dispose() {
+    creativePreview?.dispose();
+    creativePreview = null;
     _disposed = true;
     _cancelZoomUpdates();
     _eventSub?.cancel();

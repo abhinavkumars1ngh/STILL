@@ -116,7 +116,9 @@ void main() {
         }
       }
 
-      final list = ProfileCatalog.all;
+      // Stock distinctions also include grain and optical effects, tested by
+      // catalogue_rendering_test against complete rendered images.
+      final list = ProfileCatalog.all.where((p)=>!p.id.startsWith('stock_')).toList();
       for (var i = 0; i < list.length; i++) {
         for (var j = i + 1; j < list.length; j++) {
           final a = baked[list[i].id]!.data;

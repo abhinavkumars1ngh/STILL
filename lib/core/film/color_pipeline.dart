@@ -5,6 +5,7 @@ import '../color/lut3d.dart';
 import '../color/tone_curve.dart';
 import 'film_profile.dart';
 import 'recipe.dart';
+import 'development.dart';
 
 /// Per-pixel colour pipeline for one (profile, recipe) pair.
 ///
@@ -179,11 +180,28 @@ class ColorPipeline {
     outG += profile.shadowTint[1] * ws + profile.highlightTint[1] * wh;
     outB += profile.shadowTint[2] * ws + profile.highlightTint[2] * wh;
 
+    final development=Development.allowed(profile.id).contains(recipe.development)?recipe.development:'normal';
+    if(development.startsWith('push')||development.startsWith('pull')) {
+      final amount=(development.endsWith('2')?2.0:1.0)*(development.startsWith('push')?1:-1);
+      double develop(double x)=>(.5+(x-.5)*(1+amount*.14)-amount*.015).clamp(0,1);
+      outR=develop(outR);outG=develop(outG);outB=develop(outB);
+    } else if(development=='cross') {
+      outR=math.pow(outR.clamp(0,1),.82).toDouble();outG=math.pow(outG.clamp(0,1),1.12).toDouble();outB=outB*.88+.045;
+    } else if(development=='bleach') {
+      final grey=outR*.2126+outG*.7152+outB*.0722;
+      outR=(outR*.55+grey*.45-.5)*1.22+.5;
+      outG=(outG*.55+grey*.45-.5)*1.22+.5;
+      outB=(outB*.55+grey*.45-.5)*1.22+.5;
+    } else if(development=='redscale') {
+      final grey=outR*.45+outG*.4+outB*.15;
+      outR=grey*1.15;outG=grey*.72;outB=grey*.28;
+    }
     // intensity blend with the untouched input
     final k = recipe.intensity;
     outR = ColorMath.clamp01(ColorMath.lerp(ir, outR, k));
     outG = ColorMath.clamp01(ColorMath.lerp(ig, outG, k));
     outB = ColorMath.clamp01(ColorMath.lerp(ib, outB, k));
+    if(profile.mono) {final grey=outR*.2126+outG*.7152+outB*.0722;outR=outG=outB=grey;}
     return [outR, outG, outB];
   }
 

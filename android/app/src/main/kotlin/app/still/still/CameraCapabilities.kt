@@ -8,7 +8,6 @@ import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CameraMetadata
 import android.os.Build
 import android.util.Size
-import kotlin.math.abs
 import kotlin.math.hypot
 
 class CamError(val code: String, message: String) : Exception(message)
@@ -98,7 +97,9 @@ class CamInfo(
         chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION)
             ?.contains(CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON) == true
 
-    val maxJpeg: Size? = map?.getOutputSizes(ImageFormat.JPEG)?.maxByOrNull { it.width.toLong() * it.height }
+    val jpegSizes: List<Size> = ((map?.getOutputSizes(ImageFormat.JPEG)?.toList() ?: emptyList()) +
+        (map?.getHighResolutionOutputSizes(ImageFormat.JPEG)?.toList() ?: emptyList())).distinct()
+    val maxJpeg: Size? = jpegSizes.maxByOrNull { it.width.toLong() * it.height }
     val maxRaw: Size? = map?.getOutputSizes(ImageFormat.RAW_SENSOR)?.maxByOrNull { it.width.toLong() * it.height }
 
     private val label: String
@@ -113,6 +114,14 @@ class CamInfo(
 
     fun toMap(): Map<String, Any?> = mapOf(
         "id" to id,
+        "openId" to openId,
+        "physicalId" to physicalId,
+        "isLogical" to cap(CameraMetadata.REQUEST_AVAILABLE_CAPABILITIES_LOGICAL_MULTI_CAMERA),
+        "physicalIds" to chars.physicalCameraIds.toList(),
+        "resolutions" to jpegSizes.map { "${it.width}×${it.height}" },
+        "accessStatus" to "Detected; preview and capture not yet verified",
+        "sensorWidthMm" to chars.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)?.width,
+        "sensorHeightMm" to chars.get(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)?.height,
         "position" to position,
         "label" to label,
         "lensKind" to lensKind,
@@ -144,6 +153,31 @@ class CamInfo(
 }
 
 object CameraCapabilities {
+    fun diagnostics(ctx: Context): Map<String, Any?> {
+        val mgr = ctx.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+        val candidates = linkedSetOf<String>()
+        val reasons = linkedMapOf<String, String>()
+        for (id in mgr.cameraIdList) {
+            candidates.add(id)
+            try {
+                val c = mgr.getCameraCharacteristics(id)
+                candidates.addAll(c.physicalCameraIds)
+            } catch (e: Exception) { reasons[id] = e.javaClass.simpleName }
+        }
+        for (id in candidates) {
+            try {
+                val c = mgr.getCameraCharacteristics(id)
+                if (c.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP) == null)
+                    reasons[id] = "No public stream configuration map"
+            } catch (e: Exception) { reasons[id] = e.javaClass.simpleName }
+        }
+        return mapOf("deviceModel" to "${Build.MANUFACTURER} ${Build.MODEL}",
+            "operatingSystem" to "Android ${Build.VERSION.RELEASE} / API ${Build.VERSION.SDK_INT}",
+            "publicCameraIds" to mgr.cameraIdList.toList(), "detectedIds" to candidates.toList(),
+            "inaccessibleReasons" to reasons,
+            "restrictionNote" to "Only public Camera2 capabilities are listed. Samsung may restrict modules. A 3× hybrid label does not establish a 3× optical lens. Test preview and still capture independently.")
+    }
+
     fun enumerate(ctx: Context): List<CamInfo> {
         val mgr = ctx.getSystemService(Context.CAMERA_SERVICE) as CameraManager
         val out = ArrayList<CamInfo>()
@@ -161,8 +195,6 @@ object CameraCapabilities {
                     val pc = try { mgr.getCameraCharacteristics(pid) } catch (e: Exception) { continue }
                     if (pc.get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP) == null) continue
                     val info = CamInfo("$id:$pid", id, pid, pc)
-                    // The logical camera already represents the "main" lens of its kind.
-                    if (info.lensKind == main.lensKind && abs((info.focalLength35mm ?: 0.0) - (main.focalLength35mm ?: 0.0)) < 3.0) continue
                     out.add(info)
                 }
             }

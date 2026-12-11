@@ -24,7 +24,7 @@ enum Capabilities {
   }
 
   static func devices() -> [AVCaptureDevice] {
-    var types: [AVCaptureDevice.DeviceType] = [.builtInWideAngleCamera, .builtInUltraWideCamera, .builtInTelephotoCamera]
+    var types: [AVCaptureDevice.DeviceType] = [.builtInWideAngleCamera, .builtInUltraWideCamera, .builtInTelephotoCamera, .builtInDualCamera, .builtInDualWideCamera, .builtInTripleCamera]
     types.append(.external)
     return AVCaptureDevice.DiscoverySession(deviceTypes: types, mediaType: .video, position: .unspecified).devices
   }
@@ -46,7 +46,11 @@ enum Capabilities {
         }
         cams.append(describe(d, raw: raw, heif: heif))
       }
-      completion(["platform": "ios", "cameras": cams])
+      completion(["platform": "ios", "cameras": cams, "diagnostics": [
+        "deviceModel": UIDevice.current.model,
+        "operatingSystem": "iOS " + UIDevice.current.systemVersion,
+        "restrictionNote": "Virtual devices may switch constituent cameras. Enumerated capability is not a completed preview/capture test. iPhone SE (2020) has one physical rear camera."
+      ]])
     }
   }
 
@@ -99,7 +103,12 @@ enum Capabilities {
     kmin = max(kmin, 2000); kmax = min(kmax, 10000)
 
     var cam: [String: Any] = [
-      "id": d.uniqueID, "position": position, "label": d.localizedName, "lensKind": kind,
+      "id": d.uniqueID, "isLogical": d.isVirtualDevice,
+      "physicalIds": d.constituentDevices.map { $0.uniqueID },
+      "switchOverZoomFactors": d.virtualDeviceSwitchOverVideoZoomFactors,
+      "resolutions": f.supportedMaxPhotoDimensions.map { "\($0.width)×\($0.height)" },
+      "accessStatus": "Detected; preview and capture not yet verified",
+      "position": position, "label": d.localizedName, "lensKind": kind,
       "focalLengthMm": NSNull(),  // AVFoundation does not expose the physical focal length
       "focalLength35mm": f35,
       "aperture": d.lensAperture > 0 ? Double(d.lensAperture) : NSNull(),

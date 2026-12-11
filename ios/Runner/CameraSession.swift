@@ -225,6 +225,7 @@ final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
     let scale = min(160.0 / Double(w), 213.0 / Double(h), 1.0)
     let aw = max(1, Int(Double(w) * scale)), ah = max(1, Int(Double(h) * scale))
     var luma = [UInt8](repeating: 0, count: aw * ah)
+    var rgba = [UInt8](repeating: 255, count: aw * ah * 4)
     let p = base.assumingMemoryBound(to: UInt8.self)
     for y in 0..<ah {
       let sy = min(h - 1, Int((Double(y) + 0.5) / Double(ah) * Double(h)))
@@ -232,10 +233,12 @@ final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
       for x in 0..<aw {
         let sx = min(w - 1, Int((Double(x) + 0.5) / Double(aw) * Double(w)))
         let px = row + sx * 4  // BGRA
+        let i = (y * aw + x) * 4
+        rgba[i] = px[2]; rgba[i+1] = px[1]; rgba[i+2] = px[0]
         luma[y * aw + x] = UInt8((Int(px[0]) * 29 + Int(px[1]) * 150 + Int(px[2]) * 77) >> 8)
       }
     }
-    return ["type": "analysis", "width": aw, "height": ah, "luma": FlutterStandardTypedData(bytes: Data(luma))]
+    return ["type": "analysis", "width": aw, "height": ah, "luma": FlutterStandardTypedData(bytes: Data(luma)), "rgba": FlutterStandardTypedData(bytes: Data(rgba))]
   }
 
   private func exposureEvent(_ d: AVCaptureDevice) -> [String: Any] {

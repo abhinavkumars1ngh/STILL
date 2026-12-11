@@ -9,6 +9,7 @@ import '../../core/camera/capture_controller.dart';
 import '../../core/film/aspect.dart';
 import '../../core/film/profile_catalog.dart';
 import '../../core/film/recipe.dart';
+import '../../core/film/development.dart';
 import '../../core/storage/recipe_store.dart';
 import '../theme/still_theme.dart';
 import '../widgets/film_sample_preview.dart';
@@ -258,6 +259,25 @@ class _RecipeStudioScreenState extends State<RecipeStudioScreen>
         ),
         const SizedBox(height: 12),
 
+        ExpansionTile(
+          title: const Text('Development'),
+          subtitle: const Text('Rendering only · phone ISO is unchanged'),
+          children: [
+            Wrap(
+              spacing: 6,
+              children: Development.allowed(_draft.baseProfileId)
+                  .map(
+                    (id) => ChoiceChip(
+                      label: Text(Development.labels[id]!),
+                      selected: _draft.development == id,
+                      onSelected: (_) =>
+                          _applyDraft(_draft.copyWith(development: id)),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ],
+        ),
         _group('TONE & COLOUR'),
         _slider(
           'Intensity',

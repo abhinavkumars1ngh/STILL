@@ -179,6 +179,7 @@ class CameraPlugin :
             "getCapabilities" -> runBg(cameraExecutor, result) {
                 mapOf(
                     "platform" to "android",
+                    "diagnostics" to CameraCapabilities.diagnostics(ctx),
                     "cameras" to CameraCapabilities.enumerate(ctx).map { it.toMap() },
                 )
             }

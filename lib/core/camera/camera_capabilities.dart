@@ -116,10 +116,12 @@ class CameraLensInfo {
 }
 
 class DeviceCameraCapabilities {
+  final Map<String, dynamic> diagnosticData;
   final String platform;
   final List<CameraLensInfo> cameras;
 
   const DeviceCameraCapabilities({
+    this.diagnosticData = const {},
     required this.platform,
     required this.cameras,
   });
@@ -139,6 +141,7 @@ class DeviceCameraCapabilities {
   factory DeviceCameraCapabilities.fromMap(Map<dynamic, dynamic> m) {
     final rawList = (m['cameras'] as List?) ?? const [];
     return DeviceCameraCapabilities(
+      diagnosticData: Map<String, dynamic>.from(m),
       platform: (m['platform'] as String?) ?? 'unknown',
       cameras: rawList
           .whereType<Map<dynamic, dynamic>>()

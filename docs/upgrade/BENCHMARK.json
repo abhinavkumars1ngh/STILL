@@ -1,0 +1,9 @@
+{
+  "environment": "Host Dart test VM; not phone FPS",
+  "sceneSize": "128x96",
+  "profiles": 126,
+  "renders": 378,
+  "pipelineMedianMs": 122.714,
+  "pipelineP95Ms": 196.984,
+  "excludes": "JPEG encoding, LUT baking, native preview, full-resolution device capture"
+}

@@ -1,4 +1,5 @@
 import 'film_profile.dart';
+import 'film_stock.dart';
 
 /// Complete catalogue of STILL. photographic film & colour profiles.
 ///
@@ -17,6 +18,12 @@ class ProfileCatalog {
     collectionGerman,
     collectionNordic,
     collectionAnalogue,
+    'Film stocks · Colour negative',
+    'Film stocks · Slide',
+    'Film stocks · Black and white',
+    'Film stocks · Motion picture',
+    'Film stocks · Speciality',
+    'Film stocks · Historical',
   ];
 
   static final List<FilmProfile> all = List.unmodifiable([
@@ -685,6 +692,7 @@ class ProfileCatalog {
       highlightKnee: 0.95,
       grain: 48, grainSize: 44, halation: 10, bloom: 16, sharpness: 22, clarity: 10, vignette: 42,
     ),
+    ...FilmStockCatalog.profiles,
   ]);
 
   static FilmProfile byId(String id) =>

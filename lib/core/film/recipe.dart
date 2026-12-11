@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../lenses/optical_settings.dart';
 
 import '../frame/frame_settings.dart';
 import 'aspect.dart';
@@ -37,6 +38,9 @@ class FilmRecipe {
   final double highlightSoftness; // 0..100
   final AspectOption aspect;
   final FrameSettings frame;
+  final OpticalSettings optics;
+  final String development;
+  final Map<String, dynamic> captureContext;
 
   const FilmRecipe({
     required this.id,
@@ -63,29 +67,39 @@ class FilmRecipe {
     this.highlightSoftness = 0,
     this.aspect = AspectOption.r4x3,
     this.frame = const FrameSettings(),
+    this.optics = const OpticalSettings(),
+    this.development = 'normal',
+    this.captureContext = const {},
   });
 
   /// New recipe seeded with a profile's spatial defaults.
-  factory FilmRecipe.fromProfile(FilmProfile p,
-          {required String id, String? name, AspectOption aspect = AspectOption.r4x3, FrameSettings? frame}) =>
-      FilmRecipe(
-        id: id,
-        name: name ?? p.name,
-        baseProfileId: p.id,
-        grain: p.grain,
-        grainSize: p.grainSize,
-        halation: p.halation,
-        bloom: p.bloom,
-        sharpness: p.sharpness,
-        clarity: p.clarity,
-        vignette: p.vignette,
-        aspect: aspect,
-        frame: frame ?? const FrameSettings(),
-      );
+  factory FilmRecipe.fromProfile(
+    FilmProfile p, {
+    required String id,
+    String? name,
+    AspectOption aspect = AspectOption.r4x3,
+    FrameSettings? frame,
+  }) => FilmRecipe(
+    id: id,
+    name: name ?? p.name,
+    baseProfileId: p.id,
+    grain: p.grain,
+    grainSize: p.grainSize,
+    halation: p.halation,
+    bloom: p.bloom,
+    sharpness: p.sharpness,
+    clarity: p.clarity,
+    vignette: p.vignette,
+    aspect: aspect,
+    frame: frame ?? const FrameSettings(),
+  );
 
   FilmProfile get profile => ProfileCatalog.byId(baseProfileId);
 
   FilmRecipe copyWith({
+    OpticalSettings? optics,
+    String? development,
+    Map<String, dynamic>? captureContext,
     String? id,
     String? name,
     String? baseProfileId,
@@ -110,74 +124,98 @@ class FilmRecipe {
     double? highlightSoftness,
     AspectOption? aspect,
     FrameSettings? frame,
-  }) =>
-      FilmRecipe(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        baseProfileId: baseProfileId ?? this.baseProfileId,
-        intensity: intensity ?? this.intensity,
-        highlightTone: highlightTone ?? this.highlightTone,
-        shadowTone: shadowTone ?? this.shadowTone,
-        saturation: saturation ?? this.saturation,
-        contrast: contrast ?? this.contrast,
-        wbShiftAB: wbShiftAB ?? this.wbShiftAB,
-        wbShiftGM: wbShiftGM ?? this.wbShiftGM,
-        temperature: temperature ?? this.temperature,
-        tint: tint ?? this.tint,
-        grain: grain ?? this.grain,
-        grainSize: grainSize ?? this.grainSize,
-        halation: halation ?? this.halation,
-        bloom: bloom ?? this.bloom,
-        sharpness: sharpness ?? this.sharpness,
-        clarity: clarity ?? this.clarity,
-        vignette: vignette ?? this.vignette,
-        exposure: exposure ?? this.exposure,
-        blackLevel: blackLevel ?? this.blackLevel,
-        highlightSoftness: highlightSoftness ?? this.highlightSoftness,
-        aspect: aspect ?? this.aspect,
-        frame: frame ?? this.frame,
-      );
+  }) => FilmRecipe(
+    optics: optics ?? this.optics,
+    development: development ?? this.development,
+    captureContext: captureContext ?? this.captureContext,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    baseProfileId: baseProfileId ?? this.baseProfileId,
+    intensity: intensity ?? this.intensity,
+    highlightTone: highlightTone ?? this.highlightTone,
+    shadowTone: shadowTone ?? this.shadowTone,
+    saturation: saturation ?? this.saturation,
+    contrast: contrast ?? this.contrast,
+    wbShiftAB: wbShiftAB ?? this.wbShiftAB,
+    wbShiftGM: wbShiftGM ?? this.wbShiftGM,
+    temperature: temperature ?? this.temperature,
+    tint: tint ?? this.tint,
+    grain: grain ?? this.grain,
+    grainSize: grainSize ?? this.grainSize,
+    halation: halation ?? this.halation,
+    bloom: bloom ?? this.bloom,
+    sharpness: sharpness ?? this.sharpness,
+    clarity: clarity ?? this.clarity,
+    vignette: vignette ?? this.vignette,
+    exposure: exposure ?? this.exposure,
+    blackLevel: blackLevel ?? this.blackLevel,
+    highlightSoftness: highlightSoftness ?? this.highlightSoftness,
+    aspect: aspect ?? this.aspect,
+    frame: frame ?? this.frame,
+  );
 
   /// Key capturing every parameter that influences the baked LUT; used to
   /// cache LUTs and decide when to re-upload to the GPU.
   String get colorKey => [
-        baseProfileId, intensity, highlightTone, shadowTone, saturation, contrast,
-        wbShiftAB, wbShiftGM, temperature, tint, exposure, blackLevel, highlightSoftness,
-      ].join('|');
+    baseProfileId,
+    development,
+    intensity,
+    highlightTone,
+    shadowTone,
+    saturation,
+    contrast,
+    wbShiftAB,
+    wbShiftGM,
+    temperature,
+    tint,
+    exposure,
+    blackLevel,
+    highlightSoftness,
+  ].join('|');
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'baseProfile': baseProfileId,
-        'intensity': intensity,
-        'highlightTone': highlightTone,
-        'shadowTone': shadowTone,
-        'saturation': saturation,
-        'contrast': contrast,
-        'wbShiftAB': wbShiftAB,
-        'wbShiftGM': wbShiftGM,
-        'temperature': temperature,
-        'tint': tint,
-        'grain': grain,
-        'grainSize': grainSize,
-        'halation': halation,
-        'bloom': bloom,
-        'sharpness': sharpness,
-        'clarity': clarity,
-        'vignette': vignette,
-        'exposure': exposure,
-        'blackLevel': blackLevel,
-        'highlightSoftness': highlightSoftness,
-        'aspect': aspect.name,
-        'frame': frame.toJson(),
-      };
+    'id': id,
+    'name': name,
+    'baseProfile': baseProfileId,
+    'intensity': intensity,
+    'highlightTone': highlightTone,
+    'shadowTone': shadowTone,
+    'saturation': saturation,
+    'contrast': contrast,
+    'wbShiftAB': wbShiftAB,
+    'wbShiftGM': wbShiftGM,
+    'temperature': temperature,
+    'tint': tint,
+    'grain': grain,
+    'grainSize': grainSize,
+    'halation': halation,
+    'bloom': bloom,
+    'sharpness': sharpness,
+    'clarity': clarity,
+    'vignette': vignette,
+    'exposure': exposure,
+    'blackLevel': blackLevel,
+    'highlightSoftness': highlightSoftness,
+    'aspect': aspect.name,
+    'frame': frame.toJson(),
+    'optics': optics.toJson(),
+    'development': development,
+    'captureContext': captureContext,
+  };
 
   factory FilmRecipe.fromJson(Map<String, dynamic> j) {
     double d(String k, double def) => (j[k] as num?)?.toDouble() ?? def;
     final base = (j['baseProfile'] as String?) ?? ProfileCatalog.all.first.id;
     final profile = ProfileCatalog.byId(base);
     return FilmRecipe(
-      id: (j['id'] as String?) ?? DateTime.now().microsecondsSinceEpoch.toString(),
+      optics: OpticalSettings.fromJson(j['optics'] as Map<String, dynamic>?),
+      captureContext: Map<String, dynamic>.from(
+        j['captureContext'] as Map? ?? {},
+      ),
+      development: j['development'] as String? ?? 'normal',
+      id:
+          (j['id'] as String?) ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
       name: (j['name'] as String?) ?? profile.name,
       baseProfileId: profile.id,
       intensity: d('intensity', 1).clamp(0.0, 1.0).toDouble(),
@@ -205,7 +243,8 @@ class FilmRecipe {
   }
 
   // ------------------------------------------------------- import / export
-  static String exportJson(List<FilmRecipe> recipes) => const JsonEncoder.withIndent('  ').convert({
+  static String exportJson(List<FilmRecipe> recipes) =>
+      const JsonEncoder.withIndent('  ').convert({
         'format': fileFormat,
         'schema': schemaVersion,
         'recipes': recipes.map((r) => r.toJson()).toList(),
@@ -220,17 +259,26 @@ class FilmRecipe {
     } catch (e) {
       throw const FormatException('Not valid JSON');
     }
-    if (root is! Map<String, dynamic>) throw const FormatException('Unexpected document structure');
+    if (root is! Map<String, dynamic>) {
+      throw const FormatException('Unexpected document structure');
+    }
     if (root['format'] == null && root['baseProfile'] != null) {
       return [FilmRecipe.fromJson(root)];
     }
-    if (root['format'] != fileFormat) throw const FormatException('Not a STILL. recipe file');
+    if (root['format'] != fileFormat) {
+      throw const FormatException('Not a STILL. recipe file');
+    }
     final schema = (root['schema'] as num?)?.toInt() ?? 0;
     if (schema > schemaVersion) {
-      throw FormatException('Recipe schema $schema is newer than supported ($schemaVersion)');
+      throw FormatException(
+        'Recipe schema $schema is newer than supported ($schemaVersion)',
+      );
     }
     final list = root['recipes'];
     if (list is! List) throw const FormatException('Missing recipes list');
-    return list.whereType<Map<String, dynamic>>().map(FilmRecipe.fromJson).toList();
+    return list
+        .whereType<Map<String, dynamic>>()
+        .map(FilmRecipe.fromJson)
+        .toList();
   }
 }

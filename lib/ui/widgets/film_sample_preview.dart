@@ -23,20 +23,29 @@ class FilmSampleCache {
   static const asset = 'assets/samples/alpine_lake.jpg';
   static const int w = 480;
   static const int h = 320;
-  static Future<Uint8List>? _source;
+  static final Map<String, Future<Uint8List>> _sources = {};
   static final Map<String, Future<Uint8List>> _cache = {};
 
-  static Future<Uint8List> _loadSource() async {
-    final data = await rootBundle.load(asset);
+  static Future<Uint8List> _loadSource(String sampleAsset) async {
+    final data = await rootBundle.load(sampleAsset);
     final codec = await ui.instantiateImageCodec(
       data.buffer.asUint8List(),
       targetWidth: w,
-      targetHeight: h,
     );
     final frame = await codec.getNextFrame();
-    final bytes = await frame.image.toByteData(
-      format: ui.ImageByteFormat.rawRgba,
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    paintImage(
+      canvas: canvas,
+      rect: Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()),
+      image: frame.image,
+      fit: BoxFit.cover,
     );
+    final picture = recorder.endRecording();
+    final fitted = await picture.toImage(w, h);
+    picture.dispose();
+    final bytes = await fitted.toByteData(format: ui.ImageByteFormat.rawRgba);
+    fitted.dispose();
     frame.image.dispose();
     codec.dispose();
     return bytes!.buffer.asUint8List();
@@ -46,6 +55,7 @@ class FilmSampleCache {
     required CameraProfile camera,
     required FilmProfile film,
     FilmRecipe? recipe,
+    String sampleAsset = asset,
   }) async {
     final effective =
         recipe ??
@@ -55,10 +65,10 @@ class FilmSampleCache {
           frame: const FrameSettings(),
           aspect: camera.recommendedAspect,
         ).toRecipe();
-    final key = jsonEncode(effective.toJson());
+    final key = '$sampleAsset|${jsonEncode(effective.toJson())}';
     var pending = _cache[key];
     if (pending == null) {
-      pending = _render(effective);
+      pending = _render(effective, sampleAsset);
       _cache[key] = pending;
       // Cache bytes, not image handles: widgets own/dispose their decoded image.
       if (_cache.length > 24) _cache.remove(_cache.keys.first);
@@ -81,8 +91,11 @@ class FilmSampleCache {
     return result.future;
   }
 
-  static Future<Uint8List> _render(FilmRecipe recipe) async {
-    final source = await (_source ??= _loadSource());
+  static Future<Uint8List> _render(
+    FilmRecipe recipe,
+    String sampleAsset,
+  ) async {
+    final source = await (_sources[sampleAsset] ??= _loadSource(sampleAsset));
     return Isolate.run(() {
       final lut = ColorPipeline(recipe.profile, recipe).bake(33);
       return runPixelJob(
@@ -104,6 +117,7 @@ class FilmSampleThumbnail extends StatefulWidget {
   final CameraProfile camera;
   final FilmProfile film;
   final FilmRecipe? recipe;
+  final String sampleAsset;
   final double width;
   final double height;
   final BorderRadius borderRadius;
@@ -113,6 +127,7 @@ class FilmSampleThumbnail extends StatefulWidget {
     required this.camera,
     required this.film,
     this.recipe,
+    this.sampleAsset = FilmSampleCache.asset,
     this.width = 96,
     this.height = 68,
     this.borderRadius = const BorderRadius.all(Radius.circular(6)),
@@ -139,7 +154,8 @@ class _FilmSampleThumbnailState extends State<FilmSampleThumbnail> {
     super.didUpdateWidget(old);
     if (old.camera.id != widget.camera.id ||
         old.film.id != widget.film.id ||
-        old.recipe != widget.recipe) {
+        old.recipe != widget.recipe ||
+        old.sampleAsset != widget.sampleAsset) {
       _load();
     }
   }
@@ -154,6 +170,7 @@ class _FilmSampleThumbnailState extends State<FilmSampleThumbnail> {
         camera: widget.camera,
         film: widget.film,
         recipe: widget.recipe,
+        sampleAsset: widget.sampleAsset,
       );
       if (!mounted || generation != _generation) {
         img.dispose();
@@ -187,7 +204,7 @@ class _FilmSampleThumbnailState extends State<FilmSampleThumbnail> {
             height: widget.height,
             color: StillColors.graphite,
             child: _original
-                ? Image.asset(FilmSampleCache.asset, fit: BoxFit.cover)
+                ? Image.asset(widget.sampleAsset, fit: BoxFit.cover)
                 : _image != null
                 ? RawImage(image: _image, fit: BoxFit.cover)
                 : Center(

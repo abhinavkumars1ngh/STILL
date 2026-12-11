@@ -8,34 +8,33 @@ sealed class CameraEvent {
     final type = raw['type'] as String?;
     return switch (type) {
       'analysis' => AnalysisFrameEvent(
-          width: (raw['width'] as num?)?.toInt() ?? 0,
-          height: (raw['height'] as num?)?.toInt() ?? 0,
-          luma: (raw['luma'] as Uint8List?) ?? Uint8List(0),
-        ),
+        width: (raw['width'] as num?)?.toInt() ?? 0,
+        height: (raw['height'] as num?)?.toInt() ?? 0,
+        rgba: raw['rgba'] as Uint8List?,
+        luma: (raw['luma'] as Uint8List?) ?? Uint8List(0),
+      ),
       'exposure' => ExposureTelemetryEvent(
-          iso: (raw['iso'] as num?)?.toDouble(),
-          exposureSeconds: (raw['exposureSeconds'] as num?)?.toDouble(),
-          aperture: (raw['aperture'] as num?)?.toDouble(),
-          lensPosition: (raw['lensPosition'] as num?)?.toDouble(),
-          kelvin: (raw['kelvin'] as num?)?.toDouble(),
-        ),
+        iso: (raw['iso'] as num?)?.toDouble(),
+        exposureSeconds: (raw['exposureSeconds'] as num?)?.toDouble(),
+        aperture: (raw['aperture'] as num?)?.toDouble(),
+        lensPosition: (raw['lensPosition'] as num?)?.toDouble(),
+        kelvin: (raw['kelvin'] as num?)?.toDouble(),
+      ),
       'level' => LevelEvent(
-          roll: (raw['roll'] as num?)?.toDouble() ?? 0,
-          pitch: (raw['pitch'] as num?)?.toDouble() ?? 0,
-        ),
+        roll: (raw['roll'] as num?)?.toDouble() ?? 0,
+        pitch: (raw['pitch'] as num?)?.toDouble() ?? 0,
+      ),
       'orientation' => OrientationEvent(
-          degrees: (raw['degrees'] as num?)?.toInt() ?? 0,
-        ),
-      'focus' => FocusStateEvent(
-          state: (raw['state'] as String?) ?? 'focused',
-        ),
+        degrees: (raw['degrees'] as num?)?.toInt() ?? 0,
+      ),
+      'focus' => FocusStateEvent(state: (raw['state'] as String?) ?? 'focused'),
       'state' => SessionStateEvent(
-          state: (raw['state'] as String?) ?? 'running',
-          message: raw['message'] as String?,
-        ),
+        state: (raw['state'] as String?) ?? 'running',
+        message: raw['message'] as String?,
+      ),
       'thermal' => ThermalStateEvent(
-          state: (raw['state'] as String?) ?? 'nominal',
-        ),
+        state: (raw['state'] as String?) ?? 'nominal',
+      ),
       _ => null,
     };
   }
@@ -45,10 +44,12 @@ class AnalysisFrameEvent extends CameraEvent {
   final int width;
   final int height;
   final Uint8List luma;
+  final Uint8List? rgba;
   const AnalysisFrameEvent({
     required this.width,
     required this.height,
     required this.luma,
+    this.rgba,
   });
 }
 
