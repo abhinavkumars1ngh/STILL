@@ -32,3 +32,7 @@ License: https://unsplash.com/license (downloaded 11 December 2026).
 The Unsplash license permits downloading, modifying, and distributing images,
 including commercial use. Resized for offline camera/film/recipe/frame previews.
 Previews demonstrate STILL's rendering, not photographs captured by the named camera models.
+
+## Camera library photographs
+
+See [Camera photograph credits](CAMERA_PHOTO_CREDITS.md) for model-specific sources, authors, and license notices. Credits are bundled offline and available by tapping a camera photo.

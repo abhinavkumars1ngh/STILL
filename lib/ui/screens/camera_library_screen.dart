@@ -5,11 +5,11 @@ import '../../core/camera_profiles/camera_catalog.dart';
 import '../../core/camera_profiles/camera_manufacturer.dart';
 import '../../core/camera_profiles/camera_profile.dart';
 import '../theme/still_theme.dart';
-import '../widgets/camera_silhouette.dart';
+import '../widgets/camera_photo.dart';
 import '../widgets/film_sample_preview.dart';
 
 /// Camera Library — lets beginners and enthusiasts browse Fujifilm, Leica and
-/// Hasselblad-inspired camera models with silhouettes, LUT-graded sample looks,
+/// Hasselblad-inspired camera models with real photographs, LUT-graded sample looks,
 /// plain-English descriptions, recommended scenarios, and favourites.
 class CameraLibraryScreen extends StatefulWidget {
   final CameraController controller;
@@ -184,14 +184,13 @@ class _CameraCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Original silhouette + LUT-graded sample look
+                // Actual camera photograph + LUT-graded sample look
                 Column(
                   children: [
-                    CameraSilhouette(
-                      kind: camera.silhouette,
+                    CameraPhoto(
+                      camera: camera,
                       width: 82,
-                      height: 46,
-                      color: selected ? StillColors.amber : StillColors.ivory,
+                      height: 68,
                     ),
                     const SizedBox(height: 8),
                     FilmSampleThumbnail(
