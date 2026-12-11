@@ -72,6 +72,67 @@ class CameraController extends ChangeNotifier {
   double manualTint = 0;
   bool aeAfLocked = false;
   double zoom = 1.0;
+  double _confirmedZoom = 1.0;
+  Timer? _zoomTimer;
+  double? _pendingZoom;
+  bool _sendingZoom = false;
+  bool _disposed = false;
+  int _zoomSession = 0;
+
+  double get zoomMin => activeLens?.zoomMin ?? 1.0;
+  double get zoomMax => activeLens?.zoomMax ?? 1.0;
+  bool get canZoom => preview != null && !starting && !capturing &&
+      zoomMin.isFinite && zoomMax.isFinite && zoomMin > 0 && zoomMax > zoomMin;
+
+  /// Coalesce gestures and serialize channel writes so older requests cannot
+  /// overwrite the final pinch/slider position.
+  void setZoom(double value) {
+    if (!canZoom || !value.isFinite || _disposed) return;
+    zoom = value.clamp(zoomMin, zoomMax);
+    _pendingZoom = zoom;
+    notifyListeners();
+    _zoomTimer ??= Timer(const Duration(milliseconds: 32), _sendZoom);
+  }
+
+  Future<void> _sendZoom() async {
+    _zoomTimer = null;
+    if (_sendingZoom || _pendingZoom == null || _disposed) return;
+    final requested = _pendingZoom!;
+    final session = _zoomSession;
+    _pendingZoom = null;
+    _sendingZoom = true;
+    try {
+      final result = await bridge.setControls(zoom: requested);
+      if (!_disposed && session == _zoomSession) {
+        final applied = result['applied'];
+        final actual = applied is Map ? applied['zoom'] : result['zoom'];
+        if (actual is num && actual.toDouble().isFinite) {
+          _confirmedZoom = actual.toDouble().clamp(zoomMin, zoomMax);
+          if (_pendingZoom == null) {
+            zoom = _confirmedZoom;
+            notifyListeners();
+          }
+        }
+      }
+    } on PlatformException catch (e) {
+      if (!_disposed && session == _zoomSession) {
+        if (_pendingZoom == null) zoom = _confirmedZoom;
+        showBanner(e.message ?? 'Zoom could not be changed.');
+      }
+    } finally {
+      _sendingZoom = false;
+      if (!_disposed && _pendingZoom != null) {
+        _zoomTimer ??= Timer(const Duration(milliseconds: 32), _sendZoom);
+      }
+    }
+  }
+
+  void _cancelZoomUpdates() {
+    _zoomSession++;
+    _zoomTimer?.cancel();
+    _zoomTimer = null;
+    _pendingZoom = null;
+  }
 
   // Live telemetry from EventChannel
   ExposureTelemetryEvent telemetry = const ExposureTelemetryEvent();
@@ -119,6 +180,7 @@ class CameraController extends ChangeNotifier {
   }
 
   Future<void> init() async {
+    _cancelZoomUpdates();
     starting = true;
     errorMessage = null;
     notifyListeners();
@@ -188,6 +250,7 @@ class CameraController extends ChangeNotifier {
   }
 
   Future<void> selectLens(CameraLensInfo lens) async {
+    _cancelZoomUpdates();
     starting = true;
     errorMessage = null;
     notifyListeners();
@@ -204,7 +267,8 @@ class CameraController extends ChangeNotifier {
       if (!lens.manualWhiteBalance) manualWb = false;
       if (!lens.flash) flashMode = FlashMode.off;
       aeAfLocked = false;
-      zoom = 1.0;
+      zoom = 1.0.clamp(zoomMin, zoomMax);
+      _confirmedZoom = zoom;
 
       preview = await bridge.start(
         cameraId: lens.id,
@@ -232,6 +296,7 @@ class CameraController extends ChangeNotifier {
   }
 
   Future<void> pauseSession() async {
+    _cancelZoomUpdates();
     try {
       await bridge.stop();
     } catch (_) {}
@@ -264,7 +329,9 @@ class CameraController extends ChangeNotifier {
     manualKelvin = 5500;
     manualTint = 0;
     aeAfLocked = false;
-    zoom = 1.0;
+    _cancelZoomUpdates();
+    zoom = 1.0.clamp(zoomMin, zoomMax);
+    _confirmedZoom = zoom;
     focusPoint = null;
 
     if (preview != null) {
@@ -629,6 +696,7 @@ class CameraController extends ChangeNotifier {
     }
 
     capturing = true;
+    _cancelZoomUpdates();
     notifyListeners();
     _haptic(HapticFeedback.heavyImpact);
     if (settingsStore.settings.shutterSound) {
@@ -645,6 +713,8 @@ class CameraController extends ChangeNotifier {
     final virtualLimit = settingsSnapshot.virtualRoll.limit;
 
     try {
+      // Commit the final gesture value before taking the photo.
+      await bridge.setControls(zoom: zoom);
       final captureDir = Directory(
         '${filmRollStore.photosDir.path}/still_${DateTime.now().millisecondsSinceEpoch}',
       );
@@ -1071,6 +1141,8 @@ class CameraController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
+    _cancelZoomUpdates();
     _eventSub?.cancel();
     _focusReticleTimer?.cancel();
     _bannerTimer?.cancel();

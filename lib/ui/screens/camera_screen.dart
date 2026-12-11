@@ -9,6 +9,7 @@ import '../../core/metadata/capture_metadata.dart';
 import '../../core/storage/settings_store.dart';
 import '../theme/still_theme.dart';
 import '../widgets/manual_controls_panel.dart';
+import '../widgets/camera_zoom_controls.dart';
 import '../widgets/viewfinder_overlays.dart';
 import 'camera_library_screen.dart';
 import 'film_picker_sheet.dart';
@@ -31,6 +32,7 @@ class CameraScreen extends StatefulWidget {
 
 class _CameraScreenState extends State<CameraScreen> {
   bool _manualControlsExpanded = true;
+  double _pinchStartZoom = 1.0;
 
   CameraController get c => widget.controller;
 
@@ -241,7 +243,11 @@ class _CameraScreenState extends State<CameraScreen> {
               ),
               child: LayoutBuilder(
                 builder: (ctx, box) => GestureDetector(
-                  onTapDown: (d) {
+                  onScaleStart: (_) => _pinchStartZoom = c.zoom,
+                  onScaleUpdate: (d) {
+                    if (d.pointerCount >= 2) c.setZoom(_pinchStartZoom * d.scale);
+                  },
+                  onTapUp: (d) {
                     final nx =
                         (d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0);
                     final ny =
@@ -382,6 +388,19 @@ class _CameraScreenState extends State<CameraScreen> {
                       // Live Date Stamp
                       if (showStamp)
                         LiveDateStampOverlay(stamp: recipe.frame.stamp),
+
+                      if (c.zoomMax > c.zoomMin && preview != null)
+                        Positioned(
+                          bottom: c.activeLens?.isBack == true &&
+                                  (c.capabilities?.backCameras.length ?? 0) > 1
+                              ? 48 : 10,
+                          left: 12,
+                          right: 12,
+                          child: CameraZoomControls(
+                            value: c.zoom, min: c.zoomMin, max: c.zoomMax,
+                            onChanged: c.canZoom ? c.setZoom : null,
+                          ),
+                        ),
 
                       // Multi-lens switcher pills when multiple rear lenses exist
                       if (c.activeLens?.isBack == true &&

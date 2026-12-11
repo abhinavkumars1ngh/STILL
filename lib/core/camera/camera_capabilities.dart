@@ -26,6 +26,7 @@ class CameraLensInfo {
   final bool heif;
   final int maxPhotoWidth;
   final int maxPhotoHeight;
+  final double zoomMin;
   final double zoomMax;
   final bool stabilization;
 
@@ -55,6 +56,7 @@ class CameraLensInfo {
     required this.heif,
     required this.maxPhotoWidth,
     required this.maxPhotoHeight,
+    this.zoomMin = 1.0,
     required this.zoomMax,
     required this.stabilization,
   });
@@ -106,6 +108,7 @@ class CameraLensInfo {
       heif: m['heif'] == true,
       maxPhotoWidth: reqI('maxPhotoWidth', 4032),
       maxPhotoHeight: reqI('maxPhotoHeight', 3024),
+      zoomMin: reqD('zoomMin', 1.0),
       zoomMax: reqD('zoomMax', 1.0),
       stabilization: m['stabilization'] == true,
     );

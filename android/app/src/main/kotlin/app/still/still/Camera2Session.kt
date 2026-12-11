@@ -557,7 +557,7 @@ class Camera2Session(
             // Zoom
             if (Build.VERSION.SDK_INT >= 30) {
                 b.set(CaptureRequest.CONTROL_ZOOM_RATIO, zoom.toFloat())
-            } else if (zoom > 1.0) {
+            } else {
                 b.set(CaptureRequest.SCALER_CROP_REGION, cropRectForZoom(cam.activeArray, zoom))
             }
 
@@ -1053,7 +1053,10 @@ class Camera2Session(
                 syNorm = v
             }
         }
-        val active = cam.activeArray
+        // With zoomRatio (API 30+) regions use the post-zoom field of view.
+        // Older devices use sensor coordinates within the digital crop.
+        val active = if (Build.VERSION.SDK_INT >= 30) cam.activeArray
+            else synchronized(stateLock) { cropRectForZoom(cam.activeArray, zoom) }
         val cx = active.left + (sxNorm * active.width()).roundToInt()
         val cy = active.top + (syNorm * active.height()).roundToInt()
         val halfW = max(1, (active.width() * 0.06).roundToInt())

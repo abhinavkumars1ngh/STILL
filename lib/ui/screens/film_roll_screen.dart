@@ -298,7 +298,7 @@ class _PhotoDetailScreenState extends State<PhotoDetailScreen> {
                           ),
                         ),
                         child: Text(
-                          _compareOriginal ? 'ORIGINAL' : 'BEFORE / AFTER',
+                          _compareOriginal ? 'ORIGINAL' : 'FINAL PICTURE',
                           style: StillText.monoSmall.copyWith(
                             color: _compareOriginal
                                 ? StillColors.amber

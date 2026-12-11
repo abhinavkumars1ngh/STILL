@@ -137,6 +137,7 @@ class CamInfo(
         "heif" to heif,
         "maxPhotoWidth" to (maxJpeg?.width ?: 0),
         "maxPhotoHeight" to (maxJpeg?.height ?: 0),
+        "zoomMin" to zoomMin,
         "zoomMax" to zoomMax,
         "stabilization" to stabilization,
     )
