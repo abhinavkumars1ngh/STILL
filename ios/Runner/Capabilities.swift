@@ -114,6 +114,7 @@ enum Capabilities {
       "kelvinMin": kmin, "kelvinMax": kmax,
       "flash": d.hasFlash, "raw": raw, "heif": heif,
       "maxPhotoWidth": Int(maxPhoto?.width ?? vd.width), "maxPhotoHeight": Int(maxPhoto?.height ?? vd.height),
+      "zoomMin": Double(d.minAvailableVideoZoomFactor),
       "zoomMax": min(10.0, Double(f.videoMaxZoomFactor)),
       "stabilization": f.isVideoStabilizationModeSupported(.standard) || f.isVideoStabilizationModeSupported(.cinematic),
     ]

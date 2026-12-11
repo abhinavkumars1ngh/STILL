@@ -343,8 +343,9 @@ final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
 
         // Zoom
         if let z = num("zoom") {
+          let mn = max(0.5, Double(d.minAvailableVideoZoomFactor))
           let mx = min(10.0, Double(fmt.videoMaxZoomFactor))
-          let v = max(1.0, min(mx, z))
+          let v = max(mn, min(mx, z))
           d.videoZoomFactor = CGFloat(v)
           applied["zoom"] = v
         }

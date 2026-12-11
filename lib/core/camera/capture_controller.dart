@@ -84,6 +84,23 @@ class CameraController extends ChangeNotifier {
   bool get canZoom => preview != null && !starting && !capturing &&
       zoomMin.isFinite && zoomMax.isFinite && zoomMin > 0 && zoomMax > zoomMin;
 
+  /// Hardware-honest zoom presets derived strictly from [zoomMin]..[zoomMax].
+  List<double> get zoomPresets {
+    final presets = <double>[];
+    if (zoomMin <= 0.65) presets.add(0.5);
+    if (1.0 >= zoomMin && 1.0 <= zoomMax) presets.add(1.0);
+    if (2.0 >= zoomMin && 2.0 <= zoomMax) presets.add(2.0);
+    if (3.0 >= zoomMin && 3.0 <= zoomMax) presets.add(3.0);
+    if (presets.isEmpty) presets.add(zoomMin);
+    return presets;
+  }
+
+  /// True when magnifying digitally on a single-lens camera (never advertised as optical).
+  bool get isDigitalZoomActive =>
+      zoom > 1.05 &&
+      (activeLens?.isFront == true ||
+          (capabilities?.backCameras.length ?? 1) <= 1);
+
   /// Coalesce gestures and serialize channel writes so older requests cannot
   /// overwrite the final pinch/slider position.
   void setZoom(double value) {
@@ -318,9 +335,9 @@ class CameraController extends ChangeNotifier {
     mode = m;
     _haptic(HapticFeedback.selectionClick);
 
-    // Always reset exposure, EV, focus, white balance, lock and zoom when
-    // switching modes so PHOTO & FILM run strictly automatic and entering
-    // MANUAL starts from a clean slate.
+    // Always reset exposure, EV, focus, white balance and lock when switching
+    // modes so PHOTO & FILM run strictly automatic and entering MANUAL starts
+    // from a clean slate. Preserve zoom so switching modes never alters framing.
     manualExposure = false;
     exposureBias = 0.0;
     manualFocus = false;
@@ -329,9 +346,6 @@ class CameraController extends ChangeNotifier {
     manualKelvin = 5500;
     manualTint = 0;
     aeAfLocked = false;
-    _cancelZoomUpdates();
-    zoom = 1.0.clamp(zoomMin, zoomMax);
-    _confirmedZoom = zoom;
     focusPoint = null;
 
     if (preview != null) {

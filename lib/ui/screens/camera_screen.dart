@@ -1,15 +1,17 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 
 import '../../core/camera/capture_controller.dart';
+import '../../core/camera/viewfinder_geometry.dart';
 import '../../core/camera_profiles/camera_manufacturer.dart';
 import '../../core/frame/frame_settings.dart';
 import '../../core/metadata/capture_metadata.dart';
 import '../../core/storage/settings_store.dart';
 import '../theme/still_theme.dart';
-import '../widgets/manual_controls_panel.dart';
 import '../widgets/camera_zoom_controls.dart';
+import '../widgets/manual_controls_panel.dart';
 import '../widgets/viewfinder_overlays.dart';
 import 'camera_library_screen.dart';
 import 'film_picker_sheet.dart';
@@ -18,10 +20,8 @@ import 'frame_studio_screen.dart';
 import 'recipe_studio_screen.dart';
 import 'settings_screen.dart';
 
-/// Primary STILL. camera screen — strictly following the minimalist physical
-/// camera reference design and optimised for compact screens (iPhone SE 2020).
-///
-/// Experience: Choose a camera → Choose a film if desired → Take a photograph.
+/// Primary STILL. camera screen — true WYSIWYG viewfinder, minimalist
+/// reference layout, and expandable Full Viewfinder mode.
 class CameraScreen extends StatefulWidget {
   final CameraController controller;
   const CameraScreen({super.key, required this.controller});
@@ -32,9 +32,26 @@ class CameraScreen extends StatefulWidget {
 
 class _CameraScreenState extends State<CameraScreen> {
   bool _manualControlsExpanded = true;
+  bool _fullViewfinder = false;
   double _pinchStartZoom = 1.0;
+  bool _showPinchZoomBadge = false;
+  Timer? _pinchBadgeTimer;
 
   CameraController get c => widget.controller;
+
+  @override
+  void dispose() {
+    _pinchBadgeTimer?.cancel();
+    super.dispose();
+  }
+
+  void _triggerPinchBadge() {
+    if (!_showPinchZoomBadge) setState(() => _showPinchZoomBadge = true);
+    _pinchBadgeTimer?.cancel();
+    _pinchBadgeTimer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) setState(() => _showPinchZoomBadge = false);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,38 +71,124 @@ class _CameraScreenState extends State<CameraScreen> {
         return Scaffold(
           backgroundColor: StillColors.matteBlack,
           body: SafeArea(
-            child: Column(
-              children: [
-                _buildTopBar(),
-                _buildTelemetryStrip(),
-                Expanded(child: _buildViewfinderArea()),
-                if (c.mode == ShootingMode.manual && _manualControlsExpanded)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: ManualControlsPanel(controller: c),
-                  ),
-                SizedBox(height: compact ? 6 : 10),
-                _buildManufacturerRow(),
-                SizedBox(height: compact ? 5 : 8),
-                _buildCameraModelPill(),
-                if (c.mode == ShootingMode.film) ...[
-                  SizedBox(height: compact ? 6 : 9),
-                  _buildFilmProfilePill(),
-                ],
-                if (c.mode == ShootingMode.manual) ...[
-                  SizedBox(height: compact ? 5 : 8),
-                  _buildManualRecipeLink(),
-                ],
-                SizedBox(height: compact ? 8 : 12),
-                _buildShutterDeck(compact: compact),
-                SizedBox(height: compact ? 6 : 10),
-                _buildModeBar(),
-                const SizedBox(height: 8),
-              ],
-            ),
+            child: _fullViewfinder
+                ? _buildFullViewfinderBody(compact: compact)
+                : _buildStandardBody(compact: compact),
           ),
         );
       },
+    );
+  }
+
+  // ----------------------------------------------------------- STANDARD BODY
+  Widget _buildStandardBody({required bool compact}) {
+    return Column(
+      children: [
+        _buildTopBar(),
+        _buildTelemetryStrip(),
+        Expanded(child: _buildViewfinderArea(compact: compact)),
+        SizedBox(height: compact ? 4 : 6),
+        _buildZoomStrip(),
+        if (c.mode == ShootingMode.manual && _manualControlsExpanded)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: ManualControlsPanel(controller: c),
+          ),
+        Padding(
+          padding: EdgeInsets.symmetric(
+              horizontal: 16, vertical: compact ? 4 : 6),
+          child: const Divider(height: 1, color: StillColors.graphiteLight),
+        ),
+        _buildManufacturerRow(),
+        SizedBox(height: compact ? 4 : 6),
+        _buildCameraAndFilmSelectorLine(),
+        if (c.mode == ShootingMode.manual) ...[
+          SizedBox(height: compact ? 4 : 6),
+          _buildManualRecipeLink(),
+        ],
+        SizedBox(height: compact ? 8 : 12),
+        _buildShutterDeck(compact: compact),
+        SizedBox(height: compact ? 6 : 10),
+        _buildModeBar(),
+        const SizedBox(height: 6),
+      ],
+    );
+  }
+
+  // --------------------------------------------------- FULL VIEWFINDER BODY
+  Widget _buildFullViewfinderBody({required bool compact}) {
+    return Column(
+      children: [
+        // Minimal floating header: active style pill + 1-tap collapse button
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 8, 4),
+          child: Row(
+            children: [
+              GestureDetector(
+                onTap: _openCameraLibraryPopup,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: StillColors.graphite.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(14),
+                    border:
+                        Border.all(color: StillColors.graphiteLight, width: 0.7),
+                  ),
+                  child: Text(
+                    c.mode == ShootingMode.photo
+                        ? c.activeCamera.shortModelName
+                        : '${c.activeCamera.shortModelName} · ${c.activeFilm.name}',
+                    style: StillText.monoSmall
+                        .copyWith(color: StillColors.ivory, fontSize: 11),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (c.mode != ShootingMode.photo)
+                GestureDetector(
+                  onTap: _openFilmPickerPopup,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: StillColors.graphite.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                          color: StillColors.graphiteLight, width: 0.7),
+                    ),
+                    child: Text(
+                      'FILM',
+                      style: StillText.monoSmall
+                          .copyWith(color: StillColors.amber, fontSize: 10.5),
+                    ),
+                  ),
+                ),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Quick Controls',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.tune,
+                    size: 19, color: StillColors.mutedSilver),
+                onPressed: _openFullViewfinderQuickSheet,
+              ),
+              IconButton(
+                tooltip: 'Exit Full Viewfinder',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.fullscreen_exit,
+                    size: 21, color: StillColors.amber),
+                onPressed: () => setState(() => _fullViewfinder = false),
+              ),
+            ],
+          ),
+        ),
+        Expanded(child: _buildViewfinderArea(compact: compact)),
+        const SizedBox(height: 6),
+        _buildZoomStrip(),
+        const SizedBox(height: 8),
+        _buildShutterDeck(compact: compact),
+        const SizedBox(height: 10),
+      ],
     );
   }
 
@@ -125,13 +228,23 @@ class _CameraScreenState extends State<CameraScreen> {
               visualDensity: VisualDensity.compact,
               icon: Icon(
                 flashIcon,
-                size: 20,
+                size: 19,
                 color: c.flashMode == FlashMode.off
-                    ? StillColors.ivory
+                    ? StillColors.mutedSilver
                     : StillColors.amber,
               ),
               onPressed: c.cycleFlash,
             ),
+          IconButton(
+            tooltip: 'Full Viewfinder',
+            visualDensity: VisualDensity.compact,
+            icon: Icon(
+              Icons.crop_free,
+              size: 19,
+              color: _fullViewfinder ? StillColors.amber : StillColors.amber,
+            ),
+            onPressed: () => setState(() => _fullViewfinder = true),
+          ),
           IconButton(
             tooltip: 'Settings',
             visualDensity: VisualDensity.compact,
@@ -156,7 +269,9 @@ class _CameraScreenState extends State<CameraScreen> {
         : c.telemetry.exposureSeconds;
     final kelvinVal = c.manualWb ? c.manualKelvin : c.telemetry.kelvin;
 
-    final isoText = isoVal != null ? 'ISO ${isoVal.round()}' : 'ISO —';
+    final isoText = c.manualExposure
+        ? 'ISO ${c.manualIso.round()}'
+        : (isoVal != null ? 'ISO ${isoVal.round()}' : 'ISO AUTO');
     final ssText = MetaFormat.shutterShort(ssVal);
     final wbText = kelvinVal != null ? '${kelvinVal.round()}K' : 'AWB';
     final fmtText = (s.captureRaw && lens?.raw == true)
@@ -173,7 +288,7 @@ class _CameraScreenState extends State<CameraScreen> {
         }
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -209,8 +324,8 @@ class _CameraScreenState extends State<CameraScreen> {
     );
   }
 
-  // ------------------------------------------------------------- VIEWFINDER
-  Widget _buildViewfinderArea() {
+  // ------------------------------------------------ TRUE WYSIWYG VIEWFINDER
+  Widget _buildViewfinderArea({required bool compact}) {
     final s = c.settingsStore.settings;
     final recipe = c.activeRecipe;
     final preview = c.preview;
@@ -219,6 +334,8 @@ class _CameraScreenState extends State<CameraScreen> {
         recipe.frame.stamp.enabled;
     final hasBorderCard = recipe.frame.style != FrameStyle.clean &&
         recipe.frame.style != FrameStyle.analogueDateBack;
+    final sensorW = preview?.width ?? 3;
+    final sensorH = preview?.height ?? 4;
 
     final liveMeta = CaptureMetadata(
       iso: c.manualExposure ? c.manualIso : c.telemetry.iso,
@@ -231,322 +348,336 @@ class _CameraScreenState extends State<CameraScreen> {
       dateTime: DateTime.now(),
     );
 
+    // Estimate the attached footer height so the sensor preview + footer fit
+    // cleanly together with zero silent cropping of the sensor preview.
+    final cardReserve = hasBorderCard ? (compact ? 50.0 : 56.0) : 0.0;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      child: Column(
-        children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.vertical(
-                top: const Radius.circular(6),
-                bottom: Radius.circular(hasBorderCard ? 0 : 6),
-              ),
-              child: LayoutBuilder(
-                builder: (ctx, box) => GestureDetector(
-                  onScaleStart: (_) => _pinchStartZoom = c.zoom,
-                  onScaleUpdate: (d) {
-                    if (d.pointerCount >= 2) c.setZoom(_pinchStartZoom * d.scale);
-                  },
-                  onTapUp: (d) {
-                    final nx =
-                        (d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0);
-                    final ny =
-                        (d.localPosition.dy / box.maxHeight).clamp(0.0, 1.0);
-                    c.tapFocus(nx, ny, lock: false);
-                  },
-                  onLongPressStart: (d) {
-                    final nx =
-                        (d.localPosition.dx / box.maxWidth).clamp(0.0, 1.0);
-                    final ny =
-                        (d.localPosition.dy / box.maxHeight).clamp(0.0, 1.0);
-                    c.tapFocus(nx, ny, lock: true);
-                  },
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // Native GPU Texture
-                      Container(
-                        color: const Color(0xFF0A0A09),
-                        child: preview != null
-                            ? FittedBox(
-                                fit: BoxFit.cover,
-                                child: SizedBox(
-                                  width: preview.width.toDouble(),
-                                  height: preview.height.toDouble(),
-                                  child: Texture(textureId: preview.textureId),
-                                ),
-                              )
-                            : Center(
-                                child: c.errorMessage != null
-                                    ? Padding(
-                                        padding: const EdgeInsets.all(20),
-                                        child: Text(
-                                          c.errorMessage!,
-                                          textAlign: TextAlign.center,
-                                          style: StillText.monoSmall,
-                                        ),
-                                      )
-                                    : const CircularProgressIndicator(
-                                        strokeWidth: 1.5,
-                                        color: StillColors.amber,
-                                      ),
-                              ),
+      child: LayoutBuilder(
+        builder: (ctx, outer) {
+          final availPhotoH = (outer.maxHeight - cardReserve).clamp(80.0, outer.maxHeight);
+          final geom = ViewfinderGeometry.compute(
+            containerSize: Size(outer.maxWidth, availPhotoH),
+            sensorWidth: sensorW,
+            sensorHeight: sensorH,
+            aspect: recipe.aspect,
+          );
+          final frameW = geom.sensorRect.width > 0
+              ? geom.sensorRect.width
+              : outer.maxWidth;
+          final frameH = geom.sensorRect.height > 0
+              ? geom.sensorRect.height
+              : availPhotoH;
+          final localCrop = Rect.fromLTWH(
+            geom.normalizedCrop.left * frameW,
+            geom.normalizedCrop.top * frameH,
+            geom.normalizedCrop.width * frameW,
+            geom.normalizedCrop.height * frameH,
+          );
+
+          return Center(
+            child: SizedBox(
+              width: frameW,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: frameW,
+                    height: frameH,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.vertical(
+                        top: const Radius.circular(6),
+                        bottom: Radius.circular(hasBorderCard ? 0 : 6),
                       ),
-
-                      // Subtle panoramic / square aspect letterbox guides when non-native aspect selected
-                      if (recipe.aspect.label == '65:24' ||
-                          recipe.aspect.label == '1:1' ||
-                          recipe.aspect.label == '16:9')
-                        IgnorePointer(
-                          child: _AspectGuideMask(aspectLabel: recipe.aspect.label),
-                        ),
-
-                      // Zebra / focus peaking
-                      if (s.showZebra || s.showFocusPeaking)
-                        IgnorePointer(
-                          child: CustomPaint(
-                            painter: AnalysisMaskPainter(
-                              analysis: c.analysis,
-                              showZebra: s.showZebra,
-                              showPeaking: s.showFocusPeaking,
+                      child: GestureDetector(
+                        onScaleStart: (_) => _pinchStartZoom = c.zoom,
+                        onScaleUpdate: (d) {
+                          if (d.pointerCount >= 2 && c.canZoom) {
+                            c.setZoom(_pinchStartZoom * d.scale);
+                            _triggerPinchBadge();
+                          }
+                        },
+                        onTapUp: (d) {
+                          final nx =
+                              (d.localPosition.dx / frameW).clamp(0.0, 1.0);
+                          final ny =
+                              (d.localPosition.dy / frameH).clamp(0.0, 1.0);
+                          c.tapFocus(nx, ny, lock: false);
+                        },
+                        onLongPressStart: (d) {
+                          final nx =
+                              (d.localPosition.dx / frameW).clamp(0.0, 1.0);
+                          final ny =
+                              (d.localPosition.dy / frameH).clamp(0.0, 1.0);
+                          c.tapFocus(nx, ny, lock: true);
+                        },
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            // 1. Full uncropped native GPU Texture (exact sensor aspect ratio — NEVER BoxFit.cover!)
+                            Container(
+                              color: const Color(0xFF0A0A09),
+                              child: preview != null
+                                  ? Texture(textureId: preview.textureId)
+                                  : Center(
+                                      child: c.errorMessage != null
+                                          ? Padding(
+                                              padding: const EdgeInsets.all(20),
+                                              child: Text(
+                                                c.errorMessage!,
+                                                textAlign: TextAlign.center,
+                                                style: StillText.monoSmall,
+                                              ),
+                                            )
+                                          : const CircularProgressIndicator(
+                                              strokeWidth: 1.5,
+                                              color: StillColors.amber,
+                                            ),
+                                    ),
                             ),
-                          ),
-                        ),
 
-                      // Composition grid
-                      if (s.grid != GridOverlay.none)
-                        IgnorePointer(
-                          child: CustomPaint(
-                            painter: GridOverlayPainter(s.grid),
-                          ),
-                        ),
-
-                      // Spirit level
-                      if (s.showLevel)
-                        IgnorePointer(
-                          child: CustomPaint(
-                            painter: SpiritLevelPainter(c.level.roll),
-                          ),
-                        ),
-
-                      // Live histogram
-                      if (s.showHistogram)
-                        Positioned(
-                          top: 8,
-                          left: 8,
-                          child: LiveHistogramWidget(analysis: c.analysis),
-                        ),
-
-                      // AE/AF lock pill
-                      if (c.aeAfLocked)
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: GestureDetector(
-                            onTap: c.toggleAeAfLock,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: StillColors.amber,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: const Text(
-                                'AE/AF LOCK',
-                                style: TextStyle(
-                                  color: StillColors.matteBlack,
-                                  fontFamily: StillText.mono,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
+                            // 2. Zebra / focus peaking over full sensor
+                            if (s.showZebra || s.showFocusPeaking)
+                              IgnorePointer(
+                                child: CustomPaint(
+                                  painter: AnalysisMaskPainter(
+                                    analysis: c.analysis,
+                                    showZebra: s.showZebra,
+                                    showPeaking: s.showFocusPeaking,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ),
 
-                      // Focus reticle
-                      if (c.focusPoint != null)
-                        Positioned(
-                          left: c.focusPoint!.dx * box.maxWidth - 26,
-                          top: c.focusPoint!.dy * box.maxHeight - 26,
-                          child: IgnorePointer(
-                            child: Container(
-                              width: 52,
-                              height: 52,
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: c.aeAfLocked
-                                      ? StillColors.amber
-                                      : StillColors.ivory,
-                                  width: 1.3,
+                            // 3. Exact mathematical WYSIWYG aspect-ratio crop mask (all 7 ratios)
+                            if (geom.hasCropMask)
+                              IgnorePointer(
+                                child: CustomPaint(
+                                  painter: _WysiwygCropMaskPainter(
+                                    cropRect: localCrop,
+                                    aspectLabel: recipe.aspect.label,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ),
 
-                      // Live Date Stamp
-                      if (showStamp)
-                        LiveDateStampOverlay(stamp: recipe.frame.stamp),
-
-                      if (c.zoomMax > c.zoomMin && preview != null)
-                        Positioned(
-                          bottom: c.activeLens?.isBack == true &&
-                                  (c.capabilities?.backCameras.length ?? 0) > 1
-                              ? 48 : 10,
-                          left: 12,
-                          right: 12,
-                          child: CameraZoomControls(
-                            value: c.zoom, min: c.zoomMin, max: c.zoomMax,
-                            onChanged: c.canZoom ? c.setZoom : null,
-                          ),
-                        ),
-
-                      // Multi-lens switcher pills when multiple rear lenses exist
-                      if (c.activeLens?.isBack == true &&
-                          (c.capabilities?.backCameras.length ?? 0) > 1)
-                        Positioned(
-                          bottom: 10,
-                          left: 0,
-                          right: 0,
-                          child: Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 4, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: StillColors.matteBlack
-                                    .withValues(alpha: 0.65),
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children:
-                                    c.capabilities!.backCameras.map((cam) {
-                                  final active = cam.id == c.activeLens?.id;
-                                  return GestureDetector(
-                                    onTap: () => c.selectLens(cam),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 3),
-                                      decoration: BoxDecoration(
-                                        color: active
-                                            ? StillColors.amber
-                                            : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(12),
+                            // 4. Composition grid, spirit level & live date stamp positioned strictly inside exported cropRect
+                            Positioned.fromRect(
+                              rect: localCrop,
+                              child: IgnorePointer(
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    if (s.grid != GridOverlay.none)
+                                      CustomPaint(
+                                        painter: GridOverlayPainter(s.grid),
                                       ),
-                                      child: Text(
-                                        cam.shortFocalLabel,
-                                        style: StillText.monoSmall.copyWith(
-                                          color: active
-                                              ? StillColors.matteBlack
-                                              : StillColors.ivory,
-                                          fontSize: 10.5,
-                                          fontWeight: active
-                                              ? FontWeight.w700
-                                              : FontWeight.w400,
-                                        ),
+                                    if (s.showLevel)
+                                      CustomPaint(
+                                        painter:
+                                            SpiritLevelPainter(c.level.roll),
+                                      ),
+                                    if (showStamp)
+                                      LiveDateStampOverlay(
+                                          stamp: recipe.frame.stamp),
+                                  ],
+                                ),
+                              ),
+                            ),
+
+                            // 5. Live histogram
+                            if (s.showHistogram)
+                              Positioned(
+                                top: 8,
+                                left: 8,
+                                child:
+                                    LiveHistogramWidget(analysis: c.analysis),
+                              ),
+
+                            // 6. AE/AF lock pill
+                            if (c.aeAfLocked)
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: GestureDetector(
+                                  onTap: c.toggleAeAfLock,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: StillColors.amber,
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: const Text(
+                                      'AE/AF LOCK',
+                                      style: TextStyle(
+                                        color: StillColors.matteBlack,
+                                        fontFamily: StillText.mono,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                  );
-                                }).toList(),
-                              ),
-                            ),
-                          ),
-                        ),
-
-                      // Frame button pill when clean border is active so user can still reach Frame Studio easily
-                      if (!hasBorderCard)
-                        Positioned(
-                          bottom: 8,
-                          right: 8,
-                          child: GestureDetector(
-                            onTap: _openFrameStudio,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: StillColors.matteBlack
-                                    .withValues(alpha: 0.62),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                    color: StillColors.graphiteLight,
-                                    width: 0.7),
-                              ),
-                              child: Text(
-                                showStamp ? 'DATE BACK' : 'FRAME',
-                                style: StillText.monoSmall.copyWith(
-                                  color: showStamp
-                                      ? StillColors.amber
-                                      : StillColors.ivory,
-                                  fontSize: 9.5,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ),
 
-                      // Timer countdown overlay
-                      if (c.timerCountdown > 0)
-                        GestureDetector(
-                          onTap: c.cancelTimer,
-                          child: Container(
-                            color:
-                                StillColors.matteBlack.withValues(alpha: 0.45),
-                            child: Center(
-                              child: Text(
-                                '${c.timerCountdown}',
-                                style: const TextStyle(
-                                  color: StillColors.ivory,
-                                  fontFamily: StillText.serif,
-                                  fontSize: 72,
+                            // 7. Focus reticle at exact tapped sensor point
+                            if (c.focusPoint != null)
+                              Positioned(
+                                left: c.focusPoint!.dx * frameW - 26,
+                                top: c.focusPoint!.dy * frameH - 26,
+                                child: IgnorePointer(
+                                  child: Container(
+                                    width: 52,
+                                    height: 52,
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: c.aeAfLocked
+                                            ? StillColors.amber
+                                            : StillColors.ivory,
+                                        width: 1.3,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ),
 
-                      // Status toast banner
-                      if (c.statusBanner != null)
-                        Positioned(
-                          top: 10,
-                          left: 12,
-                          right: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: StillColors.matteBlack
-                                  .withValues(alpha: 0.85),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                  color:
-                                      StillColors.amber.withValues(alpha: 0.6)),
-                            ),
-                            child: Text(
-                              c.statusBanner!,
-                              textAlign: TextAlign.center,
-                              style: StillText.monoSmall
-                                  .copyWith(color: StillColors.ivory),
-                            ),
-                          ),
+                            // 8. Transient magnification badge while pinching
+                            if (_showPinchZoomBadge)
+                              Center(
+                                child: IgnorePointer(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: StillColors.matteBlack
+                                          .withValues(alpha: 0.72),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                          color: StillColors.amber
+                                              .withValues(alpha: 0.6)),
+                                    ),
+                                    child: Text(
+                                      c.isDigitalZoomActive
+                                          ? '${c.zoom.toStringAsFixed(1)}× DIGITAL'
+                                          : '${c.zoom.toStringAsFixed(1)}×',
+                                      style: StillText.telemetry
+                                          .copyWith(color: StillColors.amber),
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                            // 9. Frame pill only when border card is hidden so user can still reach Frame Studio
+                            if (!hasBorderCard)
+                              Positioned(
+                                bottom: 8,
+                                right: 8,
+                                child: GestureDetector(
+                                  onTap: _openFrameStudio,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: StillColors.matteBlack
+                                          .withValues(alpha: 0.62),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                          color: StillColors.graphiteLight,
+                                          width: 0.7),
+                                    ),
+                                    child: Text(
+                                      showStamp ? 'DATE BACK' : 'FRAME',
+                                      style: StillText.monoSmall.copyWith(
+                                        color: showStamp
+                                            ? StillColors.amber
+                                            : StillColors.ivory,
+                                        fontSize: 9.5,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                            // 10. Timer countdown overlay
+                            if (c.timerCountdown > 0)
+                              GestureDetector(
+                                onTap: c.cancelTimer,
+                                child: Container(
+                                  color: StillColors.matteBlack
+                                      .withValues(alpha: 0.45),
+                                  child: Center(
+                                    child: Text(
+                                      '${c.timerCountdown}',
+                                      style: const TextStyle(
+                                        color: StillColors.ivory,
+                                        fontFamily: StillText.serif,
+                                        fontSize: 72,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                            // 11. Status toast banner
+                            if (c.statusBanner != null)
+                              Positioned(
+                                top: 10,
+                                left: 12,
+                                right: 12,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: StillColors.matteBlack
+                                        .withValues(alpha: 0.85),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                        color: StillColors.amber
+                                            .withValues(alpha: 0.6)),
+                                  ),
+                                  child: Text(
+                                    c.statusBanner!,
+                                    textAlign: TextAlign.center,
+                                    style: StillText.monoSmall
+                                        .copyWith(color: StillColors.ivory),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
-                    ],
+                      ),
+                    ),
                   ),
-                ),
+
+                  // Seamless signature metadata & date card directly beneath viewfinder (width matched!)
+                  LiveFramePreviewBar(
+                    frame: recipe.frame,
+                    metadata: liveMeta,
+                    recipeName: c.activeFilm.name,
+                    frameNumber: c.filmRollStore.nextFrameNumber,
+                    onTap: _openFrameStudio,
+                  ),
+                ],
               ),
             ),
-          ),
-
-          // Seamless signature metadata & date card directly beneath viewfinder
-          LiveFramePreviewBar(
-            frame: recipe.frame,
-            metadata: liveMeta,
-            recipeName: c.activeFilm.name,
-            frameNumber: c.filmRollStore.nextFrameNumber,
-            onTap: _openFrameStudio,
-          ),
-        ],
+          );
+        },
       ),
+    );
+  }
+
+  // ------------------------------------------------------------- ZOOM STRIP
+  Widget _buildZoomStrip() {
+    return CameraZoomControls(
+      value: c.zoom,
+      min: c.zoomMin,
+      max: c.zoomMax,
+      presets: c.zoomPresets,
+      isDigitalOnly: c.isDigitalZoomActive,
+      backLenses: c.capabilities?.backCameras ?? const [],
+      activeLens: c.activeLens,
+      onChanged: c.canZoom ? c.setZoom : null,
+      onSelectLens: c.selectLens,
     );
   }
 
@@ -554,7 +685,7 @@ class _CameraScreenState extends State<CameraScreen> {
   Widget _buildManufacturerRow() {
     final activeMfg = c.activeCamera.manufacturer;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: CameraManufacturer.values.map((m) {
@@ -563,7 +694,7 @@ class _CameraScreenState extends State<CameraScreen> {
             behavior: HitTestBehavior.opaque,
             onTap: () => c.selectManufacturer(m),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
               child: Text(
                 m.upperLabel,
                 style: StillText.dialLabel.copyWith(
@@ -578,102 +709,68 @@ class _CameraScreenState extends State<CameraScreen> {
     );
   }
 
-  // ------------------------------------------------------- CAMERA MODEL PILL
-  Widget _buildCameraModelPill() {
+  // ---------------------------------------- CLICKABLE MODEL · FILM LINE (POPUPS)
+  Widget _buildCameraAndFilmSelectorLine() {
+    final showFilm = c.mode != ShootingMode.photo;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      child: GestureDetector(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => CameraLibraryScreen(controller: c),
-          ),
-        ),
-        child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: StillColors.graphite,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: StillColors.graphiteLight, width: 0.9),
-          ),
-          child: Row(
-            children: [
-              Expanded(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Tap camera model name -> popup to select among all camera models
+          Flexible(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _openCameraLibraryPopup,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 child: Text(
-                  c.activeCamera.modelName,
+                  c.activeCamera.shortModelName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: StillColors.ivory,
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
-                    letterSpacing: 0.2,
+                    letterSpacing: 0.3,
                   ),
                 ),
               ),
-              const Icon(Icons.keyboard_arrow_down,
-                  color: StillColors.mutedSilver, size: 20),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // --------------------------------------------------- FILM / COLOUR PROFILE
-  Widget _buildFilmProfilePill() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text(
-            'FILM / COLOUR PROFILE',
-            style: TextStyle(
-              color: StillColors.mutedSilver,
-              fontSize: 10.5,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 5),
-          GestureDetector(
-            onTap: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: StillColors.matteBlack,
-              builder: (_) => FilmPickerSheet(controller: c),
-            ),
-            child: Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: StillColors.graphite,
-                borderRadius: BorderRadius.circular(20),
-                border:
-                    Border.all(color: StillColors.graphiteLight, width: 0.9),
+          if (showFilm) ...[
+            const Text(
+              ' · ',
+              style: TextStyle(
+                color: StillColors.mutedSilver,
+                fontSize: 15,
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      c.activeFilm.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: StillColors.ivory,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: 0.2,
-                      ),
+            ),
+            // Tap film/style name -> popup to select among compatible film styles
+            Flexible(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _openFilmPickerPopup,
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  child: Text(
+                    c.activeFilm.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: StillColors.ivory,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      letterSpacing: 0.3,
                     ),
                   ),
-                  const Icon(Icons.keyboard_arrow_down,
-                      color: StillColors.mutedSilver, size: 20),
-                ],
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -681,41 +778,33 @@ class _CameraScreenState extends State<CameraScreen> {
 
   Widget _buildManualRecipeLink() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      child: Row(
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => RecipeStudioScreen(controller: c),
-                ),
-              ),
-              child: Container(
-                height: 34,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(
-                  color: StillColors.graphite,
-                  borderRadius: BorderRadius.circular(17),
-                  border:
-                      Border.all(color: StillColors.graphiteLight, width: 0.8),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'CUSTOM RECIPE & .CUBE LUTS',
-                      style: StillText.monoSmall
-                          .copyWith(color: StillColors.amber, fontSize: 10.5),
-                    ),
-                    const Icon(Icons.tune,
-                        color: StillColors.mutedSilver, size: 16),
-                  ],
-                ),
-              ),
-            ),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: GestureDetector(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => RecipeStudioScreen(controller: c),
           ),
-        ],
+        ),
+        child: Container(
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: StillColors.graphite,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: StillColors.graphiteLight, width: 0.8),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'CUSTOM RECIPE & .CUBE LUTS',
+                style: StillText.monoSmall
+                    .copyWith(color: StillColors.amber, fontSize: 10.5),
+              ),
+              const Icon(Icons.tune, color: StillColors.mutedSilver, size: 15),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -853,6 +942,102 @@ class _CameraScreenState extends State<CameraScreen> {
     );
   }
 
+  // -------------------------------------------------------- POPUPS & SHEETS
+  void _openCameraLibraryPopup() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: StillColors.matteBlack,
+      builder: (_) => FractionallySizedBox(
+        heightFactor: 0.86,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+          child: CameraLibraryScreen(controller: c),
+        ),
+      ),
+    );
+  }
+
+  void _openFilmPickerPopup() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: StillColors.matteBlack,
+      builder: (_) => FilmPickerSheet(controller: c),
+    );
+  }
+
+  void _openFullViewfinderQuickSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: StillColors.matteBlack,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: StillColors.graphiteLight,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 14),
+              _buildManufacturerRow(),
+              const SizedBox(height: 10),
+              _buildModeBar(),
+              const SizedBox(height: 12),
+              if (c.mode == ShootingMode.manual)
+                ManualControlsPanel(controller: c),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _openFrameStudio();
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: StillColors.ivory,
+                        side: const BorderSide(color: StillColors.graphiteLight),
+                      ),
+                      child: const Text('FRAME & DATE',
+                          style: StillText.monoSmall),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                              builder: (_) => SettingsScreen(controller: c)),
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: StillColors.amber,
+                        side: BorderSide(
+                            color: StillColors.amber.withValues(alpha: 0.7)),
+                      ),
+                      child: Text('SETTINGS',
+                          style: StillText.monoSmall
+                              .copyWith(color: StillColors.amber)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // ------------------------------------------------------- PERMISSION VIEW
   Widget _buildPermissionView() {
     final denied = c.permission.cameraDenied;
@@ -920,54 +1105,63 @@ class _CameraScreenState extends State<CameraScreen> {
   }
 }
 
-/// Subtle translucent mask inside the viewfinder indicating wide panoramic
-/// (65:24 XPan) or square (1:1 500C/M) crop framing.
-class _AspectGuideMask extends StatelessWidget {
+/// Paints exact dimmed matte regions outside [cropRect] plus crisp ivory
+/// framing lines so the user sees the exact exported aspect composition.
+class _WysiwygCropMaskPainter extends CustomPainter {
+  final Rect cropRect;
   final String aspectLabel;
-  const _AspectGuideMask({required this.aspectLabel});
+
+  const _WysiwygCropMaskPainter({
+    required this.cropRect,
+    required this.aspectLabel,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    final barFraction = switch (aspectLabel) {
-      '65:24' => 0.24,
-      '16:9' => 0.14,
-      '1:1' => 0.10,
-      _ => 0.0,
-    };
-    if (barFraction <= 0) return const SizedBox.shrink();
-    return LayoutBuilder(
-      builder: (ctx, box) {
-        final barH = box.maxHeight * barFraction;
-        return Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: barH,
-              child: Container(color: StillColors.matteBlack.withValues(alpha: 0.55)),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: barH,
-              child: Container(color: StillColors.matteBlack.withValues(alpha: 0.55)),
-            ),
-            Positioned(
-              top: barH + 6,
-              right: 8,
-              child: Text(
-                aspectLabel,
-                style: StillText.monoSmall.copyWith(
-                  color: StillColors.amber.withValues(alpha: 0.85),
-                  fontSize: 9.5,
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+  void paint(Canvas canvas, Size size) {
+    final dim = Paint()..color = StillColors.matteBlack.withValues(alpha: 0.62);
+    // Top, bottom, left, right dimmed bands around cropRect
+    if (cropRect.top > 0) {
+      canvas.drawRect(Rect.fromLTRB(0, 0, size.width, cropRect.top), dim);
+    }
+    if (cropRect.bottom < size.height) {
+      canvas.drawRect(
+          Rect.fromLTRB(0, cropRect.bottom, size.width, size.height), dim);
+    }
+    if (cropRect.left > 0) {
+      canvas.drawRect(
+          Rect.fromLTRB(0, cropRect.top, cropRect.left, cropRect.bottom), dim);
+    }
+    if (cropRect.right < size.width) {
+      canvas.drawRect(
+          Rect.fromLTRB(
+              cropRect.right, cropRect.top, size.width, cropRect.bottom),
+          dim);
+    }
+
+    // Crisp composition boundary
+    canvas.drawRect(
+      cropRect,
+      Paint()
+        ..color = StillColors.ivory.withValues(alpha: 0.45)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8,
     );
+
+    // Subtle aspect label tucked inside top-right corner of the crop boundary
+    final tp = TextPainter(
+      text: TextSpan(
+        text: aspectLabel,
+        style: StillText.monoSmall.copyWith(
+          color: StillColors.amber.withValues(alpha: 0.85),
+          fontSize: 9.5,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset(cropRect.right - tp.width - 6, cropRect.top + 5));
   }
+
+  @override
+  bool shouldRepaint(covariant _WysiwygCropMaskPainter old) =>
+      old.cropRect != cropRect || old.aspectLabel != aspectLabel;
 }

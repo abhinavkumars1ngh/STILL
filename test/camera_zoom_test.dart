@@ -105,7 +105,7 @@ void main() {
   );
 
   testWidgets(
-    'zoom controls offer reset and 2x without overflow on narrow screens',
+    'zoom controls offer 1x reset, 2x and 3x without overflow on narrow screens',
     (tester) async {
       double? selected;
       await tester.pumpWidget(
@@ -114,7 +114,7 @@ void main() {
             body: SizedBox(
               width: 280,
               child: CameraZoomControls(
-                value: 3,
+                value: 2.4,
                 min: 1,
                 max: 5,
                 onChanged: (z) => selected = z,
@@ -123,10 +123,17 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('3.0×'));
-      expect(selected, 1);
+      // Tapping custom magnification badge resets to 1×
+      await tester.tap(find.text('2.4×'));
+      expect(selected, 1.0);
+      // Tapping 2× and 3× selects those exact presets
       await tester.tap(find.text('2×'));
-      expect(selected, 2);
+      expect(selected, 2.0);
+      await tester.tap(find.text('3×'));
+      expect(selected, 3.0);
+      // Tapping 1× resets to 1×
+      await tester.tap(find.text('1×'));
+      expect(selected, 1.0);
       expect(tester.takeException(), isNull);
     },
   );
