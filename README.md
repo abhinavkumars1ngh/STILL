@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/abhinavkumars1ngh/STILL/releases/latest">
-    <img src="https://img.shields.io/badge/Release-v1.0.0-D8AD72?style=for-the-badge&logo=github&logoColor=121210" alt="Latest Release" />
+    <img src="https://img.shields.io/badge/Release-v1.0.1-D8AD72?style=for-the-badge&logo=github&logoColor=121210" alt="Latest Release" />
   </a>
   <img src="https://img.shields.io/badge/iOS-17%2B-121210?style=for-the-badge&logo=apple&logoColor=EAE6DC" alt="iOS 17+" />
   <img src="https://img.shields.io/badge/Android-10%2B%20(API%2029)-121210?style=for-the-badge&logo=android&logoColor=EAE6DC" alt="Android 10+" />
@@ -34,8 +34,8 @@
 
 | Platform | Package | Direct Link | Notes |
 |---|---|---|---|
-| **Android (10+ / API 29+)** | Release APK | [**Download STILL-v1.0.0-android.apk**](https://github.com/abhinavkumars1ngh/STILL/releases/download/v1.0.0/STILL-v1.0.0-android.apk) | Ready to install directly on Android devices (e.g. Samsung Galaxy S21). |
-| **iOS (17+)** | Unsigned IPA | [**Download STILL-v1.0.0-ios-unsigned.ipa**](https://github.com/abhinavkumars1ngh/STILL/releases/download/v1.0.0/STILL-v1.0.0-ios-unsigned.ipa) | Sideload with AltStore / SideStore / Sideloadly, or deploy directly from Xcode with a free Apple ID. |
+| **Android (10+ / API 29+)** | Release APK | [**Download STILL-v1.0.1-android.apk**](https://github.com/abhinavkumars1ngh/STILL/releases/download/v1.0.1/STILL-v1.0.1-android.apk) | Ready to install directly on Android devices (e.g. Samsung Galaxy S21). |
+| **iOS (17+)** | Unsigned IPA | [**Download STILL-v1.0.1-ios-unsigned.ipa**](https://github.com/abhinavkumars1ngh/STILL/releases/download/v1.0.1/STILL-v1.0.1-ios-unsigned.ipa) | Sideload with AltStore / SideStore / Sideloadly, or deploy directly from Xcode with a free Apple ID. |
 | **All Releases** | Release Notes & Checksums | [**View GitHub Releases**](https://github.com/abhinavkumars1ngh/STILL/releases) | Full release history and binary assets. |
 
 ---
@@ -47,6 +47,7 @@ STILL. is built as a genuine **photographic instrument**, not a filter app or ge
 - **Real Native Camera Pipelines** — Swift (`AVFoundation` + `CoreImage`/Metal + `ImageIO` + `PhotoKit` add-only) on iOS and Kotlin (`Camera2` + OpenGL ES 3.0 `GL_TEXTURE_3D` + `DngCreator` + `MediaStore`) on Android. Never screenshots the preview.
 - **Preview ↔ Full-Res Colour Parity** — Live GPU preview and full-resolution background-isolate capture share the exact same 33³ sRGB 3D LUT and radial vignette math.
 - **Optimised for Older Hardware** — Specifically tuned for the **iPhone SE (2020, A13)** and **Samsung Galaxy S21** with adaptive preview quality, thermal-state throttling, and bounded memory.
+- **Real-photo Look Previews** — Bundled offline landscape photograph graded with the capture colour and effects pipeline in camera, film, and recipe previews. Hold a thumbnail to compare the original; tune recipes against a larger photo preview. Border Studio also uses the real photograph. These previews illustrate STILL rendering, not photos shot with the named camera models.
 - **Zero Cloud, Zero Subscriptions, Zero Compromise** — Free forever, works in Airplane Mode, no accounts, no ads, no analytics, no GPS permission requested.
 - **Integrated Film Roll Gallery** — Chronological roll, recipe filtering, favourites, before/after comparison, non-destructive recipe & border reprocessing from retained originals, and an optional 24- or 36-exposure virtual film roll mode.
 

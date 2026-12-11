@@ -23,3 +23,12 @@ STILL. intentionally keeps its dependency footprint minimal, offline-only, and f
 - OKLab colour space equations by Björn Ottosson (public domain / MIT).
 - Fritsch–Carlson monotone cubic interpolation (standard numerical method).
 - All 27 photographic profiles in `lib/core/film/profile_catalog.dart` are original mathematical parameter sets authored for STILL. Manufacturer and film stock names appear only in internal reference documentation (`inspiredBy`) and are not trademarks or proprietary profiles of STILL.
+
+## Bundled preview photograph
+
+`assets/samples/alpine_lake.jpg`: real alpine lake photograph from Unsplash.
+Source: https://images.unsplash.com/photo-1470770841072-f978cf4d019e
+License: https://unsplash.com/license (downloaded 11 December 2026).
+The Unsplash license permits downloading, modifying, and distributing images,
+including commercial use. Resized for offline camera/film/recipe/frame previews.
+Previews demonstrate STILL's rendering, not photographs captured by the named camera models.
