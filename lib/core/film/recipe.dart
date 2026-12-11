@@ -1,5 +1,4 @@
 import 'dart:convert';
-import '../lenses/optical_settings.dart';
 
 import '../frame/frame_settings.dart';
 import 'aspect.dart';
@@ -38,7 +37,6 @@ class FilmRecipe {
   final double highlightSoftness; // 0..100
   final AspectOption aspect;
   final FrameSettings frame;
-  final OpticalSettings optics;
   final String development;
   final Map<String, dynamic> captureContext;
 
@@ -67,7 +65,6 @@ class FilmRecipe {
     this.highlightSoftness = 0,
     this.aspect = AspectOption.r4x3,
     this.frame = const FrameSettings(),
-    this.optics = const OpticalSettings(),
     this.development = 'normal',
     this.captureContext = const {},
   });
@@ -97,7 +94,6 @@ class FilmRecipe {
   FilmProfile get profile => ProfileCatalog.byId(baseProfileId);
 
   FilmRecipe copyWith({
-    OpticalSettings? optics,
     String? development,
     Map<String, dynamic>? captureContext,
     String? id,
@@ -125,7 +121,6 @@ class FilmRecipe {
     AspectOption? aspect,
     FrameSettings? frame,
   }) => FilmRecipe(
-    optics: optics ?? this.optics,
     development: development ?? this.development,
     captureContext: captureContext ?? this.captureContext,
     id: id ?? this.id,
@@ -198,7 +193,6 @@ class FilmRecipe {
     'highlightSoftness': highlightSoftness,
     'aspect': aspect.name,
     'frame': frame.toJson(),
-    'optics': optics.toJson(),
     'development': development,
     'captureContext': captureContext,
   };
@@ -208,7 +202,6 @@ class FilmRecipe {
     final base = (j['baseProfile'] as String?) ?? ProfileCatalog.all.first.id;
     final profile = ProfileCatalog.byId(base);
     return FilmRecipe(
-      optics: OpticalSettings.fromJson(j['optics'] as Map<String, dynamic>?),
       captureContext: Map<String, dynamic>.from(
         j['captureContext'] as Map? ?? {},
       ),

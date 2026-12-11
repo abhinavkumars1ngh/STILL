@@ -9,27 +9,16 @@ import 'package:still/core/film/color_pipeline.dart';
 import 'package:still/core/film/pixel_pipeline.dart';
 import 'package:still/core/film/development.dart';
 import 'package:still/core/film/aspect.dart';
-import 'package:still/core/lenses/lens_profile.dart';
-import 'package:still/core/lenses/optical_settings.dart';
-import 'package:still/core/lenses/optical_pipeline.dart';
 import 'package:still/core/camera_profiles/camera_catalog.dart';
 import 'package:still/core/camera_profiles/capture_configuration.dart';
 import 'package:still/core/frame/frame_settings.dart';
-import 'package:still/core/camera/camera_capabilities.dart';
 
 void main() {
   test(
-    'catalogue identities, compatibility, format-aware framing and recipe migration',
+    'catalogue identities, compatibility and recipe migration',
     () {
       expect(FilmStockCatalog.all.length, greaterThanOrEqualTo(120));
       expect(FilmStockCatalog.byId.length, FilmStockCatalog.all.length);
-      expect(LensCatalog.all.length, greaterThanOrEqualTo(60));
-      expect(
-        LensCatalog.all.map((l) => l.id).toSet().length,
-        LensCatalog.all.length,
-      );
-      expect(LensFamily.values.length, greaterThanOrEqualTo(20));
-      expect(LensCatalog.focalPresets.length, greaterThanOrEqualTo(20));
       for (final stock in FilmStockCatalog.all) {
         expect(stock.references, everyElement(startsWith('https://')));
         expect(stock.formats, isNotEmpty);
@@ -43,40 +32,12 @@ void main() {
       expect(m3.isFilmCompatible(colour.id), isTrue);
       final mono = CameraCatalog.all.firstWhere((c) => c.monochromeOnly);
       expect(mono.isFilmCompatible(colour.id), isFalse);
-      final hassy = CameraCatalog.byId('hassy_500cm');
-      final planar = LensCatalog.all.firstWhere(
-        (l) => l.mount == 'V' && l.focal == 80,
-      );
-      expect(planar.compatible(hassy), isTrue);
-      expect(planar.compatible(m3), isFalse);
-      expect(planar.equivalent(hassy, AspectOption.r1x1), closeTo(43.7, .2));
-      final camera = CameraLensInfo.fromMap({
-        'id': 'main',
-        'position': 'back',
-        'focalLength35mm': 28,
-        'maxPhotoWidth': 4000,
-        'maxPhotoHeight': 3000,
-        'zoomMax': 5.0,
-      });
-      expect(FramingPlan.options([camera], 14, AspectOption.r4x3), isEmpty);
-      final plan = FramingPlan.options([camera], 56, AspectOption.r4x3).single;
-      expect(plan.zoom, closeTo(2, .001));
-      expect(plan.effectiveMegapixels, closeTo(3, .001));
       final old = FilmRecipe.fromJson({
         'baseProfile': colour.id,
         'id': 'legacy',
       });
-      expect(old.optics.strength, 0);
       expect(old.development, 'normal');
-      final recipe = old.copyWith(
-        optics: OpticalSettings(
-          lensId: planar.id,
-          family: 'tiltShift',
-          strength: .8,
-          focusX: .3,
-        ),
-        development: 'push2',
-      );
+      final recipe = old.copyWith(development: 'push2');
       expect(FilmRecipe.fromJson(recipe.toJson()).toJson(), recipe.toJson());
       expect(m.id, isNotEmpty);
     },
@@ -199,59 +160,6 @@ void main() {
           src[i + 3] = 255;
         }
       }
-      final sheet = img.Image(
-        width: 6 * w,
-        height: 4 * (h + 28),
-        numChannels: 4,
-      );
-      final outputs = <String, Uint8List>{};
-      for (var i = 0; i < LensFamily.values.length; i++) {
-        final f = LensFamily.values[i];
-        final o = OpticalSettings(family: f.name, strength: .85);
-        final out = OpticalPipeline.apply(src, w, h, o);
-        outputs[f.name] = out;
-        img.compositeImage(
-          sheet,
-          img.Image.fromBytes(
-            width: w,
-            height: h,
-            bytes: out.buffer,
-            numChannels: 4,
-          ),
-          dstX: i % 6 * w,
-          dstY: i ~/ 6 * (h + 28),
-        );
-        img.drawString(
-          sheet,
-          f.name,
-          font: img.arial14,
-          x: i % 6 * w,
-          y: i ~/ 6 * (h + 28) + h,
-          color: img.ColorRgb8(255, 255, 255),
-        );
-      }
-      expect(outputs['circularFisheye']!.take(3), [0, 0, 0]);
-      expect(outputs['fullFrameFisheye'], isNot(orderedEquals(src)));
-      expect(
-        outputs['stereographic'],
-        isNot(orderedEquals(outputs['fullFrameFisheye']!)),
-      );
-      expect(outputs['helios'], isNot(orderedEquals(outputs['petzval']!)));
-      final moved = OpticalPipeline.apply(
-        src,
-        w,
-        h,
-        const OpticalSettings(
-          family: 'selectiveFocus',
-          strength: .85,
-          focusX: .1,
-        ),
-      );
-      expect(moved, isNot(orderedEquals(outputs['selectiveFocus']!)));
-      Directory('docs/upgrade/contact_sheets').createSync(recursive: true);
-      File(
-        'docs/upgrade/contact_sheets/optics_grid.png',
-      ).writeAsBytesSync(img.encodePng(sheet));
       final stock = FilmStockCatalog.all.first;
       final profile = stock.toProfile();
       final base = FilmRecipe.fromProfile(profile, id: 'test');

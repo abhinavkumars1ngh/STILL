@@ -4,8 +4,6 @@ import 'dart:typed_data';
 import '../color/lut3d.dart';
 import 'recipe.dart';
 import 'development.dart';
-import '../lenses/optical_settings.dart';
-import '../lenses/optical_pipeline.dart';
 
 /// Vignette parameters shared by the GPU preview (`setLut`) and this CPU path.
 class VignetteParams {
@@ -33,7 +31,6 @@ class VignetteParams {
 /// Serialisable job for the background isolate. `rgba` holds the full
 /// upright source image (RGBA8888, straight alpha, sRGB).
 class PixelJob {
-  final OpticalSettings optics;
   final Uint8List rgba;
   final int width, height;
   final int cropX, cropY, cropW, cropH;
@@ -48,7 +45,6 @@ class PixelJob {
   qualityScale; // 1 = full quality; <1 skips expensive stages under thermal stress
 
   const PixelJob({
-    this.optics = const OpticalSettings(),
     required this.rgba,
     required this.width,
     required this.height,
@@ -84,7 +80,6 @@ class PixelJob {
   }) {
     final v = VignetteParams.fromRecipe(recipe);
     return PixelJob(
-      optics: recipe.optics,
       rgba: rgba,
       width: width,
       height: height,
@@ -141,18 +136,14 @@ class PixelPipeline {
         (j.halation > 0 || j.bloom > 0 || j.clarity != 0);
     if (doHalo) _lowFrequencyEffects(out, w, h, longSide);
     if (j.sharpness > 0 || j.grain > 0) _sharpenAndGrain(out, w, h, longSide);
-    final rendered = OpticalPipeline.apply(out, w, h, j.optics);
     if (!j.colourGrain) {
-      for (var i = 0; i < rendered.length; i += 4) {
+      for (var i = 0; i < out.length; i += 4) {
         final grey =
-            (rendered[i] * .2126 +
-                    rendered[i + 1] * .7152 +
-                    rendered[i + 2] * .0722)
-                .round();
-        rendered[i] = rendered[i + 1] = rendered[i + 2] = grey;
+            (out[i] * .2126 + out[i + 1] * .7152 + out[i + 2] * .0722).round();
+        out[i] = out[i + 1] = out[i + 2] = grey;
       }
     }
-    return rendered;
+    return out;
   }
 
   // ------------------------------------------------------------- pass 1

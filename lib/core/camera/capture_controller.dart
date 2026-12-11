@@ -1,7 +1,4 @@
 import 'dart:async';
-import 'dart:ui' as ui;
-import '../lenses/lens_profile.dart';
-import '../lenses/optical_settings.dart';
 import 'dart:io';
 import 'dart:isolate';
 
@@ -55,150 +52,6 @@ class CameraController extends ChangeNotifier {
   int processingCount = 0;
   String? errorMessage;
   String? statusBanner;
-
-  ui.Image? creativePreview;
-  bool _creativeBusy = false;
-  int _lastCreativeMs = 0;
-  LensProfile get referenceLens => activeRecipe.optics.lensId.isEmpty
-      ? LensCatalog.recommended(activeCamera)
-      : LensCatalog.byId(activeRecipe.optics.lensId);
-  bool get usesCreativePreview => activeRecipe.optics.strength > 0;
-
-  Future<void> renderCreativePreview(AnalysisFrameEvent event) async {
-    if (!usesCreativePreview ||
-        event.rgba == null ||
-        _creativeBusy ||
-        _disposed) {
-      return;
-    }
-    final now = DateTime.now().millisecondsSinceEpoch;
-    if (now - _lastCreativeMs < 200) return;
-    _lastCreativeMs = now;
-    _creativeBusy = true;
-    final recipe = activeRecipe;
-    final session = _zoomSession;
-    try {
-      final lut = await lutManager.resolveLut(
-        recipe,
-        importedLutId: activeImportedLutId,
-      );
-      final crop = recipe.aspect.cropRect(event.width, event.height);
-      final job = PixelJob.build(
-        rgba: event.rgba!,
-        width: event.width,
-        height: event.height,
-        crop: crop,
-        lut: lut,
-        recipe: recipe,
-      );
-      final pixels = await Isolate.run(() => runPixelJob(job));
-      final done = Completer<ui.Image>();
-      ui.decodeImageFromPixels(
-        pixels,
-        crop.w,
-        crop.h,
-        ui.PixelFormat.rgba8888,
-        done.complete,
-      );
-      final next = await done.future;
-      if (_disposed ||
-          !identical(recipe, activeRecipe) ||
-          session != _zoomSession) {
-        next.dispose();
-        return;
-      }
-      final old = creativePreview;
-      creativePreview = next;
-      notifyListeners();
-      // Let the previous frame leave the render tree before disposal.
-      Future.delayed(const Duration(milliseconds: 100), () => old?.dispose());
-    } catch (e) {
-      if (!_disposed) showBanner('Creative preview unavailable: $e');
-    } finally {
-      _creativeBusy = false;
-    }
-  }
-
-  Future<bool> selectReferenceLens(LensProfile lens, {double? focal}) async {
-    if (!lens.compatible(activeCamera) || starting || capturing) return false;
-    final framingFamily = const [
-      'ultraWide',
-      'wide',
-      'standard',
-      'portrait',
-      'telephoto',
-      'superTelephoto',
-      'macro',
-      'zoom',
-    ].contains(lens.family.name);
-    final target = lens.creative
-        ? (framingFamily ? lens.focal : activeRecipe.optics.equivalent)
-        : lens.equivalent(activeCamera, activeRecipe.aspect, focal);
-    if (!lens.creative || framingFamily) {
-      final plans = FramingPlan.options(
-        capabilities?.cameras ?? [],
-        target,
-        activeRecipe.aspect,
-        macro: lens.family == LensFamily.macro,
-        iso: manualExposure ? manualIso : 100,
-      );
-      if (plans.isEmpty) {
-        showBanner('This framing is outside the available camera range.');
-        return false;
-      }
-      var applied = false;
-      for (final p in plans) {
-        if (activeLens?.id != p.hardware.id) await selectLens(p.hardware);
-        if (preview == null ||
-            activeLens?.id != p.hardware.id ||
-            errorMessage != null) {
-          continue;
-        }
-        setZoom(p.zoom);
-        _zoomTimer?.cancel();
-        _zoomTimer = null;
-        while (_sendingZoom) {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-        }
-        await _sendZoom();
-        applied = true;
-        break;
-      }
-      if (!applied) {
-        showBanner(
-          'The camera could not open this framing. See Camera Hardware.',
-        );
-        return false;
-      }
-    }
-    final optics = OpticalSettings(
-      lensId: lens.creative ? referenceLens.id : lens.id,
-      family: lens.family.name,
-      strength: lens.creative ? .65 : 0,
-      equivalent: target,
-    );
-    final base = CaptureConfiguration(
-      camera: activeCamera,
-      film: activeFilm,
-      frame: activeRecipe.frame,
-      aspect: activeRecipe.aspect,
-    ).toRecipe();
-    await updateActiveRecipe(
-      activeRecipe.copyWith(
-        optics: optics,
-        contrast: (base.contrast + (lens.data['contrast'] as num).toDouble())
-            .clamp(-1, 1),
-        bloom: (base.bloom + (lens.data['bloom'] as num).toDouble()).clamp(
-          0,
-          100,
-        ),
-        vignette: (base.vignette + (lens.data['vignette'] as num).toDouble())
-            .clamp(0, 100),
-      ),
-    );
-    await rememberKit();
-    return true;
-  }
 
   List<String> get favoriteFilms => List<String>.from(
     settingsStore.settings.library['favorites'] as List? ?? [],
@@ -257,20 +110,6 @@ class CameraController extends ChangeNotifier {
       Map<String, dynamic>.from(kit['recipe'] as Map),
     );
     if (!activeCamera.isFilmCompatible(recipe.baseProfileId)) return;
-    final lens = LensCatalog.byId(recipe.optics.lensId);
-    // Restore output aspect before computing the physical crop.
-    await updateActiveRecipe(activeRecipe.copyWith(aspect: recipe.aspect));
-    if (recipe.optics.lensId.isNotEmpty &&
-        !await selectReferenceLens(
-          lens,
-          focal: recipe.optics.equivalent > 0
-              ? lens.focal *
-                    recipe.optics.equivalent /
-                    lens.equivalent(activeCamera, recipe.aspect)
-              : null,
-        )) {
-      return;
-    }
     activeFilm = recipe.profile;
     await updateActiveRecipe(recipe);
     await rememberKit();
@@ -506,8 +345,6 @@ class CameraController extends ChangeNotifier {
     starting = true;
     errorMessage = null;
     preview = null;
-    creativePreview?.dispose();
-    creativePreview = null;
     notifyListeners();
     try {
       activeLens = lens;
@@ -666,33 +503,12 @@ class CameraController extends ChangeNotifier {
     );
     notifyListeners();
     await syncLutToPreview();
-    if (preview != null && activeRecipe.optics.lensId.isNotEmpty) {
-      final saved = activeRecipe;
-      final lens = LensCatalog.byId(saved.optics.lensId);
-      if (await selectReferenceLens(
-        lens,
-        focal: saved.optics.equivalent > 0
-            ? lens.focal *
-                  saved.optics.equivalent /
-                  lens.equivalent(activeCamera, saved.aspect)
-            : null,
-      )) {
-        activeRecipe = saved;
-        await rememberKit();
-        notifyListeners();
-        await syncLutToPreview();
-      } else {
-        activeRecipe = saved.copyWith(optics: const OpticalSettings());
-        notifyListeners();
-      }
-    }
   }
 
   Future<void> selectFilm(
     FilmProfile film, {
     bool persistForCamera = true,
   }) async {
-    final previousOptics = activeRecipe.optics;
     final safeFilm = activeCamera.isFilmCompatible(film.id)
         ? film
         : activeCamera.defaultFilm;
@@ -705,7 +521,7 @@ class CameraController extends ChangeNotifier {
       film: safeFilm,
       frame: activeRecipe.frame,
       aspect: activeRecipe.aspect,
-    ).toRecipe().copyWith(optics: previousOptics);
+    ).toRecipe();
 
     if (persistForCamera) {
       await settingsStore.update((cur) {
@@ -1478,7 +1294,6 @@ class CameraController extends ChangeNotifier {
           hardwareChecks[activeLens!.id] =
               'Preview frames received; still capture not yet verified';
         }
-        unawaited(renderCreativePreview(event));
         final s = settingsStore.settings;
         if (s.showHistogram || s.showZebra || s.showFocusPeaking) {
           analysis = FrameAnalyzer.analyze(
@@ -1511,8 +1326,6 @@ class CameraController extends ChangeNotifier {
 
   @override
   void dispose() {
-    creativePreview?.dispose();
-    creativePreview = null;
     _disposed = true;
     _cancelZoomUpdates();
     _eventSub?.cancel();

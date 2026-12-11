@@ -15,7 +15,6 @@ import '../widgets/manual_controls_panel.dart';
 import '../widgets/viewfinder_overlays.dart';
 import 'camera_library_screen.dart';
 import 'film_picker_sheet.dart';
-import 'lens_library_sheet.dart';
 import 'film_roll_screen.dart';
 import 'frame_studio_screen.dart';
 import 'recipe_studio_screen.dart';
@@ -90,22 +89,6 @@ class _CameraScreenState extends State<CameraScreen> {
         Expanded(child: _buildViewfinderArea(compact: compact)),
         SizedBox(height: compact ? 4 : 6),
         _buildZoomStrip(),
-        SizedBox(
-          height: 30,
-          child: TextButton(
-            onPressed: () => showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => LensLibrarySheet(controller: c),
-            ),
-            child: Text(
-              'LENS · ${c.referenceLens.name}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: StillText.monoSmall,
-            ),
-          ),
-        ),
         if (c.mode == ShootingMode.manual && _manualControlsExpanded)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -222,22 +205,6 @@ class _CameraScreenState extends State<CameraScreen> {
         Expanded(child: _buildViewfinderArea(compact: compact)),
         const SizedBox(height: 6),
         _buildZoomStrip(),
-        SizedBox(
-          height: 30,
-          child: TextButton(
-            onPressed: () => showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => LensLibrarySheet(controller: c),
-            ),
-            child: Text(
-              'LENS · ${c.referenceLens.name}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: StillText.monoSmall,
-            ),
-          ),
-        ),
         const SizedBox(height: 8),
         _buildShutterDeck(compact: compact),
         const SizedBox(height: 10),
@@ -508,34 +475,6 @@ class _CameraScreenState extends State<CameraScreen> {
                                     ),
                             ),
 
-                            if (c.usesCreativePreview)
-                              Positioned.fromRect(
-                                rect: localCrop,
-                                child: ColoredBox(
-                                  color: Colors.black,
-                                  child: c.creativePreview == null
-                                      ? const Center(
-                                          child: CircularProgressIndicator(),
-                                        )
-                                      : RawImage(
-                                          image: c.creativePreview,
-                                          fit: BoxFit.fill,
-                                        ),
-                                ),
-                              ),
-                            if (c.usesCreativePreview)
-                              Positioned(
-                                left: localCrop.left + 6,
-                                top: localCrop.top + 6,
-                                child: const Text(
-                                  'CREATIVE · ADAPTIVE PREVIEW',
-                                  style: TextStyle(
-                                    fontSize: 9,
-                                    color: Colors.white,
-                                    backgroundColor: Colors.black54,
-                                  ),
-                                ),
-                              ),
                             // 2. Zebra / focus peaking over full sensor
                             if (s.showZebra || s.showFocusPeaking)
                               IgnorePointer(

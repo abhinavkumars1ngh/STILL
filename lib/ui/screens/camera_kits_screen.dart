@@ -15,7 +15,7 @@ class CameraKitsScreen extends StatelessWidget {
             leading: const Icon(Icons.add),
             title: const Text('Save current camera kit'),
             subtitle: const Text(
-              'Body, lens, film, development, aspect and frame',
+              'Body, film, development, aspect and frame',
             ),
             onTap: () async {
               final text = TextEditingController(
