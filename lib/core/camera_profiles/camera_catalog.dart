@@ -71,6 +71,7 @@ class CameraCatalog {
     CameraCategory? category,
     String? eraLabel,
     String? filmFormat,
+    bool? supportsVideo,
     bool favouritesOnly = false,
     Set<String> favouriteIds = const {},
   }) {
@@ -83,6 +84,9 @@ class CameraCatalog {
       if (category != null && c.category != category) return false;
       if (eraLabel != null && c.eraLabel != eraLabel) return false;
       if (filmFormat != null && !c.filmFormats.contains(filmFormat)) {
+        return false;
+      }
+      if (supportsVideo != null && c.supportsVideo != supportsVideo) {
         return false;
       }
       if (favouritesOnly && !favouriteIds.contains(c.id)) return false;

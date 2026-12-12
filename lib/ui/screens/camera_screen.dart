@@ -1033,6 +1033,26 @@ class _CameraScreenState extends State<CameraScreen> {
           ),
           const SizedBox(width: 8),
           GestureDetector(
+            onTap: () => _openCameraLibraryPopup(videoOnly: true),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: StillColors.amber, width: 0.9),
+              ),
+              child: Text(
+                'VIDEO CAMS',
+                style: StillText.monoSmall.copyWith(
+                  color: StillColors.amber,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+          GestureDetector(
             onTap: () => c.setCreativeVideoOverride(true),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
@@ -1435,7 +1455,7 @@ class _CameraScreenState extends State<CameraScreen> {
   }
 
   // -------------------------------------------------------- POPUPS & SHEETS
-  void _openCameraLibraryPopup() {
+  void _openCameraLibraryPopup({bool videoOnly = false}) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -1444,7 +1464,10 @@ class _CameraScreenState extends State<CameraScreen> {
         heightFactor: 0.86,
         child: ClipRRect(
           borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-          child: CameraLibraryScreen(controller: c),
+          child: CameraLibraryScreen(
+            controller: c,
+            initialVideoOnly: videoOnly,
+          ),
         ),
       ),
     );

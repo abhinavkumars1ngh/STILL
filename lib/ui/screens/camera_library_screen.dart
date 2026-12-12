@@ -14,7 +14,12 @@ import '../widgets/film_sample_preview.dart';
 /// 191 iconic cameras from 16 manufacturers and 13 photographic collections.
 class CameraLibraryScreen extends StatefulWidget {
   final CameraController controller;
-  const CameraLibraryScreen({super.key, required this.controller});
+  final bool initialVideoOnly;
+  const CameraLibraryScreen({
+    super.key,
+    required this.controller,
+    this.initialVideoOnly = false,
+  });
 
   @override
   State<CameraLibraryScreen> createState() => _CameraLibraryScreenState();
@@ -26,13 +31,19 @@ class _CameraLibraryScreenState extends State<CameraLibraryScreen> {
   String? _collection;
   CameraCategory? _category;
   String? _formatFilter; // '135', '120', 'sheet4x5', 'instant', 'digital'
+  bool? _videoFilter; // true = video-capable, false = stills-only, null = all
   bool _favouritesOnly = false;
   String _query = '';
 
   @override
   void initState() {
     super.initState();
-    _collection = 'The Icons';
+    if (widget.initialVideoOnly) {
+      _videoFilter = true;
+      _collection = null;
+    } else {
+      _collection = 'The Icons';
+    }
   }
 
   @override
@@ -47,6 +58,7 @@ class _CameraLibraryScreenState extends State<CameraLibraryScreen> {
       _collection = null;
       _category = null;
       _formatFilter = null;
+      _videoFilter = null;
       _favouritesOnly = false;
       _query = '';
       _searchCtrl.clear();
@@ -69,6 +81,7 @@ class _CameraLibraryScreenState extends State<CameraLibraryScreen> {
           collection: _collection,
           category: _category,
           filmFormat: _formatFilter,
+          supportsVideo: _videoFilter,
           favouritesOnly: _favouritesOnly,
           favouriteIds: favs,
         );
@@ -97,6 +110,7 @@ class _CameraLibraryScreenState extends State<CameraLibraryScreen> {
                   _collection != null ||
                   _category != null ||
                   _formatFilter != null ||
+                  _videoFilter != null ||
                   _favouritesOnly ||
                   _query.isNotEmpty)
                 TextButton(
@@ -188,7 +202,8 @@ class _CameraLibraryScreenState extends State<CameraLibraryScreen> {
                           _manufacturer == null &&
                           !_favouritesOnly &&
                           _category == null &&
-                          _formatFilter == null,
+                          _formatFilter == null &&
+                          _videoFilter == null,
                       onTap: _clearAllFilters,
                     ),
                     for (final col in CameraCatalog.collections)
@@ -249,6 +264,22 @@ class _CameraLibraryScreenState extends State<CameraLibraryScreen> {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(14, 2, 14, 4),
                   children: [
+                    _MiniChip(
+                      label: 'VIDEO',
+                      selected: _videoFilter == true,
+                      onTap: () => setState(() {
+                        _collection = null;
+                        _videoFilter = _videoFilter == true ? null : true;
+                      }),
+                    ),
+                    _MiniChip(
+                      label: 'STILLS',
+                      selected: _videoFilter == false,
+                      onTap: () => setState(() {
+                        _collection = null;
+                        _videoFilter = _videoFilter == false ? null : false;
+                      }),
+                    ),
                     _MiniChip(
                       label: 'FILM',
                       selected: _category == CameraCategory.analogue,
@@ -626,6 +657,28 @@ class _CameraCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
+                  if (camera.supportsVideo)
+                    Container(
+                      margin: const EdgeInsets.only(right: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(
+                          color: StillColors.amber.withValues(alpha: 0.55),
+                        ),
+                      ),
+                      child: Text(
+                        'VIDEO',
+                        style: StillText.monoSmall.copyWith(
+                          fontSize: 9,
+                          letterSpacing: 1,
+                          color: StillColors.amber,
+                        ),
+                      ),
+                    ),
                   if (camera.monochromeOnly)
                     Container(
                       padding: const EdgeInsets.symmetric(
