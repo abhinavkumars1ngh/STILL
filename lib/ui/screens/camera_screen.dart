@@ -11,6 +11,7 @@ import '../../core/metadata/capture_metadata.dart';
 import '../../core/storage/settings_store.dart';
 import '../theme/still_theme.dart';
 import '../widgets/camera_zoom_controls.dart';
+import '../widgets/contextual_tools_tray.dart';
 import '../widgets/manual_controls_panel.dart';
 import '../widgets/viewfinder_overlays.dart';
 import 'camera_kits_screen.dart';
@@ -35,6 +36,8 @@ class _CameraScreenState extends State<CameraScreen> {
   bool _manualControlsExpanded = true;
   bool _fullViewfinder = false;
   bool _showFilmEvSlider = false;
+  bool _showFramePreview = false;
+  String? _selectedProControl;
   double _pinchStartZoom = 1.0;
   bool _showPinchZoomBadge = false;
   Timer? _pinchBadgeTimer;
@@ -83,46 +86,71 @@ class _CameraScreenState extends State<CameraScreen> {
   }
 
   // ----------------------------------------------------------- STANDARD BODY
+  // Calm 4-region hierarchy:
+  //   1. Minimal top toolbar (+ Pro-only telemetry strip)
+  //   2. Dominant, immersive live viewfinder
+  //   3. Contextual controls (zoom/EV, single Camera·Film pill, collapsible Pro strip)
+  //   4. Balanced bottom capture dock
   Widget _buildStandardBody({required bool compact}) {
+    final isPro = c.mode == ShootingMode.manual;
     return Column(
       children: [
+        // 1. Minimal top toolbar
         _buildTopBar(),
-        _buildTelemetryStrip(),
-        Expanded(child: _buildViewfinderArea(compact: compact)),
-        SizedBox(height: compact ? 4 : 6),
-        _buildZoomStrip(),
-        if (c.mode == ShootingMode.manual && _manualControlsExpanded)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: ManualControlsPanel(controller: c),
-          ),
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: compact ? 4 : 6,
-          ),
-          child: const Divider(height: 1, color: StillColors.graphiteLight),
+        AnimatedSize(
+          duration: StillMotion.normal,
+          curve: StillMotion.curve,
+          child: isPro ? _buildTelemetryStrip() : const SizedBox.shrink(),
         ),
-        _buildManufacturerRow(),
-        SizedBox(height: compact ? 4 : 6),
+
+        // 2. Dominant live viewfinder
+        Expanded(child: _buildViewfinderArea(compact: compact)),
+
+        // 3. Contextual controls
+        SizedBox(height: compact ? 6 : 8),
+        _buildZoomStrip(),
+        AnimatedSize(
+          duration: StillMotion.normal,
+          curve: StillMotion.curve,
+          child: (_showFilmEvSlider && !isPro)
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: _buildFilmEvBar(),
+                )
+              : const SizedBox.shrink(),
+        ),
+        SizedBox(height: compact ? 6 : 8),
         _buildCameraAndFilmSelectorLine(),
-        if (_showFilmEvSlider && c.mode != ShootingMode.manual) ...[
-          const SizedBox(height: 4),
-          _buildFilmEvBar(),
-        ],
-        if (c.isVideoMode && !c.activeCameraAllowsVideo) ...[
-          const SizedBox(height: 6),
-          _buildStillsOnlyVideoBanner(),
-        ],
-        if (c.mode == ShootingMode.manual) ...[
-          SizedBox(height: compact ? 4 : 6),
-          _buildManualRecipeLink(),
-        ],
+        AnimatedSize(
+          duration: StillMotion.normal,
+          curve: StillMotion.curve,
+          child: (isPro && _manualControlsExpanded)
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: ManualControlsPanel(
+                    controller: c,
+                    initialControl: _selectedProControl,
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+        AnimatedSize(
+          duration: StillMotion.normal,
+          curve: StillMotion.curve,
+          child: (c.isVideoMode && !c.activeCameraAllowsVideo)
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: _buildStillsOnlyVideoBanner(),
+                )
+              : const SizedBox.shrink(),
+        ),
+
+        // 4. Balanced bottom capture dock
+        SizedBox(height: compact ? 8 : 12),
+        _buildModeBar(),
         SizedBox(height: compact ? 8 : 12),
         _buildShutterDeck(compact: compact),
         SizedBox(height: compact ? 6 : 10),
-        _buildModeBar(),
-        const SizedBox(height: 6),
       ],
     );
   }
@@ -321,29 +349,33 @@ class _CameraScreenState extends State<CameraScreen> {
               ),
               onPressed: c.cycleFlash,
             ),
+          if (!c.isVideoMode)
+            IconButton(
+              tooltip: _showFramePreview
+                  ? 'Clean Viewfinder'
+                  : 'Preview Film Frame',
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                _showFramePreview
+                    ? Icons.filter_frames
+                    : Icons.filter_frames_outlined,
+                size: 19,
+                color: _showFramePreview
+                    ? StillColors.amber
+                    : StillColors.mutedSilver,
+              ),
+              onPressed: () =>
+                  setState(() => _showFramePreview = !_showFramePreview),
+            ),
           IconButton(
-            tooltip: 'Iconic Kits',
+            tooltip: 'Camera Tools',
             visualDensity: VisualDensity.compact,
             icon: const Icon(
-              Icons.style_outlined,
+              Icons.tune,
               size: 19,
               color: StillColors.ivory,
             ),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => CameraKitsScreen(controller: c),
-              ),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Full Viewfinder',
-            visualDensity: VisualDensity.compact,
-            icon: Icon(
-              Icons.crop_free,
-              size: 19,
-              color: _fullViewfinder ? StillColors.amber : StillColors.amber,
-            ),
-            onPressed: () => setState(() => _fullViewfinder = true),
+            onPressed: _openContextualToolsTray,
           ),
           IconButton(
             tooltip: 'Settings',
@@ -381,48 +413,68 @@ class _CameraScreenState extends State<CameraScreen> {
         ? (s.captureFormat == 'heif' && lens?.heif == true ? 'RAW+H' : 'RAW+J')
         : (s.captureFormat == 'heif' && lens?.heif == true ? 'HEIF' : 'JPEG');
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        if (c.mode == ShootingMode.manual) {
-          setState(() => _manualControlsExpanded = !_manualControlsExpanded);
-        } else {
-          _openFrameStudio();
-        }
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 3),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          GestureDetector(
+            onTap: () => setState(() {
+              _manualControlsExpanded = true;
+              _selectedProControl = 'iso';
+            }),
+            child: Text(
               isoText,
               style: StillText.telemetry.copyWith(
+                fontSize: 11.5,
                 color: c.manualExposure ? StillColors.amber : StillColors.ivory,
               ),
             ),
-            Text(
+          ),
+          GestureDetector(
+            onTap: () => setState(() {
+              _manualControlsExpanded = true;
+              _selectedProControl = 'shutter';
+            }),
+            child: Text(
               ssText,
               style: StillText.telemetry.copyWith(
+                fontSize: 11.5,
                 color: c.manualExposure ? StillColors.amber : StillColors.ivory,
               ),
             ),
-            Text(
+          ),
+          GestureDetector(
+            onTap: () => setState(() {
+              _manualControlsExpanded = true;
+              _selectedProControl = 'wb';
+            }),
+            child: Text(
               wbText,
               style: StillText.telemetry.copyWith(
+                fontSize: 11.5,
                 color: c.manualWb ? StillColors.amber : StillColors.ivory,
               ),
             ),
-            Text(
-              fmtText,
+          ),
+          GestureDetector(
+            onTap: () => setState(() {
+              _manualControlsExpanded = true;
+              _selectedProControl = c.isVideoMode ? 'video' : 'tools';
+            }),
+            child: Text(
+              c.isVideoMode
+                  ? '${s.videoResolution}·${s.videoFps}'
+                  : fmtText,
               style: StillText.telemetry.copyWith(
-                color: (s.captureRaw && lens?.raw == true)
+                fontSize: 11.5,
+                color: (s.captureRaw && lens?.raw == true) || c.isVideoMode
                     ? StillColors.amber
-                    : StillColors.ivory,
+                    : StillColors.mutedSilver,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -437,6 +489,8 @@ class _CameraScreenState extends State<CameraScreen> {
         recipe.frame.style == FrameStyle.analogueDateBack ||
         recipe.frame.stamp.enabled;
     final hasBorderCard =
+        _showFramePreview &&
+        !c.isVideoMode &&
         recipe.frame.style != FrameStyle.clean &&
         recipe.frame.style != FrameStyle.analogueDateBack;
     final sensorW = preview?.width ?? 3;
@@ -1068,99 +1122,110 @@ class _CameraScreenState extends State<CameraScreen> {
     );
   }
 
-  // ---------------------------------------- CLICKABLE MODEL · FILM LINE (POPUPS)
+  // ----------------------------- SINGLE CONTEXTUAL CAMERA · FILM SELECTOR PILL
   Widget _buildCameraAndFilmSelectorLine() {
     final showFilm = c.mode != ShootingMode.photo;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Tap camera model name -> popup to select among all camera models
-          Flexible(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: _openCameraLibraryPopup,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Text(
-                  c.activeCamera.shortModelName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: StillColors.ivory,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (showFilm) ...[
-            const Text(
-              ' · ',
-              style: TextStyle(color: StillColors.mutedSilver, fontSize: 15),
-            ),
-            // Tap film/style name -> popup to select among compatible film styles
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        decoration: BoxDecoration(
+          color: StillColors.graphite.withValues(alpha: 0.78),
+          borderRadius: BorderRadius.circular(StillMotion.radiusPill),
+          border: Border.all(color: StillColors.hairline, width: 0.8),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
             Flexible(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: _openFilmPickerPopup,
+                onTap: _openCameraLibraryPopup,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 6,
                     vertical: 4,
                   ),
-                  child: Text(
-                    c.activeFilm.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: StillColors.ivory,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: 0.3,
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          c.activeCamera.shortModelName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: StillColors.ivory,
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 2),
+                      const Icon(
+                        Icons.keyboard_arrow_down,
+                        size: 14,
+                        color: StillColors.dimSilver,
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
+            if (showFilm) ...[
+              Container(
+                width: 1,
+                height: 14,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                color: StillColors.hairline,
+              ),
+              Flexible(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _openFilmPickerPopup,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 4,
+                    ),
+                    child: Text(
+                      c.activeFilm.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: StillColors.amber,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.25,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildManualRecipeLink() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: GestureDetector(
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => RecipeStudioScreen(controller: c)),
+  void _openContextualToolsTray() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: StillColors.matteBlack,
+      builder: (_) => ContextualToolsTray(
+        controller: c,
+        framePreviewEnabled: _showFramePreview,
+        onToggleFramePreview: (v) => setState(() => _showFramePreview = v),
+        onOpenFrameStudio: _openFrameStudio,
+        onOpenIconicKits: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => CameraKitsScreen(controller: c)),
         ),
-        child: Container(
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: StillColors.graphite,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: StillColors.graphiteLight, width: 0.8),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'CUSTOM RECIPE & .CUBE LUTS',
-                style: StillText.monoSmall.copyWith(
-                  color: StillColors.amber,
-                  fontSize: 10.5,
-                ),
-              ),
-              const Icon(Icons.tune, color: StillColors.mutedSilver, size: 15),
-            ],
-          ),
+        onOpenRecipeStudio: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => RecipeStudioScreen(controller: c)),
         ),
       ),
     );

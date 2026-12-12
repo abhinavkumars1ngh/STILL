@@ -8,12 +8,19 @@ import '../../core/metadata/capture_metadata.dart';
 import '../../core/storage/settings_store.dart';
 import '../theme/still_theme.dart';
 
-/// Collapsible professional camera controls panel.
-/// Unsupported hardware controls are hidden or honestly marked unsupported —
-/// never simulated. Fixed aperture is shown read-only as reported by hardware.
+/// Contextual, collapsible Pro controls strip for Pro Photo & Pro Video.
+///
+/// Shows one compact row of live hardware value chips (`EV`, `ISO`, `SS`, `MF`,
+/// `WB`, `VIDEO`, `MON`). Tapping any chip smoothly unfolds only that single
+/// control's adjustment dial; tapping it again collapses back to a clean view.
 class ManualControlsPanel extends StatefulWidget {
   final CameraController controller;
-  const ManualControlsPanel({super.key, required this.controller});
+  final String? initialControl;
+  const ManualControlsPanel({
+    super.key,
+    required this.controller,
+    this.initialControl,
+  });
 
   @override
   State<ManualControlsPanel> createState() => _ManualControlsPanelState();
@@ -22,7 +29,74 @@ class ManualControlsPanel extends StatefulWidget {
 enum _ControlTab { ev, iso, shutter, focus, wb, video, tools }
 
 class _ManualControlsPanelState extends State<ManualControlsPanel> {
-  _ControlTab _tab = _ControlTab.ev;
+  _ControlTab? _openTab; // null = calm collapsed 1-row Pro strip
+
+  @override
+  void initState() {
+    super.initState();
+    _applyInitial(widget.initialControl);
+  }
+
+  @override
+  void didUpdateWidget(covariant ManualControlsPanel old) {
+    super.didUpdateWidget(old);
+    if (widget.initialControl != null &&
+        widget.initialControl != old.initialControl) {
+      _applyInitial(widget.initialControl);
+    }
+  }
+
+  void _applyInitial(String? key) {
+    if (key == null) return;
+    _openTab = switch (key) {
+      'ev' => _ControlTab.ev,
+      'iso' => _ControlTab.iso,
+      'shutter' => _ControlTab.shutter,
+      'focus' => _ControlTab.focus,
+      'wb' => _ControlTab.wb,
+      'video' => _ControlTab.video,
+      'tools' => _ControlTab.tools,
+      _ => null,
+    };
+  }
+
+  String _chipValue(_ControlTab t, CameraController c) {
+    return switch (t) {
+      _ControlTab.ev => c.exposureBias == 0
+          ? 'EV 0'
+          : 'EV ${c.exposureBias > 0 ? "+" : ""}${c.exposureBias.toStringAsFixed(1)}',
+      _ControlTab.iso =>
+        c.manualExposure ? 'ISO ${c.manualIso.round()}' : 'ISO A',
+      _ControlTab.shutter => c.manualExposure
+          ? (MetaFormat.shutterShort(c.manualExposureNs / 1e9))
+          : 'SS A',
+      _ControlTab.focus => c.manualFocus
+          ? (c.manualFocusDistance > 0.95
+                ? 'MF ∞'
+                : 'MF ${(c.manualFocusDistance * 100).round()}%')
+          : 'AF',
+      _ControlTab.wb =>
+        c.manualWb ? '${c.manualKelvin.round()}K' : 'AWB',
+      _ControlTab.video =>
+        '${c.settingsStore.settings.videoResolution}·${c.settingsStore.settings.videoFps}',
+      _ControlTab.tools => 'MON',
+    };
+  }
+
+  bool _chipHasManualOverride(_ControlTab t, CameraController c) {
+    return switch (t) {
+      _ControlTab.ev => c.exposureBias.abs() > 0.05,
+      _ControlTab.iso => c.manualExposure,
+      _ControlTab.shutter => c.manualExposure,
+      _ControlTab.focus => c.manualFocus,
+      _ControlTab.wb => c.manualWb,
+      _ControlTab.video => c.isRecording,
+      _ControlTab.tools =>
+        c.settingsStore.settings.showHistogram ||
+            c.settingsStore.settings.showZebra ||
+            c.settingsStore.settings.showFocusPeaking,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +105,7 @@ class _ManualControlsPanelState extends State<ManualControlsPanel> {
     if (lens == null) return const SizedBox.shrink();
 
     final tabs = <_ControlTab>[
-      _ControlTab.ev,
+      if (lens.supportsEv) _ControlTab.ev,
       if (lens.manualExposure) _ControlTab.iso,
       if (lens.manualExposure) _ControlTab.shutter,
       if (lens.manualFocus) _ControlTab.focus,
@@ -39,20 +113,20 @@ class _ManualControlsPanelState extends State<ManualControlsPanel> {
       if (c.isVideoMode) _ControlTab.video,
       _ControlTab.tools,
     ];
-    if (!tabs.contains(_tab)) _tab = _ControlTab.ev;
+    if (_openTab != null && !tabs.contains(_openTab)) _openTab = null;
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 12),
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+      margin: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: StillColors.graphite.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: StillColors.graphiteLight, width: 0.8),
+        color: StillColors.graphite.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(StillMotion.radiusMd),
+        border: Border.all(color: StillColors.hairline, width: 0.8),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Tab bar + fixed aperture readout
+          // Single calm horizontal row of live tappable Pro value chips
           Row(
             children: [
               Expanded(
@@ -60,43 +134,48 @@ class _ManualControlsPanelState extends State<ManualControlsPanel> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: tabs.map((t) {
-                      final active = _tab == t;
-                      final label = switch (t) {
-                        _ControlTab.ev => 'EV',
-                        _ControlTab.iso => 'ISO',
-                        _ControlTab.shutter => 'SS',
-                        _ControlTab.focus => 'MF',
-                        _ControlTab.wb => 'WB',
-                        _ControlTab.video => 'VIDEO',
-                        _ControlTab.tools => 'TOOLS',
-                      };
+                      final active = _openTab == t;
+                      final overridden = _chipHasManualOverride(t, c);
                       return Padding(
                         padding: const EdgeInsets.only(right: 6),
                         child: GestureDetector(
-                          onTap: () => setState(() => _tab = t),
-                          child: Container(
+                          onTap: () => setState(() {
+                            _openTab = active ? null : t;
+                          }),
+                          child: AnimatedContainer(
+                            duration: StillMotion.fast,
+                            curve: StillMotion.curve,
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 5),
+                              horizontal: 9,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
                               color: active
                                   ? StillColors.amber.withValues(alpha: 0.18)
                                   : Colors.transparent,
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(
+                                StillMotion.radiusSm,
+                              ),
                               border: Border.all(
                                 color: active
                                     ? StillColors.amber
-                                    : StillColors.graphiteLight,
+                                    : (overridden
+                                          ? StillColors.amber
+                                                .withValues(alpha: 0.45)
+                                          : StillColors.hairline),
                                 width: 0.8,
                               ),
                             ),
                             child: Text(
-                              label,
+                              _chipValue(t, c),
                               style: StillText.monoSmall.copyWith(
-                                color: active
+                                fontSize: 10.5,
+                                color: (active || overridden)
                                     ? StillColors.amber
-                                    : StillColors.mutedSilver,
-                                fontWeight:
-                                    active ? FontWeight.w700 : FontWeight.w400,
+                                    : StillColors.ivory,
+                                fontWeight: active
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
                               ),
                             ),
                           ),
@@ -110,7 +189,7 @@ class _ManualControlsPanelState extends State<ManualControlsPanel> {
                 Padding(
                   padding: const EdgeInsets.only(left: 6),
                   child: Text(
-                    'f/${lens.aperture!.toStringAsFixed(1)} FIX',
+                    'f/${lens.aperture!.toStringAsFixed(1)}',
                     style: StillText.monoSmall.copyWith(
                       color: StillColors.dimSilver,
                       fontSize: 10,
@@ -119,8 +198,18 @@ class _ManualControlsPanelState extends State<ManualControlsPanel> {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
-          _buildTabBody(c),
+          // Smoothly unfolding dedicated adjustment dial when a chip is tapped
+          AnimatedSize(
+            duration: StillMotion.normal,
+            curve: StillMotion.curve,
+            alignment: Alignment.topCenter,
+            child: _openTab == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: _buildTabBody(c),
+                  ),
+          ),
         ],
       ),
     );
@@ -128,7 +217,8 @@ class _ManualControlsPanelState extends State<ManualControlsPanel> {
 
   Widget _buildTabBody(CameraController c) {
     final lens = c.activeLens!;
-    switch (_tab) {
+    final tab = _openTab ?? _ControlTab.ev;
+    switch (tab) {
       case _ControlTab.ev:
         return Row(
           children: [

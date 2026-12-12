@@ -12,6 +12,24 @@ class StillColors {
   static const Color dimSilver = Color(0xFF7D7D77);
   static const Color amber = Color(0xFFD8AD72);
   static const Color danger = Color(0xFFC95A49);
+  static const Color surfaceOverlay = Color(0xCC121210);
+  static const Color hairline = Color(0xFF2C2C28);
+}
+
+/// Shared motion & geometry tokens so every panel, pill, and mode switch
+/// moves with one calm, restrained photographic rhythm.
+class StillMotion {
+  const StillMotion._();
+
+  static const Duration fast = Duration(milliseconds: 140);
+  static const Duration normal = Duration(milliseconds: 220);
+  static const Curve curve = Curves.easeOutCubic;
+
+  static const double radiusSm = 8;
+  static const double radiusMd = 12;
+  static const double radiusLg = 18;
+  static const double radiusPill = 22;
+  static const double touchTarget = 44;
 }
 
 class StillText {
