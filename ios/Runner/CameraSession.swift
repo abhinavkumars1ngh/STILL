@@ -4,13 +4,17 @@ import Flutter
 import UIKit
 
 /// Owns the AVCaptureSession, device controls, preview/analysis frame delivery and lifecycle handling.
-final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate {
+final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, AVCaptureAudioDataOutputSampleBufferDelegate {
   let queue = DispatchQueue(label: "app.still.camera.session", qos: .userInitiated)
   private let videoQueue = DispatchQueue(label: "app.still.camera.video", qos: .userInitiated)
+  private let audioQueue = DispatchQueue(label: "app.still.camera.audio", qos: .userInitiated)
 
   let session = AVCaptureSession()
   let photoOutput = AVCapturePhotoOutput()
   private let videoOutput = AVCaptureVideoDataOutput()
+  private let audioOutput = AVCaptureAudioDataOutput()
+  private var audioInput: AVCaptureDeviceInput?
+  private let videoRecorder = VideoRecorder()
   private let renderer: LutRenderer
   private let hub: EventHub
   private let photoCapture = PhotoCapture()
@@ -37,6 +41,7 @@ final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
   // Video queue state.
   private var lastAnalysis: CFTimeInterval = 0
   private var lastExposure: CFTimeInterval = 0
+  private var lastAudioMeter: CFTimeInterval = 0
 
   var isRunningDevice: Bool { session.isRunning }
 
@@ -173,15 +178,19 @@ final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
   /// Must run on `queue`.
   private func teardown() {
     wantsRunning = false
+    if videoRecorder.isRecording {
+      videoRecorder.stop { _ in }
+    }
     observations.forEach { $0.invalidate() }
     observations.removeAll()
     if session.isRunning { session.stopRunning() }
     videoOutput.setSampleBufferDelegate(nil, queue: nil)
+    audioOutput.setSampleBufferDelegate(nil, queue: nil)
     session.beginConfiguration()
     session.inputs.forEach { session.removeInput($0) }
     session.outputs.forEach { session.removeOutput($0) }
     session.commitConfiguration()
-    input = nil; device = nil; rotationCoordinator = nil
+    input = nil; audioInput = nil; device = nil; rotationCoordinator = nil
   }
 
   static func previewSize(sensorW: Int, sensorH: Int, quality: String) -> (width: Int, height: Int) {
@@ -203,8 +212,23 @@ final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
   // MARK: frames
 
   func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
+    if output === audioOutput {
+      videoRecorder.appendAudio(sampleBuffer)
+      let now = CACurrentMediaTime()
+      if now - lastAudioMeter >= 0.12 {
+        lastAudioMeter = now
+        if let (db, peak) = CameraSession.audioLevelDb(sampleBuffer) {
+          hub.send(["type": "audioLevel", "db": db, "peakDb": peak])
+        }
+      }
+      return
+    }
     guard let pb = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+    let pts = CMSampleBufferGetPresentationTimeStamp(sampleBuffer)
     renderer.process(pb)
+    if videoRecorder.isRecording {
+      videoRecorder.appendVideo(pb, pts: pts, renderer: renderer)
+    }
     let now = CACurrentMediaTime()
     if now - lastAnalysis >= 0.1 {
       lastAnalysis = now
@@ -214,6 +238,28 @@ final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
       lastExposure = now
       if let d = device { hub.send(exposureEvent(d)) }
     }
+  }
+
+  private static func audioLevelDb(_ sampleBuffer: CMSampleBuffer) -> (Double, Double)? {
+    guard let block = CMSampleBufferGetDataBuffer(sampleBuffer) else { return nil }
+    var length = 0
+    var dataPtr: UnsafeMutablePointer<Int8>?
+    guard CMBlockBufferGetDataPointer(block, atOffset: 0, lengthAtOffsetOut: nil, totalLengthOut: &length, dataPointerOut: &dataPtr) == kCMBlockBufferNoErr,
+          let ptr = dataPtr, length >= 2 else { return nil }
+    let samples = ptr.withMemoryRebound(to: Int16.self, capacity: length / 2) {
+      UnsafeBufferPointer(start: $0, count: length / 2)
+    }
+    var sumSq = 0.0
+    var peak = 0.0
+    for s in samples {
+      let n = abs(Double(s)) / 32768.0
+      sumSq += n * n
+      if n > peak { peak = n }
+    }
+    let rms = (sumSq / Double(max(samples.count, 1))).squareRoot()
+    let db = rms > 1e-6 ? max(-60.0, 20.0 * log10(rms)) : -60.0
+    let peakDb = peak > 1e-6 ? max(-60.0, 20.0 * log10(peak)) : -60.0
+    return (db, peakDb)
   }
 
   private static func analysisEvent(_ pb: CVPixelBuffer) -> [String: Any]? {
@@ -453,6 +499,128 @@ final class CameraSession: NSObject, AVCaptureVideoDataOutputSampleBufferDelegat
       let kelvin = CameraSession.kelvin(d)
       self.photoCapture.capture(request: req, device: d, output: self.photoOutput,
                                 rotationAngle: angle, kelvin: kelvin, completion: completion)
+    }
+  }
+
+  // MARK: video & torch
+
+  func setTorch(_ on: Bool) {
+    queue.async {
+      guard let d = self.device, d.hasTorch else { return }
+      do {
+        try d.lockForConfiguration()
+        if on && d.isTorchModeSupported(.on) {
+          try d.setTorchModeOn(level: AVCaptureDevice.maxAvailableTorchLevel)
+        } else if d.isTorchModeSupported(.off) {
+          d.torchMode = .off
+        }
+        d.unlockForConfiguration()
+      } catch {}
+    }
+  }
+
+  func setVideoStabilization(_ mode: String) {
+    queue.async {
+      guard let conn = self.videoOutput.connection(with: .video),
+            conn.isVideoStabilizationSupported else { return }
+      switch mode {
+      case "cinematic":
+        conn.preferredVideoStabilizationMode = .cinematic
+      case "standard":
+        conn.preferredVideoStabilizationMode = .standard
+      default:
+        conn.preferredVideoStabilizationMode = .off
+      }
+    }
+  }
+
+  func startVideoRecording(outPath: String, width: Int, height: Int, fps: Int,
+                           codec: String, audio: Bool, stabilization: String,
+                           completion: @escaping (Result<[String: Any], CamError>) -> Void) {
+    queue.async {
+      guard let d = self.device, self.session.isRunning else {
+        return completion(.failure(CamError("no_camera", "Camera not running")))
+      }
+      guard !self.videoRecorder.isRecording else {
+        return completion(.failure(CamError("already_recording", "Already recording")))
+      }
+
+      // Apply requested frame rate where supported by active format
+      do {
+        try d.lockForConfiguration()
+        let desired = Double(fps)
+        let supported = d.activeFormat.videoSupportedFrameRateRanges.contains {
+          desired >= $0.minFrameRate - 0.1 && desired <= $0.maxFrameRate + 0.1
+        }
+        if supported {
+          let dur = CMTime(value: 1, timescale: CMTimeScale(fps))
+          d.activeVideoMinFrameDuration = dur
+          d.activeVideoMaxFrameDuration = dur
+        }
+        d.unlockForConfiguration()
+      } catch {}
+
+      if let conn = self.videoOutput.connection(with: .video), conn.isVideoStabilizationSupported {
+        switch stabilization {
+        case "cinematic": conn.preferredVideoStabilizationMode = .cinematic
+        case "standard": conn.preferredVideoStabilizationMode = .standard
+        default: conn.preferredVideoStabilizationMode = .off
+        }
+      }
+
+      var micAttached = false
+      if audio && AVCaptureDevice.authorizationStatus(for: .audio) == .authorized {
+        if self.audioInput == nil, let mic = AVCaptureDevice.default(for: .audio),
+           let aIn = try? AVCaptureDeviceInput(device: mic) {
+          self.session.beginConfiguration()
+          if self.session.canAddInput(aIn) {
+            self.session.addInput(aIn)
+            self.audioInput = aIn
+          }
+          if !self.session.outputs.contains(self.audioOutput) && self.session.canAddOutput(self.audioOutput) {
+            self.audioOutput.setSampleBufferDelegate(self, queue: self.audioQueue)
+            self.session.addOutput(self.audioOutput)
+          }
+          self.session.commitConfiguration()
+        }
+        micAttached = (self.audioInput != nil)
+      }
+
+      do {
+        try self.videoRecorder.start(
+          outPath: outPath,
+          width: width,
+          height: height,
+          fps: fps,
+          codec: codec,
+          audio: micAttached
+        )
+        self.hub.send(["type": "videoStatus", "state": "recording"])
+        completion(.success(["ok": true, "audio": micAttached, "fps": fps]))
+      } catch let e as CamError {
+        completion(.failure(e))
+      } catch {
+        completion(.failure(CamError("video_init_failed", error.localizedDescription)))
+      }
+    }
+  }
+
+  func stopVideoRecording(completion: @escaping (Result<[String: Any], CamError>) -> Void) {
+    videoRecorder.stop { [weak self] res in
+      self?.queue.async {
+        if let self = self {
+          if let aIn = self.audioInput {
+            self.session.beginConfiguration()
+            self.audioOutput.setSampleBufferDelegate(nil, queue: nil)
+            self.session.removeInput(aIn)
+            self.session.removeOutput(self.audioOutput)
+            self.session.commitConfiguration()
+            self.audioInput = nil
+          }
+          self.hub.send(["type": "videoStatus", "state": "stopped"])
+        }
+        completion(res)
+      }
     }
   }
 }

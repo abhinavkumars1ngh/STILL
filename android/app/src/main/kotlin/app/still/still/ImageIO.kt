@@ -211,4 +211,28 @@ object ImageIO {
         }
         return res
     }
+
+    fun saveVideoToLibrary(ctx: Context, path: String, album: String): Map<String, Any?> {
+        val src = File(path)
+        if (!src.exists()) throw CamError("io_error", "Video file not found: $path")
+        val resolver = ctx.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Video.Media.DISPLAY_NAME, src.name)
+            put(MediaStore.Video.Media.MIME_TYPE, "video/mp4")
+            put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/$album")
+            put(MediaStore.Video.Media.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values)
+            ?: throw CamError("io_error", "MediaStore video insert failed")
+        try {
+            resolver.openOutputStream(uri)?.use { os -> src.inputStream().use { it.copyTo(os, 1 shl 16) } }
+                ?: throw CamError("io_error", "Cannot open MediaStore video output")
+            val done = ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }
+            resolver.update(uri, done, null, null)
+        } catch (e: Exception) {
+            runCatching { resolver.delete(uri, null, null) }
+            throw mapIo(e)
+        }
+        return mapOf("ok" to true, "id" to uri.toString())
+    }
 }

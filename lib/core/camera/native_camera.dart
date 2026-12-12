@@ -78,6 +78,43 @@ class DecodedImageInfo {
   });
 }
 
+class VideoRecordingResult {
+  final String path;
+  final int durationMs;
+  final int width;
+  final int height;
+  final int fps;
+  final int fileSizeBytes;
+  final int droppedFrames;
+  final bool hasAudio;
+  final String codec;
+
+  const VideoRecordingResult({
+    required this.path,
+    required this.durationMs,
+    required this.width,
+    required this.height,
+    required this.fps,
+    required this.fileSizeBytes,
+    required this.droppedFrames,
+    required this.hasAudio,
+    required this.codec,
+  });
+
+  factory VideoRecordingResult.fromMap(Map<dynamic, dynamic> m) =>
+      VideoRecordingResult(
+        path: (m['path'] as String?) ?? '',
+        durationMs: (m['durationMs'] as num?)?.toInt() ?? 0,
+        width: (m['width'] as num?)?.toInt() ?? 0,
+        height: (m['height'] as num?)?.toInt() ?? 0,
+        fps: (m['fps'] as num?)?.toInt() ?? 30,
+        fileSizeBytes: (m['fileSizeBytes'] as num?)?.toInt() ?? 0,
+        droppedFrames: (m['droppedFrames'] as num?)?.toInt() ?? 0,
+        hasAudio: m['hasAudio'] == true,
+        codec: (m['codec'] as String?) ?? 'h264',
+      );
+}
+
 class DeviceStatusInfo {
   final String thermal; // nominal | fair | serious | critical
   final int freeBytes;
@@ -282,5 +319,66 @@ class NativeCameraBridge {
       freeBytes: (res?['freeBytes'] as num?)?.toInt() ?? 0,
       lowPower: res?['lowPower'] == true,
     );
+  }
+
+  Future<bool> requestAudioPermission() async {
+    final res =
+        await _method.invokeMapMethod<dynamic, dynamic>('requestAudioPermission');
+    return res?['granted'] == true;
+  }
+
+  Future<void> setTorch(bool on) =>
+      _method.invokeMethod<void>('setTorch', {'on': on});
+
+  Future<void> setVideoStabilization(String mode) =>
+      _method.invokeMethod<void>('setVideoStabilization', {'mode': mode});
+
+  Future<Map<dynamic, dynamic>> startVideoRecording({
+    required String outPath,
+    required int width,
+    required int height,
+    required int fps,
+    required String codec, // 'h264' | 'hevc'
+    required bool audio,
+    required String stabilization, // 'off' | 'standard' | 'cinematic'
+    required bool mirrorFront,
+  }) async {
+    final res = await _method.invokeMapMethod<dynamic, dynamic>(
+      'startVideoRecording',
+      {
+        'outPath': outPath,
+        'width': width,
+        'height': height,
+        'fps': fps,
+        'codec': codec,
+        'audio': audio,
+        'stabilization': stabilization,
+        'mirrorFront': mirrorFront,
+      },
+    );
+    return res ?? const {};
+  }
+
+  Future<VideoRecordingResult> stopVideoRecording() async {
+    final res =
+        await _method.invokeMapMethod<dynamic, dynamic>('stopVideoRecording');
+    if (res == null) {
+      throw PlatformException(
+        code: 'video_stop_failed',
+        message: 'Empty stopVideoRecording response',
+      );
+    }
+    return VideoRecordingResult.fromMap(res);
+  }
+
+  Future<bool> saveVideoToLibrary({
+    required String path,
+    String album = 'STILL.',
+  }) async {
+    final res = await _method.invokeMapMethod<dynamic, dynamic>(
+      'saveVideoToLibrary',
+      {'path': path, 'album': album},
+    );
+    return res?['ok'] == true;
   }
 }

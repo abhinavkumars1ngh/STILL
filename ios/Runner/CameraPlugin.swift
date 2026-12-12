@@ -162,6 +162,37 @@ public final class CameraPlugin: NSObject, FlutterPlugin {
       reply(.success(nil))
     case "getDeviceStatus":
       reply(.success(MotionMonitor.deviceStatus()))
+    case "requestAudioPermission":
+      AVCaptureDevice.requestAccess(for: .audio) { granted in
+        reply(.success(["granted": granted]))
+      }
+    case "setTorch":
+      session.setTorch(args["on"] as? Bool ?? false)
+      reply(.success(nil))
+    case "setVideoStabilization":
+      session.setVideoStabilization(args["mode"] as? String ?? "off")
+      reply(.success(nil))
+    case "startVideoRecording":
+      guard let outPath = args["outPath"] as? String else {
+        return reply(.failure(CamError("invalid_args", "outPath required")))
+      }
+      let w = (args["width"] as? NSNumber)?.intValue ?? 1920
+      let h = (args["height"] as? NSNumber)?.intValue ?? 1080
+      let fps = (args["fps"] as? NSNumber)?.intValue ?? 30
+      let codec = args["codec"] as? String ?? "h264"
+      let audio = args["audio"] as? Bool ?? true
+      let stab = args["stabilization"] as? String ?? "standard"
+      session.startVideoRecording(outPath: outPath, width: w, height: h, fps: fps,
+                                  codec: codec, audio: audio, stabilization: stab) {
+        reply($0.map { $0 as Any? })
+      }
+    case "stopVideoRecording":
+      session.stopVideoRecording { reply($0.map { $0 as Any? }) }
+    case "saveVideoToLibrary":
+      guard let path = args["path"] as? String else {
+        return reply(.failure(CamError("invalid_args", "path required")))
+      }
+      PhotoLibrary.saveVideo(path: path) { reply($0.map { $0 as Any? }) }
     default:
       DispatchQueue.main.async { result(FlutterMethodNotImplemented) }
     }

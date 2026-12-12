@@ -6,9 +6,12 @@ import android.graphics.Rect
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CameraMetadata
+import android.media.MediaRecorder
 import android.os.Build
 import android.util.Size
 import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
 
 class CamError(val code: String, message: String) : Exception(message)
 
@@ -95,7 +98,44 @@ class CamInfo(
 
     val stabilization: Boolean =
         chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION)
+            ?.contains(CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON) == true ||
+            chars.get(CameraCharacteristics.CONTROL_AVAILABLE_VIDEO_STABILIZATION_MODES)
+                ?.contains(CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_ON) == true
+
+    val videoStabilizationModes: List<String> = buildList {
+        add("off")
+        val ois = chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_OPTICAL_STABILIZATION)
             ?.contains(CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON) == true
+        val eis = chars.get(CameraCharacteristics.CONTROL_AVAILABLE_VIDEO_STABILIZATION_MODES)
+            ?.contains(CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_ON) == true
+        if (ois || eis) add("standard")
+    }
+
+    val videoModes: List<Map<String, Any>> = buildList {
+        val sizes = map?.getOutputSizes(MediaRecorder::class.java)?.toList() ?: emptyList()
+        val aeRanges = chars.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)?.toList() ?: emptyList()
+        val maxAeFps = aeRanges.maxOfOrNull { it.upper } ?: 30
+        val targets = listOf(
+            Triple("720p", 1280, 720),
+            Triple("1080p", 1920, 1080),
+            Triple("4K", 3840, 2160),
+        )
+        val candidates = listOf(24, 25, 30, 60)
+        for ((label, tw, th) in targets) {
+            val match = sizes.firstOrNull { sz ->
+                max(sz.width, sz.height) >= tw && min(sz.width, sz.height) >= th
+            } ?: continue
+            val minDurNs = try {
+                map?.getOutputMinFrameDuration(MediaRecorder::class.java, match) ?: 0L
+            } catch (_: Throwable) { 0L }
+            val maxSizeFps = if (minDurNs > 0L) (1_000_000_000.0 / minDurNs).toInt() else maxAeFps
+            val capFps = min(maxSizeFps, maxAeFps)
+            val fpsList = candidates.filter { it <= capFps + 1 }
+            if (fpsList.isNotEmpty()) {
+                add(mapOf("label" to label, "width" to tw, "height" to th, "fps" to fpsList))
+            }
+        }
+    }
 
     val jpegSizes: List<Size> = ((map?.getOutputSizes(ImageFormat.JPEG)?.toList() ?: emptyList()) +
         (map?.getHighResolutionOutputSizes(ImageFormat.JPEG)?.toList() ?: emptyList())).distinct()
@@ -142,6 +182,7 @@ class CamInfo(
         "kelvinMin" to 2000.0,
         "kelvinMax" to 10000.0,
         "flash" to flash,
+        "torch" to flash,
         "raw" to raw,
         "heif" to heif,
         "maxPhotoWidth" to (maxJpeg?.width ?: 0),
@@ -149,6 +190,9 @@ class CamInfo(
         "zoomMin" to zoomMin,
         "zoomMax" to zoomMax,
         "stabilization" to stabilization,
+        "videoModes" to videoModes,
+        "videoStabilizationModes" to videoStabilizationModes,
+        "videoCodecs" to listOf("h264", "hevc"),
     )
 }
 

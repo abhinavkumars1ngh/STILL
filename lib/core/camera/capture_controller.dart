@@ -139,14 +139,39 @@ class CameraController extends ChangeNotifier {
 
   // Shooting state
   ShootingMode mode = ShootingMode.film;
+  CaptureMedia media = CaptureMedia.photo;
   late CameraProfile activeCamera;
   late FilmProfile activeFilm;
   late FilmRecipe activeRecipe;
   bool _userOverrodeFrame = false;
   String? activeImportedLutId;
   FlashMode flashMode = FlashMode.off;
+  bool torchOn = false;
   int timerSeconds = 0; // 0, 3, 10
   int timerCountdown = 0;
+
+  // Video recording state
+  bool isRecording = false;
+  int recordingElapsedSeconds = 0;
+  double audioLevelDb = -60.0;
+  double audioPeakDb = -60.0;
+  VideoRecordingResult? lastVideoResult;
+  Timer? _recordingTimer;
+
+  bool get isVideoMode => media == CaptureMedia.video;
+  bool get isProMode => mode == ShootingMode.manual;
+  bool get activeCameraAllowsVideo =>
+      activeCamera.supportsVideo ||
+      settingsStore.settings.creativeVideoOverride;
+  bool get canRecordVideo =>
+      activeCameraAllowsVideo && (activeLens?.supportsVideo ?? false);
+  String get recommended180Shutter =>
+      '1/${settingsStore.settings.videoFps * 2}s';
+  String get recordingElapsedLabel {
+    final m = (recordingElapsedSeconds ~/ 60).toString().padLeft(2, '0');
+    final s = (recordingElapsedSeconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
 
   // Manual controls state
   bool manualExposure = false;
@@ -707,13 +732,254 @@ class CameraController extends ChangeNotifier {
   }
 
   Future<void> setExposureBias(double ev) async {
-    if (mode != ShootingMode.manual) return;
     final lens = activeLens;
-    if (lens == null) return;
+    if (lens == null || !lens.supportsEv) return;
     manualExposure = false;
     exposureBias = ev.clamp(lens.exposureBiasMin, lens.exposureBiasMax);
     notifyListeners();
     await bridge.setControls(exposureMode: 'auto', exposureBias: exposureBias);
+  }
+
+  Future<void> resetExposureBias() => setExposureBias(0.0);
+
+  Future<void> setCaptureMedia(CaptureMedia next) async {
+    if (isRecording) {
+      showBanner('Stop recording before switching modes.');
+      return;
+    }
+    if (media == next) return;
+    media = next;
+    _haptic(HapticFeedback.selectionClick);
+    if (next == CaptureMedia.photo && torchOn) {
+      torchOn = false;
+      try {
+        await bridge.setTorch(false);
+      } catch (_) {}
+    }
+    if (next == CaptureMedia.video) {
+      await _clampVideoSettingsToActiveLens();
+      try {
+        await bridge.setVideoStabilization(
+          settingsStore.settings.videoStabilization,
+        );
+      } catch (_) {}
+    }
+    notifyListeners();
+  }
+
+  Future<void> _clampVideoSettingsToActiveLens() async {
+    final lens = activeLens;
+    if (lens == null || lens.videoModes.isEmpty) return;
+    final s = settingsStore.settings;
+    final matched = lens.videoModeFor(s.videoResolution);
+    if (matched == null) return;
+    final nextRes = matched.label;
+    final nextFps = matched.fps.contains(s.videoFps)
+        ? s.videoFps
+        : (matched.fps.contains(30) ? 30 : matched.fps.first);
+    final nextStab = lens.videoStabilizationModes.contains(s.videoStabilization)
+        ? s.videoStabilization
+        : lens.videoStabilizationModes.first;
+    final nextCodec = lens.videoCodecs.contains(s.videoCodec)
+        ? s.videoCodec
+        : lens.videoCodecs.first;
+    if (nextRes != s.videoResolution ||
+        nextFps != s.videoFps ||
+        nextStab != s.videoStabilization ||
+        nextCodec != s.videoCodec) {
+      await settingsStore.update(
+        (cur) => cur.copyWith(
+          videoResolution: nextRes,
+          videoFps: nextFps,
+          videoStabilization: nextStab,
+          videoCodec: nextCodec,
+        ),
+      );
+    }
+  }
+
+  Future<void> toggleTorch() async {
+    final lens = activeLens;
+    if (lens == null || !lens.torch) return;
+    torchOn = !torchOn;
+    _haptic(HapticFeedback.selectionClick);
+    notifyListeners();
+    try {
+      await bridge.setTorch(torchOn);
+    } catch (_) {
+      torchOn = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setVideoResolution(String res) async {
+    if (isRecording) return;
+    final lens = activeLens;
+    final modeCap = lens?.videoModeFor(res);
+    if (modeCap == null) return;
+    final curFps = settingsStore.settings.videoFps;
+    final nextFps = modeCap.fps.contains(curFps)
+        ? curFps
+        : (modeCap.fps.contains(30) ? 30 : modeCap.fps.first);
+    await settingsStore.update(
+      (s) => s.copyWith(videoResolution: modeCap.label, videoFps: nextFps),
+    );
+    notifyListeners();
+  }
+
+  Future<void> setVideoFps(int fps) async {
+    if (isRecording) return;
+    final lens = activeLens;
+    final modeCap = lens?.videoModeFor(settingsStore.settings.videoResolution);
+    if (modeCap == null || !modeCap.fps.contains(fps)) return;
+    await settingsStore.update((s) => s.copyWith(videoFps: fps));
+    notifyListeners();
+  }
+
+  Future<void> setVideoCodec(String codec) async {
+    if (isRecording) return;
+    final lens = activeLens;
+    if (lens != null && !lens.videoCodecs.contains(codec)) return;
+    await settingsStore.update((s) => s.copyWith(videoCodec: codec));
+    notifyListeners();
+  }
+
+  Future<void> setVideoStabilization(String stab) async {
+    if (isRecording) return;
+    final lens = activeLens;
+    if (lens != null && !lens.videoStabilizationModes.contains(stab)) return;
+    await settingsStore.update((s) => s.copyWith(videoStabilization: stab));
+    try {
+      await bridge.setVideoStabilization(stab);
+    } catch (_) {}
+    notifyListeners();
+  }
+
+  Future<void> toggleVideoAudio() async {
+    if (isRecording) return;
+    final next = !settingsStore.settings.videoAudioEnabled;
+    await settingsStore.update((s) => s.copyWith(videoAudioEnabled: next));
+    notifyListeners();
+  }
+
+  Future<void> setCreativeVideoOverride(bool on) async {
+    await settingsStore.update((s) => s.copyWith(creativeVideoOverride: on));
+    notifyListeners();
+  }
+
+  Future<void> snapTo180Shutter() async {
+    if (mode != ShootingMode.manual) return;
+    final targetNs = (1e9 / (settingsStore.settings.videoFps * 2)).round();
+    await setManualShutterNs(targetNs);
+  }
+
+  Future<void> toggleVideoRecording() async {
+    if (isRecording) {
+      await stopVideoRecording();
+    } else {
+      await startVideoRecording();
+    }
+  }
+
+  Future<void> startVideoRecording() async {
+    if (isRecording) return;
+    final lens = activeLens;
+    if (lens == null || !lens.supportsVideo) {
+      showBanner('Active camera does not report supported video formats.');
+      return;
+    }
+    if (!activeCameraAllowsVideo) {
+      showBanner(activeCamera.videoCapabilityNote);
+      return;
+    }
+    try {
+      final status = await bridge.getDeviceStatus();
+      if (status.isStorageCritical) {
+        showBanner('Storage critically low — free space before recording.');
+        return;
+      }
+    } catch (_) {}
+
+    await _clampVideoSettingsToActiveLens();
+    final s = settingsStore.settings;
+    final modeCap = lens.videoModeFor(s.videoResolution);
+    if (modeCap == null) {
+      showBanner('No verified video format available on this lens.');
+      return;
+    }
+
+    var useAudio = s.videoAudioEnabled;
+    if (useAudio) {
+      try {
+        final granted = await bridge.requestAudioPermission();
+        if (!granted) {
+          useAudio = false;
+          showBanner('Microphone permission declined — recording muted.');
+        }
+      } catch (_) {
+        useAudio = false;
+      }
+    }
+
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    final outDir = Directory('${filmRollStore.rootDir.path}/videos');
+    if (!outDir.existsSync()) outDir.createSync(recursive: true);
+    final outPath = '${outDir.path}/STILL_$stamp.mp4';
+
+    try {
+      await syncLutToPreview();
+      await bridge.startVideoRecording(
+        outPath: outPath,
+        width: modeCap.width,
+        height: modeCap.height,
+        fps: s.videoFps,
+        codec: s.videoCodec,
+        audio: useAudio,
+        stabilization: s.videoStabilization,
+        mirrorFront: s.mirrorFront,
+      );
+      isRecording = true;
+      recordingElapsedSeconds = 0;
+      _haptic(HapticFeedback.heavyImpact);
+      _recordingTimer?.cancel();
+      _recordingTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+        recordingElapsedSeconds++;
+        notifyListeners();
+      });
+      notifyListeners();
+    } catch (e) {
+      showBanner('Video start failed: $e');
+    }
+  }
+
+  Future<void> stopVideoRecording() async {
+    if (!isRecording) return;
+    _recordingTimer?.cancel();
+    _recordingTimer = null;
+    try {
+      final res = await bridge.stopVideoRecording();
+      isRecording = false;
+      lastVideoResult = res;
+      audioLevelDb = -60.0;
+      audioPeakDb = -60.0;
+      _haptic(HapticFeedback.mediumImpact);
+
+      if (settingsStore.settings.autoSaveToLibrary && res.path.isNotEmpty) {
+        try {
+          await bridge.saveVideoToLibrary(path: res.path);
+        } catch (_) {}
+      }
+      final sec = (res.durationMs / 1000.0).toStringAsFixed(1);
+      final mb = (res.fileSizeBytes / (1024 * 1024)).toStringAsFixed(1);
+      showBanner(
+        'Saved ${res.width}×${res.height} · ${sec}s · ${mb}MB${res.hasAudio ? "" : " (muted)"}',
+      );
+      notifyListeners();
+    } catch (e) {
+      isRecording = false;
+      showBanner('Video stop error: $e');
+      notifyListeners();
+    }
   }
 
   Future<void> setManualFocus(double distance01) async {
@@ -1300,6 +1566,15 @@ class CameraController extends ChangeNotifier {
           showBanner('Device warm — adaptive preview quality active.');
         }
         notifyListeners();
+      case AudioLevelEvent():
+        audioLevelDb = event.db;
+        audioPeakDb = event.peakDb;
+        notifyListeners();
+      case VideoStatusEvent():
+        if (event.state == 'interrupted' && isRecording) {
+          stopVideoRecording();
+        }
+        notifyListeners();
       case SessionStateEvent():
         if (event.state == 'interrupted') {
           showBanner('Camera paused by system.');
@@ -1354,6 +1629,7 @@ class CameraController extends ChangeNotifier {
     _focusReticleTimer?.cancel();
     _bannerTimer?.cancel();
     _countdownTimer?.cancel();
+    _recordingTimer?.cancel();
     bridge.stop().catchError((_) {});
     super.dispose();
   }

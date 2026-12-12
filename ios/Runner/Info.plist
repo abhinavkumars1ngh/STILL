@@ -58,9 +58,11 @@
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>STILL. uses the camera to take photos.</string>
+	<string>STILL. uses the camera to take photos and record film-graded videos.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>STILL. uses the microphone only when recording video with audio enabled.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>STILL. saves your finished photos to your photo library. It never reads your library.</string>
+	<string>STILL. saves your finished photos and videos to your photo library. It never reads your library.</string>
 	<key>UIFileSharingEnabled</key>
 	<false/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

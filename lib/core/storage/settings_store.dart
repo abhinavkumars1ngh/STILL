@@ -7,6 +7,12 @@ enum GridOverlay { none, thirds, golden, crosshair }
 
 enum ShootingMode { photo, film, manual }
 
+/// Media capture mode: still photography vs GPU-graded video recording.
+enum CaptureMedia { photo, video }
+
+/// Control tier: everyday Film mode (with EV & basic controls) vs Pro manual mode.
+enum ControlTier { film, pro }
+
 enum VirtualRollMode { off, exp24, exp36 }
 
 extension VirtualRollModeExt on VirtualRollMode {
@@ -40,6 +46,12 @@ class AppSettings {
   final bool showZebra;
   final bool showFocusPeaking;
   final bool cameraExperiences;
+  final String videoResolution; // '720p' | '1080p' | '4K'
+  final int videoFps; // 24 | 25 | 30 | 60
+  final String videoCodec; // 'h264' | 'hevc'
+  final bool videoAudioEnabled;
+  final String videoStabilization; // 'off' | 'standard' | 'cinematic'
+  final bool creativeVideoOverride;
   final VirtualRollMode virtualRoll;
   final String defaultSignature;
   final ShootingMode lastMode;
@@ -66,6 +78,12 @@ class AppSettings {
     this.showZebra = false,
     this.showFocusPeaking = false,
     this.cameraExperiences = true,
+    this.videoResolution = '1080p',
+    this.videoFps = 30,
+    this.videoCodec = 'h264',
+    this.videoAudioEnabled = true,
+    this.videoStabilization = 'standard',
+    this.creativeVideoOverride = false,
     this.virtualRoll = VirtualRollMode.off,
     this.defaultSignature = 'STILL.',
     this.lastMode = ShootingMode.film,
@@ -97,6 +115,12 @@ class AppSettings {
     bool? showZebra,
     bool? showFocusPeaking,
     bool? cameraExperiences,
+    String? videoResolution,
+    int? videoFps,
+    String? videoCodec,
+    bool? videoAudioEnabled,
+    String? videoStabilization,
+    bool? creativeVideoOverride,
     VirtualRollMode? virtualRoll,
     String? defaultSignature,
     ShootingMode? lastMode,
@@ -123,6 +147,13 @@ class AppSettings {
     showZebra: showZebra ?? this.showZebra,
     showFocusPeaking: showFocusPeaking ?? this.showFocusPeaking,
     cameraExperiences: cameraExperiences ?? this.cameraExperiences,
+    videoResolution: videoResolution ?? this.videoResolution,
+    videoFps: videoFps ?? this.videoFps,
+    videoCodec: videoCodec ?? this.videoCodec,
+    videoAudioEnabled: videoAudioEnabled ?? this.videoAudioEnabled,
+    videoStabilization: videoStabilization ?? this.videoStabilization,
+    creativeVideoOverride:
+        creativeVideoOverride ?? this.creativeVideoOverride,
     virtualRoll: virtualRoll ?? this.virtualRoll,
     defaultSignature: defaultSignature ?? this.defaultSignature,
     lastMode: lastMode ?? this.lastMode,
@@ -150,6 +181,12 @@ class AppSettings {
     'showZebra': showZebra,
     'showFocusPeaking': showFocusPeaking,
     'cameraExperiences': cameraExperiences,
+    'videoResolution': videoResolution,
+    'videoFps': videoFps,
+    'videoCodec': videoCodec,
+    'videoAudioEnabled': videoAudioEnabled,
+    'videoStabilization': videoStabilization,
+    'creativeVideoOverride': creativeVideoOverride,
     'virtualRoll': virtualRoll.name,
     'defaultSignature': defaultSignature,
     'lastMode': lastMode.name,
@@ -202,6 +239,16 @@ class AppSettings {
       showFocusPeaking: j['showFocusPeaking'] as bool? ?? d.showFocusPeaking,
       cameraExperiences:
           j['cameraExperiences'] as bool? ?? d.cameraExperiences,
+      videoResolution:
+          (j['videoResolution'] as String?) ?? d.videoResolution,
+      videoFps: (j['videoFps'] as num?)?.toInt() ?? d.videoFps,
+      videoCodec: (j['videoCodec'] as String?) ?? d.videoCodec,
+      videoAudioEnabled:
+          j['videoAudioEnabled'] as bool? ?? d.videoAudioEnabled,
+      videoStabilization:
+          (j['videoStabilization'] as String?) ?? d.videoStabilization,
+      creativeVideoOverride:
+          j['creativeVideoOverride'] as bool? ?? d.creativeVideoOverride,
       virtualRoll: VirtualRollMode.values.firstWhere(
         (v) => v.name == j['virtualRoll'],
         orElse: () => d.virtualRoll,

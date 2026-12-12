@@ -1,3 +1,4 @@
+import AVFoundation
 import CoreImage
 import CoreVideo
 import Flutter
@@ -173,5 +174,264 @@ final class LutRenderer {
     ciContext.render(img, to: out, bounds: rect, colorSpace: srgb)
     texture.set(out)
     onFrame?()
+  }
+
+  /// Renders one upright camera frame through the EXACT SAME Metal/CoreImage 3D LUT +
+  /// vignette pipeline into an AVAssetWriter pixel buffer pool for GPU-graded video.
+  func renderVideoFrame(_ src: CVPixelBuffer, into pool: CVPixelBufferPool, width: Int, height: Int) -> CVPixelBuffer? {
+    lock.lock()
+    let data = cubeData, size = cubeSize, on = enabled, mask = self.mask
+    lock.unlock()
+    guard width > 0, height > 0 else { return nil }
+
+    var outBuf: CVPixelBuffer?
+    guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &outBuf) == kCVReturnSuccess, let out = outBuf else {
+      return nil
+    }
+
+    let input = CIImage(cvPixelBuffer: src)
+    let ext = input.extent
+    let scaleX = CGFloat(width) / max(ext.width, 1)
+    let scaleY = CGFloat(height) / max(ext.height, 1)
+    let fillScale = max(scaleX, scaleY)
+    let scaled = input.transformed(by: CGAffineTransform(scaleX: fillScale, y: fillScale))
+    let sExt = scaled.extent
+    let dx = (sExt.width - CGFloat(width)) * 0.5
+    let dy = (sExt.height - CGFloat(height)) * 0.5
+    let rect = CGRect(x: 0, y: 0, width: width, height: height)
+    var img = scaled
+      .transformed(by: CGAffineTransform(translationX: -sExt.origin.x - dx, y: -sExt.origin.y - dy))
+      .clampedToExtent()
+      .cropped(to: rect)
+
+    if on {
+      if let data = data, size > 1, let cube = CIFilter(name: "CIColorCubeWithColorSpace") {
+        cube.setValue(size, forKey: "inputCubeDimension")
+        cube.setValue(data, forKey: "inputCubeData")
+        cube.setValue(srgb, forKey: "inputColorSpace")
+        cube.setValue(img, forKey: kCIInputImageKey)
+        if let o = cube.outputImage { img = o }
+      }
+      if let mask = mask {
+        let n = CGFloat(LutRenderer.maskRes)
+        let m = mask.clampedToExtent()
+          .transformed(by: CGAffineTransform(scaleX: CGFloat(width) / n, y: CGFloat(height) / n))
+          .cropped(to: rect)
+        img = img.applyingFilter("CIMultiplyCompositing", parameters: [kCIInputBackgroundImageKey: m])
+      }
+    }
+
+    ciContext.render(img, to: out, bounds: rect, colorSpace: srgb)
+    return out
+  }
+}
+
+/// Real-time GPU-graded MP4 video recorder using AVAssetWriter + AVAssetWriterInputPixelBufferAdaptor.
+/// Receives the exact Metal/CoreImage LUT-graded frames and synchronised AAC audio buffers.
+final class VideoRecorder {
+  private let writeQueue = DispatchQueue(label: "app.still.video.writer", qos: .userInitiated)
+  private let lock = NSLock()
+
+  private var writer: AVAssetWriter?
+  private var videoInput: AVAssetWriterInput?
+  private var adaptor: AVAssetWriterInputPixelBufferAdaptor?
+  private var audioInput: AVAssetWriterInput?
+
+  private var outUrl: URL?
+  private var width = 0
+  private var height = 0
+  private var fps = 30
+  private var codec = "h264"
+  private var hasAudio = false
+
+  private var sessionStarted = false
+  private var startPts: CMTime = .invalid
+  private var lastPts: CMTime = .invalid
+  private var droppedFrames = 0
+  private var _isRecording = false
+
+  var isRecording: Bool {
+    lock.lock(); defer { lock.unlock() }
+    return _isRecording
+  }
+
+  func start(outPath: String, width: Int, height: Int, fps: Int, codec: String, audio: Bool) throws {
+    let url = URL(fileURLWithPath: outPath)
+    try? FileManager.default.removeItem(at: url)
+
+    // Ensure portrait-upright dimensions (matching upright preview buffer) & even pixel sizes
+    let w = max(2, (min(width, height)) & ~1)
+    let h = max(2, (max(width, height)) & ~1)
+
+    let wtr = try AVAssetWriter(outputURL: url, fileType: .mp4)
+    let codecType: AVVideoCodecType = (codec.lowercased() == "hevc") ? .hevc : .h264
+    let bitrate = (w * h >= 2160 * 3840) ? 28_000_000 : ((w * h >= 1080 * 1920) ? 14_000_000 : 6_000_000)
+
+    let vSettings: [String: Any] = [
+      AVVideoCodecKey: codecType,
+      AVVideoWidthKey: w,
+      AVVideoHeightKey: h,
+      AVVideoCompressionPropertiesKey: [
+        AVVideoAverageBitRateKey: bitrate,
+        AVVideoExpectedSourceFrameRateKey: fps,
+      ],
+    ]
+    let vIn = AVAssetWriterInput(mediaType: .video, outputSettings: vSettings)
+    vIn.expectsMediaDataInRealTime = true
+
+    let bufAttrs: [String: Any] = [
+      kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA,
+      kCVPixelBufferWidthKey as String: w,
+      kCVPixelBufferHeightKey as String: h,
+      kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any](),
+      kCVPixelBufferMetalCompatibilityKey as String: true,
+    ]
+    let adp = AVAssetWriterInputPixelBufferAdaptor(
+      assetWriterInput: vIn,
+      sourcePixelBufferAttributes: bufAttrs
+    )
+    guard wtr.canAdd(vIn) else {
+      throw CamError("video_init_failed", "Cannot add video input to AVAssetWriter")
+    }
+    wtr.add(vIn)
+
+    var aIn: AVAssetWriterInput?
+    if audio {
+      let aSettings: [String: Any] = [
+        AVFormatIDKey: kAudioFormatMPEG4AAC,
+        AVNumberOfChannelsKey: 1,
+        AVSampleRateKey: 44100,
+        AVEncoderBitRateKey: 128_000,
+      ]
+      let input = AVAssetWriterInput(mediaType: .audio, outputSettings: aSettings)
+      input.expectsMediaDataInRealTime = true
+      if wtr.canAdd(input) {
+        wtr.add(input)
+        aIn = input
+      }
+    }
+
+    guard wtr.startWriting() else {
+      throw CamError("video_init_failed", wtr.error?.localizedDescription ?? "Failed to start AVAssetWriter")
+    }
+
+    lock.lock()
+    self.writer = wtr
+    self.videoInput = vIn
+    self.adaptor = adp
+    self.audioInput = aIn
+    self.outUrl = url
+    self.width = w
+    self.height = h
+    self.fps = fps
+    self.codec = codec.lowercased()
+    self.hasAudio = (aIn != nil)
+    self.sessionStarted = false
+    self.startPts = .invalid
+    self.lastPts = .invalid
+    self.droppedFrames = 0
+    self._isRecording = true
+    lock.unlock()
+  }
+
+  func appendVideo(_ src: CVPixelBuffer, pts: CMTime, renderer: LutRenderer) {
+    lock.lock()
+    guard _isRecording, let wtr = writer, let vIn = videoInput, let adp = adaptor else {
+      lock.unlock(); return
+    }
+    let w = width, h = height
+    lock.unlock()
+
+    guard wtr.status == .writing else { return }
+    guard vIn.isReadyForMoreMediaData, let pool = adp.pixelBufferPool else {
+      lock.lock(); droppedFrames += 1; lock.unlock()
+      return
+    }
+    guard let graded = renderer.renderVideoFrame(src, into: pool, width: w, height: h) else {
+      lock.lock(); droppedFrames += 1; lock.unlock()
+      return
+    }
+
+    writeQueue.sync {
+      self.lock.lock()
+      let active = self._isRecording
+      self.lock.unlock()
+      guard active, wtr.status == .writing, vIn.isReadyForMoreMediaData else { return }
+
+      if !self.sessionStarted {
+        wtr.startSession(atSourceTime: pts)
+        self.sessionStarted = true
+        self.startPts = pts
+      }
+      if adp.append(graded, withPresentationTime: pts) {
+        self.lastPts = pts
+      } else {
+        self.lock.lock(); self.droppedFrames += 1; self.lock.unlock()
+      }
+    }
+  }
+
+  func appendAudio(_ sampleBuffer: CMSampleBuffer) {
+    lock.lock()
+    guard _isRecording, let wtr = writer, let aIn = audioInput else {
+      lock.unlock(); return
+    }
+    lock.unlock()
+
+    writeQueue.sync {
+      guard self.sessionStarted, wtr.status == .writing, aIn.isReadyForMoreMediaData else { return }
+      aIn.append(sampleBuffer)
+    }
+  }
+
+  func stop(completion: @escaping (Result<[String: Any], CamError>) -> Void) {
+    writeQueue.async {
+      self.lock.lock()
+      guard self._isRecording, let wtr = self.writer, let url = self.outUrl else {
+        self.lock.unlock()
+        return completion(.failure(CamError("not_recording", "No active video recording")))
+      }
+      self._isRecording = false
+      let vIn = self.videoInput
+      let aIn = self.audioInput
+      let w = self.width, h = self.height, fps = self.fps, codec = self.codec
+      let hasAudio = self.hasAudio, dropped = self.droppedFrames
+      let durMs = (self.startPts.isValid && self.lastPts.isValid)
+        ? max(0, Int((CMTimeSubtract(self.lastPts, self.startPts).seconds * 1000.0).rounded()))
+        : 0
+      self.writer = nil
+      self.videoInput = nil
+      self.adaptor = nil
+      self.audioInput = nil
+      self.lock.unlock()
+
+      vIn?.markAsFinished()
+      aIn?.markAsFinished()
+
+      if !self.sessionStarted {
+        wtr.cancelWriting()
+        try? FileManager.default.removeItem(at: url)
+        return completion(.failure(CamError("video_empty", "No frames were recorded")))
+      }
+
+      wtr.finishWriting {
+        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? NSNumber)?.intValue ?? 0
+        if wtr.status == .completed {
+          completion(.success([
+            "path": url.path,
+            "durationMs": durMs,
+            "width": w,
+            "height": h,
+            "fps": fps,
+            "fileSizeBytes": size,
+            "droppedFrames": dropped,
+            "hasAudio": hasAudio,
+            "codec": codec,
+          ]))
+        } else {
+          completion(.failure(CamError("video_finish_failed", wtr.error?.localizedDescription ?? "Failed to finalise video")))
+        }
+      }
+    }
   }
 }

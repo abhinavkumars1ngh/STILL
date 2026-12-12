@@ -1,3 +1,30 @@
+/// One verified video resolution + supported frame-rate combination reported by
+/// the active physical camera hardware.
+class VideoFormatCapability {
+  final String label; // e.g. '720p', '1080p', '4K'
+  final int width;
+  final int height;
+  final List<int> fps;
+
+  const VideoFormatCapability({
+    required this.label,
+    required this.width,
+    required this.height,
+    required this.fps,
+  });
+
+  factory VideoFormatCapability.fromMap(Map<dynamic, dynamic> m) =>
+      VideoFormatCapability(
+        label: (m['label'] as String?) ?? '1080p',
+        width: (m['width'] as num?)?.toInt() ?? 1920,
+        height: (m['height'] as num?)?.toInt() ?? 1080,
+        fps: ((m['fps'] as List?) ?? const [30])
+            .whereType<num>()
+            .map((n) => n.toInt())
+            .toList(growable: false),
+      );
+}
+
 /// Typed representation of physical camera capabilities reported at runtime
 /// by the iOS AVFoundation / Android Camera2 native layer.
 class CameraLensInfo {
@@ -22,6 +49,7 @@ class CameraLensInfo {
   final double kelvinMin;
   final double kelvinMax;
   final bool flash;
+  final bool torch;
   final bool raw;
   final bool heif;
   final int maxPhotoWidth;
@@ -29,6 +57,9 @@ class CameraLensInfo {
   final double zoomMin;
   final double zoomMax;
   final bool stabilization;
+  final List<VideoFormatCapability> videoModes;
+  final List<String> videoStabilizationModes; // e.g. ['off', 'standard', 'cinematic']
+  final List<String> videoCodecs; // e.g. ['h264', 'hevc']
 
   const CameraLensInfo({
     required this.id,
@@ -52,6 +83,7 @@ class CameraLensInfo {
     required this.kelvinMin,
     required this.kelvinMax,
     required this.flash,
+    this.torch = false,
     required this.raw,
     required this.heif,
     required this.maxPhotoWidth,
@@ -59,12 +91,23 @@ class CameraLensInfo {
     this.zoomMin = 1.0,
     required this.zoomMax,
     required this.stabilization,
+    this.videoModes = const [],
+    this.videoStabilizationModes = const ['off'],
+    this.videoCodecs = const ['h264'],
   });
 
   double get minExposureSeconds => minExposureNs / 1e9;
   double get maxExposureSeconds => maxExposureNs / 1e9;
   bool get isFront => position == 'front';
   bool get isBack => position == 'back';
+  bool get supportsEv =>
+      exposureBiasMax > exposureBiasMin && exposureBiasStep > 0;
+  bool get supportsVideo => videoModes.isNotEmpty;
+
+  VideoFormatCapability? videoModeFor(String label) =>
+      videoModes.where((v) => v.label == label).firstOrNull ??
+      videoModes.where((v) => v.label == '1080p').firstOrNull ??
+      videoModes.firstOrNull;
 
   String get shortFocalLabel {
     if (focalLength35mm != null && focalLength35mm! > 0) {
@@ -104,6 +147,7 @@ class CameraLensInfo {
       kelvinMin: reqD('kelvinMin', 2500),
       kelvinMax: reqD('kelvinMax', 8500),
       flash: m['flash'] == true,
+      torch: m['torch'] == true || m['flash'] == true,
       raw: m['raw'] == true,
       heif: m['heif'] == true,
       maxPhotoWidth: reqI('maxPhotoWidth', 4032),
@@ -111,6 +155,17 @@ class CameraLensInfo {
       zoomMin: reqD('zoomMin', 1.0),
       zoomMax: reqD('zoomMax', 1.0),
       stabilization: m['stabilization'] == true,
+      videoModes: ((m['videoModes'] as List?) ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map(VideoFormatCapability.fromMap)
+          .toList(growable: false),
+      videoStabilizationModes:
+          ((m['videoStabilizationModes'] as List?) ?? const ['off'])
+              .whereType<String>()
+              .toList(growable: false),
+      videoCodecs: ((m['videoCodecs'] as List?) ?? const ['h264'])
+          .whereType<String>()
+          .toList(growable: false),
     );
   }
 }

@@ -35,6 +35,16 @@ sealed class CameraEvent {
       'thermal' => ThermalStateEvent(
         state: (raw['state'] as String?) ?? 'nominal',
       ),
+      'audioLevel' => AudioLevelEvent(
+        db: (raw['db'] as num?)?.toDouble() ?? -60.0,
+        peakDb: (raw['peakDb'] as num?)?.toDouble() ?? -60.0,
+      ),
+      'videoStatus' => VideoStatusEvent(
+        state: (raw['state'] as String?) ?? 'idle',
+        durationMs: (raw['durationMs'] as num?)?.toInt() ?? 0,
+        droppedFrames: (raw['droppedFrames'] as num?)?.toInt() ?? 0,
+        message: raw['message'] as String?,
+      ),
       _ => null,
     };
   }
@@ -93,4 +103,23 @@ class SessionStateEvent extends CameraEvent {
 class ThermalStateEvent extends CameraEvent {
   final String state; // nominal | fair | serious | critical
   const ThermalStateEvent({required this.state});
+}
+
+class AudioLevelEvent extends CameraEvent {
+  final double db; // average RMS in dBFS (-60..0)
+  final double peakDb;
+  const AudioLevelEvent({required this.db, required this.peakDb});
+}
+
+class VideoStatusEvent extends CameraEvent {
+  final String state; // recording | stopped | interrupted | error
+  final int durationMs;
+  final int droppedFrames;
+  final String? message;
+  const VideoStatusEvent({
+    required this.state,
+    this.durationMs = 0,
+    this.droppedFrames = 0,
+    this.message,
+  });
 }

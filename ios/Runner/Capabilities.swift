@@ -121,14 +121,61 @@ enum Capabilities {
       "manualFocus": d.isLockingFocusWithCustomLensPositionSupported,
       "manualWhiteBalance": d.isLockingWhiteBalanceWithCustomDeviceGainsSupported,
       "kelvinMin": kmin, "kelvinMax": kmax,
-      "flash": d.hasFlash, "raw": raw, "heif": heif,
+      "flash": d.hasFlash, "torch": d.hasTorch, "raw": raw, "heif": heif,
       "maxPhotoWidth": Int(maxPhoto?.width ?? vd.width), "maxPhotoHeight": Int(maxPhoto?.height ?? vd.height),
       "zoomMin": Double(d.minAvailableVideoZoomFactor),
       "zoomMax": min(10.0, Double(f.videoMaxZoomFactor)),
       "stabilization": f.isVideoStabilizationModeSupported(.standard) || f.isVideoStabilizationModeSupported(.cinematic),
+      "videoModes": videoModes(for: d),
+      "videoStabilizationModes": videoStabModes(for: f),
+      "videoCodecs": ["h264", "hevc"],
     ]
     let mfd = d.minimumFocusDistance  // millimetres, -1 if unknown/fixed
     cam["minFocusDistanceM"] = (mfd > 0 && d.isLockingFocusWithCustomLensPositionSupported) ? Double(mfd) / 1000.0 : NSNull()
     return cam
+  }
+
+  private static func videoStabModes(for f: AVCaptureDevice.Format) -> [String] {
+    var modes = ["off"]
+    if f.isVideoStabilizationModeSupported(.standard) { modes.append("standard") }
+    if f.isVideoStabilizationModeSupported(.cinematic) { modes.append("cinematic") }
+    return modes
+  }
+
+  /// Builds verified resolution + FPS matrix from the physical device's real AVCaptureDevice.formats.
+  private static func videoModes(for d: AVCaptureDevice) -> [[String: Any]] {
+    let targets: [(String, Int, Int)] = [
+      ("720p", 1280, 720),
+      ("1080p", 1920, 1080),
+      ("4K", 3840, 2160),
+    ]
+    let candidateFps = [24, 25, 30, 60]
+    var out: [[String: Any]] = []
+    for (label, tw, th) in targets {
+      var supportedFps = Set<Int>()
+      for fmt in d.formats {
+        let dim = CMVideoFormatDescriptionGetDimensions(fmt.formatDescription)
+        let w = Int(max(dim.width, dim.height))
+        let h = Int(min(dim.width, dim.height))
+        if w >= tw && h >= th {
+          for r in fmt.videoSupportedFrameRateRanges {
+            for fps in candidateFps {
+              if Double(fps) >= r.minFrameRate - 0.1 && Double(fps) <= r.maxFrameRate + 0.1 {
+                supportedFps.insert(fps)
+              }
+            }
+          }
+        }
+      }
+      if !supportedFps.isEmpty {
+        out.append([
+          "label": label,
+          "width": tw,
+          "height": th,
+          "fps": supportedFps.sorted(),
+        ])
+      }
+    }
+    return out
   }
 }

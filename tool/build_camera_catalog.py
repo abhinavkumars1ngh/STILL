@@ -66,6 +66,15 @@ C_LF = "Large Format"
 C_DIG = "Modern Digital"
 
 
+# Verified digital stills-only bodies (genuinely no video recording on the real camera)
+DIGITAL_STILLS_ONLY = {
+    "leica_m8", "leica_m9", "leica_m10", "leica_m10r", "leica_m10_mono",
+    "leica_m11", "leica_m11p", "leica_m11_mono",
+    "hassy_x1dii50c", "hassy_x2d100c", "hassy_907x",
+    "canon_5d", "nikon_d700", "ricoh_gr_digital",
+}
+
+
 def cam(
     id: str,
     mfg: str,
@@ -95,9 +104,21 @@ def cam(
     rendering: dict | None = None,
     notes: str = "",
 ) -> dict:
+    supports_video = (cat == "digital") and (id not in DIGITAL_STILLS_ONLY)
+    if supports_video:
+        video_note = f"{model} supports digital video recording; STILL. applies its colour rendering live to your smartphone's GPU video pipeline."
+    elif cat == "digital":
+        video_note = f"The real {model} is a dedicated stills-only digital camera. Enable Creative Video Simulation to record video with its look."
+    else:
+        video_note = f"The real {model} is an analogue still film camera. Enable Creative Video Simulation to record film-styled video on your smartphone."
     return {
         "id": id,
         "manufacturer": mfg,
+        "supportsPhoto": True,
+        "supportsVideo": supports_video,
+        "supportsProPhoto": True,
+        "supportsProVideo": supports_video,
+        "videoCapabilityNote": video_note,
         "modelName": model,
         "shortModelName": short,
         "introYear": year,

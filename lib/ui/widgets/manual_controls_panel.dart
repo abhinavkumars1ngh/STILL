@@ -19,7 +19,7 @@ class ManualControlsPanel extends StatefulWidget {
   State<ManualControlsPanel> createState() => _ManualControlsPanelState();
 }
 
-enum _ControlTab { ev, iso, shutter, focus, wb, tools }
+enum _ControlTab { ev, iso, shutter, focus, wb, video, tools }
 
 class _ManualControlsPanelState extends State<ManualControlsPanel> {
   _ControlTab _tab = _ControlTab.ev;
@@ -36,6 +36,7 @@ class _ManualControlsPanelState extends State<ManualControlsPanel> {
       if (lens.manualExposure) _ControlTab.shutter,
       if (lens.manualFocus) _ControlTab.focus,
       if (lens.manualWhiteBalance) _ControlTab.wb,
+      if (c.isVideoMode) _ControlTab.video,
       _ControlTab.tools,
     ];
     if (!tabs.contains(_tab)) _tab = _ControlTab.ev;
@@ -66,6 +67,7 @@ class _ManualControlsPanelState extends State<ManualControlsPanel> {
                         _ControlTab.shutter => 'SS',
                         _ControlTab.focus => 'MF',
                         _ControlTab.wb => 'WB',
+                        _ControlTab.video => 'VIDEO',
                         _ControlTab.tools => 'TOOLS',
                       };
                       return Padding(
@@ -197,34 +199,56 @@ class _ManualControlsPanelState extends State<ManualControlsPanel> {
                 .clamp(lens.minExposureNs, lens.maxExposureNs)
                 .toDouble())
             .clamp(minL, maxL);
-        return Row(
+        return Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: 64,
-              child: Text(
-                c.manualExposure
-                    ? (MetaFormat.shutterSeconds(c.manualExposureNs / 1e9) ?? '—')
-                    : 'AUTO',
-                style: StillText.telemetry.copyWith(
-                  color: c.manualExposure ? StillColors.amber : StillColors.ivory,
-                  fontSize: 11.5,
+            Row(
+              children: [
+                SizedBox(
+                  width: 64,
+                  child: Text(
+                    c.manualExposure
+                        ? (MetaFormat.shutterSeconds(c.manualExposureNs / 1e9) ?? '—')
+                        : 'AUTO',
+                    style: StillText.telemetry.copyWith(
+                      color: c.manualExposure ? StillColors.amber : StillColors.ivory,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Slider(
+                    value: curL,
+                    min: minL,
+                    max: maxL,
+                    onChanged: (v) => c.setManualShutterNs(math.exp(v).round()),
+                  ),
+                ),
+                _smallAction(
+                  c.manualExposure ? 'AUTO' : 'MAN',
+                  () => c.manualExposure
+                      ? c.setAutoExposure()
+                      : c.setManualShutterNs(c.manualExposureNs),
+                ),
+              ],
+            ),
+            if (c.isVideoMode)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Row(
+                  children: [
+                    Text(
+                      '180° GUIDE (${c.settingsStore.settings.videoFps} FPS): ${c.recommended180Shutter}',
+                      style: StillText.monoSmall.copyWith(
+                        fontSize: 9.5,
+                        color: StillColors.mutedSilver,
+                      ),
+                    ),
+                    const Spacer(),
+                    _smallAction('SNAP 180°', c.snapTo180Shutter),
+                  ],
                 ),
               ),
-            ),
-            Expanded(
-              child: Slider(
-                value: curL,
-                min: minL,
-                max: maxL,
-                onChanged: (v) => c.setManualShutterNs(math.exp(v).round()),
-              ),
-            ),
-            _smallAction(
-              c.manualExposure ? 'AUTO' : 'MAN',
-              () => c.manualExposure
-                  ? c.setAutoExposure()
-                  : c.setManualShutterNs(c.manualExposureNs),
-            ),
           ],
         );
 
@@ -315,6 +339,110 @@ class _ManualControlsPanelState extends State<ManualControlsPanel> {
                 _smallAction('0', () => c.setManualWhiteBalance(tint: 0)),
               ],
             ),
+            const SizedBox(height: 6),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final preset in const [
+                    ('DAY', 5500.0),
+                    ('CLOUD', 6500.0),
+                    ('SHADE', 7500.0),
+                    ('TUNG', 3200.0),
+                    ('FLUOR', 4000.0),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: _toolChip(
+                        preset.$1,
+                        c.manualWb && (c.manualKelvin - preset.$2).abs() < 150,
+                        () => c.setManualWhiteBalance(kelvin: preset.$2),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+      case _ControlTab.video:
+        final s = c.settingsStore.settings;
+        final curResMode = lens.videoModeFor(s.videoResolution);
+        final audioNorm = ((c.audioLevelDb + 60.0) / 60.0).clamp(0.0, 1.0);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final vm in lens.videoModes)
+                  _toolChip(
+                    vm.label,
+                    s.videoResolution == vm.label,
+                    () => c.setVideoResolution(vm.label),
+                  ),
+                if (curResMode != null)
+                  for (final f in curResMode.fps)
+                    _toolChip(
+                      '${f}FPS',
+                      s.videoFps == f,
+                      () => c.setVideoFps(f),
+                    ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final codec in lens.videoCodecs)
+                  _toolChip(
+                    codec.toUpperCase(),
+                    s.videoCodec == codec,
+                    () => c.setVideoCodec(codec),
+                  ),
+                for (final stab in lens.videoStabilizationModes)
+                  _toolChip(
+                    'STAB:${stab.toUpperCase()}',
+                    s.videoStabilization == stab,
+                    () => c.setVideoStabilization(stab),
+                  ),
+                _toolChip(
+                  s.videoAudioEnabled ? 'MIC ON' : 'MUTED',
+                  s.videoAudioEnabled,
+                  c.toggleVideoAudio,
+                ),
+              ],
+            ),
+            if (s.videoAudioEnabled) ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  Text(
+                    'AUDIO ${c.audioLevelDb.toStringAsFixed(0)} dB',
+                    style: StillText.monoSmall.copyWith(fontSize: 9.5),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(2),
+                      child: LinearProgressIndicator(
+                        value: audioNorm,
+                        minHeight: 4,
+                        backgroundColor: StillColors.matteBlack,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          audioNorm > 0.85
+                              ? const Color(0xFFD9534F)
+                              : StillColors.amber,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         );
 

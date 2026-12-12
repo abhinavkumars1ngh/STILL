@@ -113,6 +113,11 @@ class CameraProfile {
   final String sourceReference;
   final String disclaimerNote;
   final CameraSilhouetteKind silhouette;
+  final bool supportsPhoto;
+  final bool supportsVideo;
+  final bool supportsProPhoto;
+  final bool supportsProVideo;
+  final String videoCapabilityNote;
 
   const CameraProfile({
     required this.id,
@@ -142,6 +147,11 @@ class CameraProfile {
     this.sourceReference = '',
     required this.disclaimerNote,
     required this.silhouette,
+    this.supportsPhoto = true,
+    this.supportsVideo = false,
+    this.supportsProPhoto = true,
+    this.supportsProVideo = false,
+    this.videoCapabilityNote = '',
   });
 
   /// Decade/era label derived from [introYear] for library filtering.

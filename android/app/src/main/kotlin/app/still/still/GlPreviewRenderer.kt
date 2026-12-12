@@ -50,9 +50,14 @@ class GlPreviewRenderer(
     private val handler = Handler(thread.looper)
 
     private var eglDisplay: EGLDisplay = EGL14.EGL_NO_DISPLAY
+    private var eglConfig: EGLConfig? = null
     private var eglContext: EGLContext = EGL14.EGL_NO_CONTEXT
     private var eglSurface: EGLSurface = EGL14.EGL_NO_SURFACE
     private var outSurface: Surface? = null
+
+    private var encEglSurface: EGLSurface = EGL14.EGL_NO_SURFACE
+    @Volatile private var activeRecorder: GlVideoRecorder? = null
+    private var encStartNs: Long = -1L
 
     private var program = 0
     private var oesTex = 0
@@ -101,6 +106,54 @@ class GlPreviewRenderer(
         handler.post { if (!released) applyLut() }
     }
 
+    /** Attaches a GPU-graded MediaCodec input surface onto the live GL thread. */
+    fun startRecording(recorder: GlVideoRecorder) {
+        val latch = CountDownLatch(1)
+        var err: Throwable? = null
+        handler.post {
+            try {
+                if (!released && eglDisplay != EGL14.EGL_NO_DISPLAY && eglConfig != null) {
+                    if (encEglSurface != EGL14.EGL_NO_SURFACE) {
+                        EGL14.eglDestroySurface(eglDisplay, encEglSurface)
+                        encEglSurface = EGL14.EGL_NO_SURFACE
+                    }
+                    encEglSurface = EGL14.eglCreateWindowSurface(
+                        eglDisplay, eglConfig, recorder.inputSurface, intArrayOf(EGL14.EGL_NONE), 0
+                    )
+                    check(encEglSurface != EGL14.EGL_NO_SURFACE) { "eglCreateWindowSurface(enc) failed" }
+                    encStartNs = -1L
+                    activeRecorder = recorder
+                }
+            } catch (t: Throwable) {
+                err = t
+            }
+            latch.countDown()
+        }
+        latch.await(3, TimeUnit.SECONDS)
+        err?.let { throw CamError("video_init_failed", it.message ?: "GL video attach failed") }
+    }
+
+    /** Detaches the encoder surface and finalises the MP4 on the GL thread. */
+    fun stopRecording(): Map<String, Any>? {
+        var result: Map<String, Any>? = null
+        val latch = CountDownLatch(1)
+        handler.post {
+            val rec = activeRecorder
+            activeRecorder = null
+            if (encEglSurface != EGL14.EGL_NO_SURFACE && eglDisplay != EGL14.EGL_NO_DISPLAY) {
+                EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)
+                EGL14.eglDestroySurface(eglDisplay, encEglSurface)
+                encEglSurface = EGL14.EGL_NO_SURFACE
+            }
+            if (rec != null) {
+                result = rec.stop()
+            }
+            latch.countDown()
+        }
+        latch.await(5, TimeUnit.SECONDS)
+        return result
+    }
+
     fun release() {
         if (released) return
         released = true
@@ -112,10 +165,13 @@ class GlPreviewRenderer(
                 camTexture?.release()
                 if (eglDisplay != EGL14.EGL_NO_DISPLAY) {
                     EGL14.eglMakeCurrent(eglDisplay, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
+                    if (encEglSurface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(eglDisplay, encEglSurface)
                     if (eglSurface != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(eglDisplay, eglSurface)
                     if (eglContext != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(eglDisplay, eglContext)
                     EGL14.eglTerminate(eglDisplay)
                 }
+                activeRecorder?.stop()
+                activeRecorder = null
                 outSurface?.release()
             } catch (t: Throwable) {
                 Log.w(TAG, "release", t)
@@ -138,11 +194,13 @@ class GlPreviewRenderer(
             EGL14.EGL_RED_SIZE, 8, EGL14.EGL_GREEN_SIZE, 8, EGL14.EGL_BLUE_SIZE, 8, EGL14.EGL_ALPHA_SIZE, 8,
             EGL14.EGL_RENDERABLE_TYPE, EGLExt.EGL_OPENGL_ES3_BIT_KHR,
             EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT,
+            0x3142, 1, // EGL_RECORDABLE_ANDROID
             EGL14.EGL_NONE,
         )
         val configs = arrayOfNulls<EGLConfig>(1)
         val num = IntArray(1)
         check(EGL14.eglChooseConfig(eglDisplay, attribs, 0, configs, 0, 1, num, 0) && num[0] > 0) { "no ES3 EGL config" }
+        eglConfig = configs[0]
         val ctxAttribs = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE)
         eglContext = EGL14.eglCreateContext(eglDisplay, configs[0], EGL14.EGL_NO_CONTEXT, ctxAttribs, 0)
         check(eglContext != EGL14.EGL_NO_CONTEXT) { "eglCreateContext" }
@@ -285,6 +343,21 @@ class GlPreviewRenderer(
         GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, quad)
         GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4)
         EGL14.eglSwapBuffers(eglDisplay, eglSurface)
+
+        // If GPU-graded video recording is active, render the exact same LUT shader to the encoder surface
+        val rec = activeRecorder
+        if (rec != null && encEglSurface != EGL14.EGL_NO_SURFACE) {
+            if (EGL14.eglMakeCurrent(eglDisplay, encEglSurface, encEglSurface, eglContext)) {
+                GLES30.glViewport(0, 0, rec.width, rec.height)
+                GLES30.glDrawArrays(GLES30.GL_TRIANGLE_STRIP, 0, 4)
+                val nowNs = System.nanoTime()
+                if (encStartNs < 0L) encStartNs = nowNs
+                EGLExt.eglPresentationTimeANDROID(eglDisplay, encEglSurface, nowNs - encStartNs)
+                EGL14.eglSwapBuffers(eglDisplay, encEglSurface)
+                rec.drainVideo(false)
+                EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)
+            }
+        }
     }
 
     private fun buildProgram(vs: String, fs: String): Int {

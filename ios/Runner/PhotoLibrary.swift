@@ -46,4 +46,35 @@ enum PhotoLibrary {
       })
     }
   }
+
+  static func saveVideo(path: String,
+                        completion: @escaping (Result<[String: Any], CamError>) -> Void) {
+    PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+      guard status == .authorized || status == .limited else {
+        return completion(.failure(CamError("permission_denied", "Photo library add permission denied")))
+      }
+      guard FileManager.default.fileExists(atPath: path) else {
+        return completion(.failure(CamError("io_error", "Video file not found")))
+      }
+      var mainId: String?
+      PHPhotoLibrary.shared().performChanges({
+        let o = PHAssetResourceCreationOptions()
+        o.shouldMoveFile = false
+        let req = PHAssetCreationRequest.forAsset()
+        req.addResource(with: .video, fileURL: URL(fileURLWithPath: path), options: o)
+        mainId = req.placeholderForCreatedAsset?.localIdentifier
+      }, completionHandler: { ok, error in
+        if ok {
+          completion(.success(["ok": true, "id": mainId ?? NSNull()]))
+        } else {
+          let ns = error as NSError?
+          if ns?.domain == NSCocoaErrorDomain && ns?.code == NSFileWriteOutOfSpaceError {
+            completion(.failure(CamError("storage_full", "Not enough storage")))
+          } else {
+            completion(.success(["ok": false, "id": NSNull()]))
+          }
+        }
+      })
+    }
+  }
 }

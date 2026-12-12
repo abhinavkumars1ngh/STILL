@@ -34,6 +34,7 @@ class CameraScreen extends StatefulWidget {
 class _CameraScreenState extends State<CameraScreen> {
   bool _manualControlsExpanded = true;
   bool _fullViewfinder = false;
+  bool _showFilmEvSlider = false;
   double _pinchStartZoom = 1.0;
   bool _showPinchZoomBadge = false;
   Timer? _pinchBadgeTimer;
@@ -105,6 +106,14 @@ class _CameraScreenState extends State<CameraScreen> {
         _buildManufacturerRow(),
         SizedBox(height: compact ? 4 : 6),
         _buildCameraAndFilmSelectorLine(),
+        if (_showFilmEvSlider && c.mode != ShootingMode.manual) ...[
+          const SizedBox(height: 4),
+          _buildFilmEvBar(),
+        ],
+        if (c.isVideoMode && !c.activeCameraAllowsVideo) ...[
+          const SizedBox(height: 6),
+          _buildStillsOnlyVideoBanner(),
+        ],
         if (c.mode == ShootingMode.manual) ...[
           SizedBox(height: compact ? 4 : 6),
           _buildManualRecipeLink(),
@@ -245,7 +254,61 @@ class _CameraScreenState extends State<CameraScreen> {
             ),
           ],
           const Spacer(),
-          if (lens?.flash == true)
+          if (c.isVideoMode) ...[
+            if (lens?.torch == true)
+              IconButton(
+                tooltip: c.torchOn ? 'Torch On' : 'Torch Off',
+                visualDensity: VisualDensity.compact,
+                icon: Icon(
+                  c.torchOn ? Icons.flashlight_on : Icons.flashlight_off,
+                  size: 19,
+                  color: c.torchOn ? StillColors.amber : StillColors.mutedSilver,
+                ),
+                onPressed: c.toggleTorch,
+              ),
+            IconButton(
+              tooltip: c.settingsStore.settings.videoAudioEnabled
+                  ? 'Audio On'
+                  : 'Audio Muted',
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                c.settingsStore.settings.videoAudioEnabled
+                    ? Icons.mic_none
+                    : Icons.mic_off_outlined,
+                size: 19,
+                color: c.settingsStore.settings.videoAudioEnabled
+                    ? StillColors.ivory
+                    : StillColors.mutedSilver,
+              ),
+              onPressed: c.isRecording ? null : c.toggleVideoAudio,
+            ),
+            if (lens != null && lens.videoModes.isNotEmpty)
+              GestureDetector(
+                onTap: c.isRecording ? null : _cycleQuickVideoFormat,
+                child: Container(
+                  margin: const EdgeInsets.only(right: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: StillColors.graphite,
+                    borderRadius: BorderRadius.circular(5),
+                    border: Border.all(
+                      color: StillColors.graphiteLight,
+                      width: 0.7,
+                    ),
+                  ),
+                  child: Text(
+                    '${c.settingsStore.settings.videoResolution}·${c.settingsStore.settings.videoFps}',
+                    style: StillText.monoSmall.copyWith(
+                      color: StillColors.amber,
+                      fontSize: 10,
+                    ),
+                  ),
+                ),
+              ),
+          ] else if (lens?.flash == true)
             IconButton(
               tooltip: 'Flash',
               visualDensity: VisualDensity.compact,
@@ -555,7 +618,52 @@ class _CameraScreenState extends State<CameraScreen> {
                                 ),
                               ),
 
-                            // 6. AE/AF lock pill
+                            // 6. AE/AF lock pill & live REC badge
+                            if (c.isRecording)
+                              Positioned(
+                                top: 8,
+                                left: 0,
+                                right: 0,
+                                child: Center(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: StillColors.matteBlack
+                                          .withValues(alpha: 0.78),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: const Color(0xFFD9534F),
+                                        width: 0.9,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: 7,
+                                          height: 7,
+                                          decoration: const BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: Color(0xFFD9534F),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'REC ${c.recordingElapsedLabel}',
+                                          style: StillText.monoSmall.copyWith(
+                                            color: StillColors.ivory,
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
                             if (c.aeAfLocked)
                               Positioned(
                                 top: 8,
@@ -749,17 +857,166 @@ class _CameraScreenState extends State<CameraScreen> {
 
   // ------------------------------------------------------------- ZOOM STRIP
   Widget _buildZoomStrip() {
-    return CameraZoomControls(
-      value: c.zoom,
-      min: c.zoomMin,
-      max: c.zoomMax,
-      presets: c.zoomPresets,
-      isDigitalOnly: c.isDigitalZoomActive,
-      backLenses: c.capabilities?.backCameras ?? const [],
-      activeLens: c.activeLens,
-      onChanged: c.canZoom ? c.setZoom : null,
-      onSelectLens: c.selectLens,
+    final lens = c.activeLens;
+    final showEvPill =
+        c.mode != ShootingMode.manual && (lens?.supportsEv ?? false);
+    final evActive = c.exposureBias.abs() > 0.05 || _showFilmEvSlider;
+    final evStr = c.exposureBias == 0
+        ? 'EV 0'
+        : 'EV ${c.exposureBias > 0 ? "+" : ""}${c.exposureBias.toStringAsFixed(1)}';
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: CameraZoomControls(
+            value: c.zoom,
+            min: c.zoomMin,
+            max: c.zoomMax,
+            presets: c.zoomPresets,
+            isDigitalOnly: c.isDigitalZoomActive,
+            backLenses: c.capabilities?.backCameras ?? const [],
+            activeLens: c.activeLens,
+            onChanged: c.canZoom ? c.setZoom : null,
+            onSelectLens: c.isRecording ? null : c.selectLens,
+          ),
+        ),
+        if (showEvPill) ...[
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () => setState(() => _showFilmEvSlider = !_showFilmEvSlider),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: evActive
+                    ? StillColors.amber.withValues(alpha: 0.16)
+                    : StillColors.graphite,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: evActive ? StillColors.amber : StillColors.graphiteLight,
+                  width: 0.8,
+                ),
+              ),
+              child: Text(
+                evStr,
+                style: StillText.monoSmall.copyWith(
+                  color: evActive ? StillColors.amber : StillColors.mutedSilver,
+                  fontSize: 10,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
+  }
+
+  Widget _buildFilmEvBar() {
+    final lens = c.activeLens;
+    if (lens == null || !lens.supportsEv) return const SizedBox.shrink();
+    final minEv = lens.exposureBiasMin.clamp(-3.0, 0.0);
+    final maxEv = lens.exposureBiasMax.clamp(0.0, 3.0);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: StillColors.graphite,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: StillColors.graphiteLight, width: 0.8),
+      ),
+      child: Row(
+        children: [
+          Text(
+            '${c.exposureBias >= 0 ? "+" : ""}${c.exposureBias.toStringAsFixed(1)} EV',
+            style: StillText.monoSmall.copyWith(
+              color: StillColors.amber,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Expanded(
+            child: Slider(
+              value: c.exposureBias.clamp(minEv, maxEv),
+              min: minEv,
+              max: maxEv,
+              onChanged: c.setExposureBias,
+            ),
+          ),
+          GestureDetector(
+            onTap: c.resetExposureBias,
+            child: Text(
+              'RESET',
+              style: StillText.monoSmall.copyWith(
+                color: StillColors.mutedSilver,
+                fontSize: 9.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStillsOnlyVideoBanner() {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: StillColors.graphite,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: StillColors.amber.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              '${c.activeCamera.shortModelName} is stills-only. Enable Creative Video Sim to record film-graded video on your phone.',
+              style: StillText.monoSmall.copyWith(
+                color: StillColors.ivory,
+                fontSize: 10,
+                height: 1.3,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () => c.setCreativeVideoOverride(true),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+              decoration: BoxDecoration(
+                color: StillColors.amber,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                'ENABLE',
+                style: StillText.monoSmall.copyWith(
+                  color: StillColors.matteBlack,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _cycleQuickVideoFormat() {
+    final lens = c.activeLens;
+    if (lens == null || lens.videoModes.isEmpty) return;
+    final s = c.settingsStore.settings;
+    final combos = <(String, int)>[];
+    for (final vm in lens.videoModes) {
+      for (final f in vm.fps) {
+        combos.add((vm.label, f));
+      }
+    }
+    if (combos.isEmpty) return;
+    final idx = combos.indexWhere(
+      (e) => e.$1 == s.videoResolution && e.$2 == s.videoFps,
+    );
+    final next = combos[(idx + 1) % combos.length];
+    c.setVideoResolution(next.$1).then((_) => c.setVideoFps(next.$2));
   }
 
   // ------------------------------------------------ FUJIFILM · LEICA · HASSELBLAD + HERITAGE
@@ -970,24 +1227,41 @@ class _CameraScreenState extends State<CameraScreen> {
             ),
           ),
 
-          // Tactile circular ivory shutter button
+          // Tactile circular shutter (Photo) or Record/Stop button (Video)
           GestureDetector(
-            onTap: c.capturing ? null : c.triggerShutter,
+            onTap: c.isVideoMode
+                ? (c.canRecordVideo || c.isRecording
+                      ? c.toggleVideoRecording
+                      : () => c.showBanner(c.activeCamera.videoCapabilityNote))
+                : (c.capturing ? null : c.triggerShutter),
             child: AnimatedScale(
               duration: const Duration(milliseconds: 90),
-              scale: c.capturing ? 0.92 : 1.0,
+              scale: (c.capturing || c.isRecording) ? 0.94 : 1.0,
               child: Container(
                 width: shutterSize,
                 height: shutterSize,
-                padding: const EdgeInsets.all(4),
+                padding: EdgeInsets.all(c.isRecording ? 16 : 4),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: StillColors.ivory, width: 2.2),
+                  border: Border.all(
+                    color: c.isVideoMode
+                        ? const Color(0xFFD9534F)
+                        : StillColors.ivory,
+                    width: 2.2,
+                  ),
                 ),
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 140),
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: c.capturing ? StillColors.amber : StillColors.ivory,
+                    shape: BoxShape.rectangle,
+                    borderRadius: BorderRadius.circular(
+                      c.isRecording ? 8 : shutterSize,
+                    ),
+                    color: c.isVideoMode
+                        ? (c.canRecordVideo || c.isRecording
+                              ? const Color(0xFFD9534F)
+                              : StillColors.graphiteLight)
+                        : (c.capturing ? StillColors.amber : StillColors.ivory),
                   ),
                 ),
               ),
@@ -1000,12 +1274,14 @@ class _CameraScreenState extends State<CameraScreen> {
             height: 46,
             child: IconButton(
               tooltip: 'Switch Camera',
-              icon: const Icon(
+              icon: Icon(
                 Icons.cameraswitch_outlined,
-                color: StillColors.ivory,
+                color: c.isRecording
+                    ? StillColors.dimSilver
+                    : StillColors.ivory,
                 size: 25,
               ),
-              onPressed: c.flipCamera,
+              onPressed: c.isRecording ? null : c.flipCamera,
             ),
           ),
         ],
@@ -1041,13 +1317,55 @@ class _CameraScreenState extends State<CameraScreen> {
       );
     }
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        item(ShootingMode.photo, 'PHOTO'),
-        item(ShootingMode.film, 'FILM'),
-        item(ShootingMode.manual, 'MANUAL'),
-      ],
+    Widget mediaChip(CaptureMedia m, String label) {
+      final active = c.media == m;
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: c.isRecording ? null : () => c.setCaptureMedia(m),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+          decoration: BoxDecoration(
+            color: active ? StillColors.amber : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            label,
+            style: StillText.monoSmall.copyWith(
+              fontSize: 10,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+              color: active ? StillColors.matteBlack : StillColors.mutedSilver,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: StillColors.graphite,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: StillColors.graphiteLight, width: 0.7),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                mediaChip(CaptureMedia.photo, 'STILL'),
+                mediaChip(CaptureMedia.video, 'VIDEO'),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          item(ShootingMode.photo, 'AUTO'),
+          item(ShootingMode.film, 'FILM'),
+          item(ShootingMode.manual, 'PRO'),
+        ],
+      ),
     );
   }
 

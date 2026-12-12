@@ -107,6 +107,8 @@ class Camera2Session(
     private var tint: Double = 0.0
     private var zoom: Double = 1.0.coerceIn(cam.zoomMin, cam.zoomMax)
     private var aeAfLocked = false
+    private var torchEnabled = false
+    private var videoStabilization = "standard"
     private var afRegions: Array<MeteringRectangle>? = null
     private var aeRegions: Array<MeteringRectangle>? = null
 
@@ -449,6 +451,54 @@ class Camera2Session(
         }
     }
 
+    fun setTorch(on: Boolean) {
+        if (closed.get()) return
+        synchronized(stateLock) { torchEnabled = on && cam.flash }
+        updateRepeatingPreview()
+    }
+
+    fun setVideoStabilization(mode: String) {
+        if (closed.get()) return
+        synchronized(stateLock) { videoStabilization = mode }
+        updateRepeatingPreview()
+    }
+
+    fun startVideoRecording(
+        outPath: String,
+        width: Int,
+        height: Int,
+        fps: Int,
+        codec: String,
+        audio: Boolean,
+        stabilization: String,
+    ): Map<String, Any> {
+        if (closed.get()) throw CamError("no_camera", "Camera session is stopped")
+        val r = renderer ?: throw CamError("no_camera", "Preview renderer not ready")
+        synchronized(stateLock) { videoStabilization = stabilization }
+        updateRepeatingPreview()
+        val rec = GlVideoRecorder(
+            outPath = outPath,
+            reqWidth = width,
+            reqHeight = height,
+            fps = fps,
+            codecName = codec,
+            enableAudio = audio,
+            onAudioLevel = { db, peak ->
+                emit(mapOf("type" to "audioLevel", "db" to db, "peakDb" to peak))
+            },
+        )
+        r.startRecording(rec)
+        emit(mapOf("type" to "videoStatus", "state" to "recording"))
+        return mapOf("ok" to true, "audio" to rec.hasAudio, "fps" to fps)
+    }
+
+    fun stopVideoRecording(): Map<String, Any> {
+        val r = renderer ?: throw CamError("not_recording", "Preview renderer not ready")
+        val res = r.stopRecording() ?: throw CamError("not_recording", "No active video recording")
+        emit(mapOf("type" to "videoStatus", "state" to "stopped"))
+        return res
+    }
+
     fun setAeAfLock(lock: Boolean) {
         if (closed.get()) throw CamError("no_camera", "Camera session is stopped")
         var unlockCancel = false
@@ -524,7 +574,10 @@ class Camera2Session(
                 }
                 b.set(CaptureRequest.CONTROL_AE_MODE, aeMode)
                 if (flashMode == "off" || !cam.flash) {
-                    b.set(CaptureRequest.FLASH_MODE, CameraMetadata.FLASH_MODE_OFF)
+                    b.set(
+                        CaptureRequest.FLASH_MODE,
+                        if (torchEnabled && cam.flash) CameraMetadata.FLASH_MODE_TORCH else CameraMetadata.FLASH_MODE_OFF,
+                    )
                 }
                 val step = cam.biasStep
                 val range = cam.biasRange

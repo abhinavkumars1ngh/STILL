@@ -162,6 +162,11 @@ class CameraCatalog {
         supportedAspects: List<AspectOption>.unmodifiable(supportedAspects),
         historicalNotes: (m['historicalNotes'] as String?) ?? '',
         sourceReference: (m['sourceReference'] as String?) ?? '',
+        supportsPhoto: (m['supportsPhoto'] as bool?) ?? true,
+        supportsVideo: (m['supportsVideo'] as bool?) ?? false,
+        supportsProPhoto: (m['supportsProPhoto'] as bool?) ?? true,
+        supportsProVideo: (m['supportsProVideo'] as bool?) ?? false,
+        videoCapabilityNote: (m['videoCapabilityNote'] as String?) ?? '',
       );
     }).toList(growable: false);
   }

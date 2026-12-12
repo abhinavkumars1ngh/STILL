@@ -117,6 +117,14 @@ class CameraPlugin :
         permissions: Array<out String>,
         grantResults: IntArray,
     ): Boolean {
+        if (requestCode == REQ_AUDIO_PERMISSION) {
+            val pending = pendingAudioPermResult ?: return true
+            pendingAudioPermResult = null
+            val granted = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+            pending.success(mapOf("granted" to granted))
+            return true
+        }
         if (requestCode != REQ_CAMERA_PERMISSION) return false
         val pending = pendingPermResult ?: return true
         pendingPermResult = null
@@ -327,8 +335,81 @@ class CameraPlugin :
                 )
             }
 
+            "requestAudioPermission" -> handleRequestAudioPermission(result)
+
+            "setTorch" -> {
+                val on = call.argument<Boolean>("on") ?: false
+                runBg(cameraExecutor, result) {
+                    synchronized(sessionLock) { session }?.setTorch(on)
+                    null
+                }
+            }
+
+            "setVideoStabilization" -> {
+                val mode = call.argument<String>("mode") ?: "off"
+                runBg(cameraExecutor, result) {
+                    synchronized(sessionLock) { session }?.setVideoStabilization(mode)
+                    null
+                }
+            }
+
+            "startVideoRecording" -> {
+                val outPath = call.argument<String>("outPath")
+                val w = call.argument<Number>("width")?.toInt() ?: 1920
+                val h = call.argument<Number>("height")?.toInt() ?: 1080
+                val fps = call.argument<Number>("fps")?.toInt() ?: 30
+                val codec = call.argument<String>("codec") ?: "h264"
+                val reqAudio = call.argument<Boolean>("audio") ?: true
+                val stab = call.argument<String>("stabilization") ?: "standard"
+                if (outPath.isNullOrEmpty()) {
+                    result.error("invalid_args", "startVideoRecording requires outPath", null)
+                    return
+                }
+                val hasMic = ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) ==
+                    PackageManager.PERMISSION_GRANTED
+                runBg(cameraExecutor, result) {
+                    val s = synchronized(sessionLock) { session }
+                        ?: throw CamError("no_camera", "Camera is not running")
+                    s.startVideoRecording(outPath, w, h, fps, codec, reqAudio && hasMic, stab)
+                }
+            }
+
+            "stopVideoRecording" -> runBg(cameraExecutor, result) {
+                val s = synchronized(sessionLock) { session }
+                    ?: throw CamError("not_recording", "Camera is not running")
+                s.stopVideoRecording()
+            }
+
+            "saveVideoToLibrary" -> {
+                val path = call.argument<String>("path")
+                val album = call.argument<String>("album") ?: "STILL."
+                if (path.isNullOrEmpty()) {
+                    result.error("invalid_args", "saveVideoToLibrary requires path", null)
+                    return
+                }
+                runBg(ioExecutor, result) {
+                    ImageIO.saveVideoToLibrary(ctx, path, album)
+                }
+            }
+
             else -> result.notImplemented()
         }
+    }
+
+    private var pendingAudioPermResult: MethodChannel.Result? = null
+
+    private fun handleRequestAudioPermission(result: MethodChannel.Result) {
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            result.success(mapOf("granted" to true))
+            return
+        }
+        val act = activity
+        if (act == null) {
+            result.success(mapOf("granted" to false))
+            return
+        }
+        pendingAudioPermResult = result
+        ActivityCompat.requestPermissions(act, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_AUDIO_PERMISSION)
     }
 
     private fun handleRequestPermission(result: MethodChannel.Result) {
@@ -425,5 +506,6 @@ class CameraPlugin :
         private const val PREFS_NAME = "still_camera_prefs"
         private const val KEY_CAMERA_REQUESTED = "camera_requested"
         private const val REQ_CAMERA_PERMISSION = 4201
+        private const val REQ_AUDIO_PERMISSION = 4202
     }
 }
