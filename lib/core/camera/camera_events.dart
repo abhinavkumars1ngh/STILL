@@ -19,6 +19,7 @@ sealed class CameraEvent {
         aperture: (raw['aperture'] as num?)?.toDouble(),
         lensPosition: (raw['lensPosition'] as num?)?.toDouble(),
         kelvin: (raw['kelvin'] as num?)?.toDouble(),
+        activePhysicalId: raw['activePhysicalId'] as String?,
       ),
       'level' => LevelEvent(
         roll: (raw['roll'] as num?)?.toDouble() ?? 0,
@@ -69,12 +70,14 @@ class ExposureTelemetryEvent extends CameraEvent {
   final double? aperture;
   final double? lensPosition;
   final double? kelvin;
+  final String? activePhysicalId;
   const ExposureTelemetryEvent({
     this.iso,
     this.exposureSeconds,
     this.aperture,
     this.lensPosition,
     this.kelvin,
+    this.activePhysicalId,
   });
 }
 

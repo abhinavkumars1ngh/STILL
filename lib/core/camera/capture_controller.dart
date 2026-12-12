@@ -416,6 +416,8 @@ class CameraController extends ChangeNotifier {
       preview = await bridge.start(
         cameraId: lens.id,
         quality: _resolvedPreviewQuality(),
+        highRes: settingsStore.settings.highResCapture &&
+            lens.supportsHighResCapture,
       );
       hardwareChecks[lens.id] =
           'Preview session opened; still capture not yet verified';
@@ -864,6 +866,21 @@ class CameraController extends ChangeNotifier {
 
   Future<void> setCreativeVideoOverride(bool on) async {
     await settingsStore.update((s) => s.copyWith(creativeVideoOverride: on));
+    notifyListeners();
+  }
+
+  Future<void> setHighResCapture(bool on) async {
+    if (isRecording) return;
+    await settingsStore.update((s) => s.copyWith(highResCapture: on));
+    final lens = activeLens;
+    if (lens != null && lens.supportsHighResCapture) {
+      await selectLens(lens);
+      showBanner(
+        on
+            ? 'High-Res capture active (${lens.maxPhotoWidth}×${lens.maxPhotoHeight})'
+            : 'Standard resolution (${lens.standardPhotoWidth}×${lens.standardPhotoHeight})',
+      );
+    }
     notifyListeners();
   }
 

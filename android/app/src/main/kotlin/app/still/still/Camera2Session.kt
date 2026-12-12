@@ -60,6 +60,7 @@ class Camera2Session(
     val cam: CamInfo,
     private val outputTexture: SurfaceTexture,
     private val quality: String,
+    private val highRes: Boolean,
     private val lut: LutState,
     private val sensors: DeviceSensors,
     private val emit: (Map<String, Any?>) -> Unit,
@@ -80,6 +81,9 @@ class Camera2Session(
     private var jpegReader: ImageReader? = null
     private var rawReader: ImageReader? = null
     private var rawSessionSupported = false
+    private var highResActive = false
+    private var activeJpegSize: Size? = null
+    @Volatile private var lastActivePhysicalId: String? = null
 
     @Volatile private var cameraDevice: CameraDevice? = null
     @Volatile private var captureSession: CameraCaptureSession? = null
@@ -167,8 +171,16 @@ class Camera2Session(
             setOnImageAvailableListener({ r -> onAnalysisImage(r) }, analysisHandler)
         }
 
-        // Still JPEG stream (max native resolution)
-        val jpegSize = cam.maxJpeg ?: camSize
+        // Still JPEG stream: use API 31+ max-resolution (e.g. 64MP) only when requested & supported,
+        // otherwise use the standard native JPEG resolution for fast, low-memory capture.
+        val wantUltraHighRes = highRes && cam.supportsHighResCapture && cam.maxUltraHighResJpeg != null
+        val jpegSize = when {
+            wantUltraHighRes -> cam.maxUltraHighResJpeg!!
+            highRes && cam.maxJpeg != null -> cam.maxJpeg
+            else -> cam.maxStandardJpeg ?: cam.maxJpeg ?: camSize
+        }
+        activeJpegSize = jpegSize
+        highResActive = wantUltraHighRes
         jpegReader = ImageReader.newInstance(jpegSize.width, jpegSize.height, ImageFormat.JPEG, 2).apply {
             setOnImageAvailableListener({ r -> onJpegImage(r) }, captureHandler)
         }
@@ -240,29 +252,51 @@ class Camera2Session(
             throw CamError("no_camera", "Camera ${cam.id} unavailable")
         }
 
-        // Create CaptureSession (try with RAW first if available, fallback without RAW if hardware rejects combo)
+        // Create CaptureSession with graceful 4-step hardware cascade:
+        // 1. Preview + YUV Analysis + Chosen JPEG + RAW (if supported)
+        // 2. Preview + YUV Analysis + Chosen JPEG
+        // 3. Preview + Chosen JPEG (drops YUV analysis when physical sub-camera HAL rejects 3 streams!)
+        // 4. Preview + Standard Native JPEG (honest fallback if high-res JPEG rejected with preview)
         val withRaw = rawReader != null
-        var sessionOk = createSession(dev, includeRaw = withRaw) || (withRaw && run {
-            rawReader?.close()
-            rawReader = null
-            createSession(dev, includeRaw = false)
-        })
+        var sessionOk = createSession(dev, includeRaw = withRaw, includeAnalysis = true) ||
+            (withRaw && run {
+                rawReader?.close()
+                rawReader = null
+                createSession(dev, includeRaw = false, includeAnalysis = true)
+            })
+
         if (!sessionOk) {
-            // High-resolution JPEG combinations can be advertised but reject a
-            // simultaneous preview/YUV stream. Retry a standard native size.
-            val fallback = cam.map?.getOutputSizes(ImageFormat.JPEG)?.maxByOrNull { it.width.toLong()*it.height }
+            analysisReader?.close()
+            analysisReader = null
+            sessionOk = createSession(dev, includeRaw = false, includeAnalysis = false)
+            if (sessionOk) {
+                Log.i(TAG, "Configured ${cam.id} without YUV analysis stream (physical/high-res stream limit)")
+            }
+        }
+
+        if (!sessionOk) {
+            val fallback = cam.maxStandardJpeg
             if (fallback != null && fallback != jpegSize) {
                 jpegReader?.close()
                 jpegReader = ImageReader.newInstance(fallback.width, fallback.height, ImageFormat.JPEG, 2).apply {
                     setOnImageAvailableListener({ r -> onJpegImage(r) }, captureHandler)
                 }
-                sessionOk = createSession(dev, includeRaw = false)
-                emit(mapOf("type" to "notice", "message" to "High-resolution stream unavailable with preview; using ${fallback.width}×${fallback.height} native JPEG"))
+                activeJpegSize = fallback
+                highResActive = false
+                sessionOk = createSession(dev, includeRaw = false, includeAnalysis = false)
+                if (sessionOk) {
+                    emit(
+                        mapOf(
+                            "type" to "notice",
+                            "message" to "High-resolution stream unavailable with preview; using ${fallback.width}×${fallback.height} native JPEG",
+                        ),
+                    )
+                }
             }
         }
         if (!sessionOk) {
             stop()
-            throw CamError("unsupported", "Failed to configure camera capture session")
+            throw CamError("unsupported", "Failed to configure camera capture session for ${cam.id}")
         }
         rawSessionSupported = rawReader != null
 
@@ -271,10 +305,10 @@ class Camera2Session(
         return Size(outWidth, outHeight)
     }
 
-    private fun createSession(dev: CameraDevice, includeRaw: Boolean): Boolean {
+    private fun createSession(dev: CameraDevice, includeRaw: Boolean, includeAnalysis: Boolean): Boolean {
         val surfaces = mutableListOf<Surface>()
         previewSurface?.let { surfaces.add(it) }
-        analysisReader?.surface?.let { surfaces.add(it) }
+        if (includeAnalysis) analysisReader?.surface?.let { surfaces.add(it) }
         jpegReader?.surface?.let { surfaces.add(it) }
         if (includeRaw) rawReader?.surface?.let { surfaces.add(it) }
 
@@ -297,15 +331,19 @@ class Camera2Session(
             }
 
             override fun onConfigureFailed(session: CameraCaptureSession) {
-                Log.w(TAG, "CaptureSession configure failed (includeRaw=$includeRaw)")
+                Log.w(TAG, "CaptureSession configure failed (id=${cam.id}, raw=$includeRaw, analysis=$includeAnalysis)")
                 latch.countDown()
             }
         }
         try {
             val sc = SessionConfiguration(SessionConfiguration.SESSION_REGULAR, configs, camExecutor, cb)
+            if (Build.VERSION.SDK_INT >= 29 && !dev.isSessionConfigurationSupported(sc)) {
+                Log.w(TAG, "isSessionConfigurationSupported=false (id=${cam.id}, raw=$includeRaw, analysis=$includeAnalysis)")
+                return false
+            }
             dev.createCaptureSession(sc)
         } catch (e: Exception) {
-            Log.w(TAG, "createCaptureSession threw (includeRaw=$includeRaw)", e)
+            Log.w(TAG, "createCaptureSession threw (id=${cam.id}, raw=$includeRaw, analysis=$includeAnalysis)", e)
             return false
         }
         latch.await(5, TimeUnit.SECONDS)
@@ -623,6 +661,23 @@ class Camera2Session(
             // Zoom
             if (Build.VERSION.SDK_INT >= 30) {
                 b.set(CaptureRequest.CONTROL_ZOOM_RATIO, zoom.toFloat())
+            }
+
+            // Genuine Optical Image Stabilisation (OIS) vs Electronic Stabilisation (EIS)
+            val wantStab = videoStabilization != "off"
+            if (cam.oisAvailable) {
+                b.set(
+                    CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE,
+                    if (wantStab) CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_ON
+                    else CameraMetadata.LENS_OPTICAL_STABILIZATION_MODE_OFF,
+                )
+            }
+            if (cam.eisAvailable) {
+                b.set(
+                    CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE,
+                    if (wantStab && !cam.oisAvailable) CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_ON
+                    else CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_OFF,
+                )
             } else {
                 b.set(CaptureRequest.SCALER_CROP_REGION, cropRectForZoom(cam.activeArray, zoom))
             }
@@ -682,6 +737,12 @@ class Camera2Session(
                 } else {
                     result.get(CaptureResult.COLOR_CORRECTION_GAINS)?.let { gainsToKelvin(it) }
                 }
+                val activePhys = if (Build.VERSION.SDK_INT >= 29) {
+                    result.get(CaptureResult.LOGICAL_MULTI_CAMERA_ACTIVE_PHYSICAL_ID) ?: cam.physicalId ?: cam.openId
+                } else {
+                    cam.physicalId ?: cam.openId
+                }
+                lastActivePhysicalId = activePhys
                 emit(
                     mapOf(
                         "type" to "exposure",
@@ -690,6 +751,7 @@ class Camera2Session(
                         "aperture" to resAp,
                         "lensPosition" to lensPos,
                         "kelvin" to estKelvin,
+                        "activePhysicalId" to activePhys,
                     )
                 )
             }
@@ -766,6 +828,9 @@ class Camera2Session(
                     applyCommonControls(b, flashMode = flash)
                     b.set(CaptureRequest.JPEG_QUALITY, (quality.coerceIn(0.0, 1.0) * 100.0).roundToInt().coerceIn(1, 100).toByte())
                     b.set(CaptureRequest.JPEG_ORIENTATION, jpegOrientation)
+                    if (highResActive && Build.VERSION.SDK_INT >= 31) {
+                        b.set(CaptureRequest.SENSOR_PIXEL_MODE, CameraMetadata.SENSOR_PIXEL_MODE_MAXIMUM_RESOLUTION)
+                    }
                     jpegReader?.surface?.let { b.addTarget(it) }
                     if (canRaw) rawReader?.surface?.let { b.addTarget(it) }
 

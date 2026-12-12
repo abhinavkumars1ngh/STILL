@@ -163,10 +163,12 @@ class NativeCameraBridge {
   Future<PreviewSessionInfo> start({
     required String cameraId,
     String quality = 'balanced',
+    bool highRes = false,
   }) async {
     final res = await _method.invokeMapMethod<dynamic, dynamic>('start', {
       'cameraId': cameraId,
       'quality': quality,
+      'highRes': highRes,
     });
     if (res == null) {
       throw PlatformException(code: 'no_camera', message: 'Empty start response');

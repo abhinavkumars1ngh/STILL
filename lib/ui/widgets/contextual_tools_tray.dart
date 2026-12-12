@@ -220,6 +220,14 @@ class ContextualToolsTray extends StatelessWidget {
                           (cur) => cur.copyWith(captureRaw: !cur.captureRaw),
                         ),
                       ),
+                    if (!c.isVideoMode && lens?.supportsHighResCapture == true)
+                      _pill(
+                        s.highResCapture
+                            ? 'RES: ${lens!.highResLabel}'
+                            : 'RES: STD',
+                        s.highResCapture,
+                        () => c.setHighResCapture(!s.highResCapture),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 16),

@@ -87,7 +87,7 @@ class _CameraZoomControlsState extends State<CameraZoomControls> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Native multi-lens quick switcher (if device has multiple rear lenses)
+            // Native multi-lens quick switcher (0.5× Ultrawide, 1× Main, 3× 64MP Tele/Hybrid)
             if (showMultiLens) ...[
               ...widget.backLenses.map((cam) {
                 final active = cam.id == widget.activeLens?.id;
@@ -99,22 +99,36 @@ class _CameraZoomControlsState extends State<CameraZoomControls> {
                   },
                   child: Padding(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                    child: Text(
-                      cam.shortFocalLabel,
-                      style: StillText.monoSmall.copyWith(
-                        color: active
-                            ? StillColors.ivory
-                            : StillColors.dimSilver,
-                        fontSize: 11,
-                        fontWeight:
-                            active ? FontWeight.w600 : FontWeight.w400,
-                      ),
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          cam.shortFocalLabel,
+                          style: StillText.telemetry.copyWith(
+                            color: active
+                                ? StillColors.amber
+                                : StillColors.mutedSilver,
+                            fontSize: 12.5,
+                            fontWeight:
+                                active ? FontWeight.w600 : FontWeight.w400,
+                          ),
+                        ),
+                        if (active && cam.hybridSubtitle != null)
+                          Text(
+                            cam.hybridSubtitle!,
+                            style: StillText.monoSmall.copyWith(
+                              color: StillColors.amber,
+                              fontSize: 7.5,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 );
               }),
-              if (canZoom)
+              if (canZoom && !matchesAnyPreset)
                 Container(
                   width: 1,
                   height: 12,
@@ -123,8 +137,8 @@ class _CameraZoomControlsState extends State<CameraZoomControls> {
                 ),
             ],
 
-            // Hardware-honest zoom presets (e.g. 1×  2×  3×)
-            if (canZoom) ...[
+            // Hardware-honest zoom presets (shown on single-lens devices like iPhone SE 2020)
+            if (canZoom && !showMultiLens) ...[
               ...effectivePresets.map((p) {
                 final active = _isClose(widget.value, p);
                 return GestureDetector(

@@ -435,6 +435,7 @@ class CameraPlugin :
     private fun handleStart(call: MethodCall, result: MethodChannel.Result) {
         val cameraId = call.argument<String>("cameraId")
         val quality = call.argument<String>("quality") ?: "high"
+        val highRes = call.argument<Boolean>("highRes") ?: false
         if (cameraId.isNullOrEmpty()) {
             result.error("invalid_args", "start requires cameraId", null)
             return
@@ -450,7 +451,7 @@ class CameraPlugin :
                 stopSessionSync()
                 val cam = CameraCapabilities.find(ctx, cameraId)
                     ?: throw CamError("no_camera", "Camera not found: $cameraId")
-                val s = Camera2Session(ctx, cam, entry.surfaceTexture(), quality, lutState, sensors, ::emitEvent)
+                val s = Camera2Session(ctx, cam, entry.surfaceTexture(), quality, highRes, lutState, sensors, ::emitEvent)
                 val size = s.start()
                 synchronized(sessionLock) {
                     session = s

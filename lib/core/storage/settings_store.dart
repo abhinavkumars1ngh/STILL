@@ -52,6 +52,7 @@ class AppSettings {
   final bool videoAudioEnabled;
   final String videoStabilization; // 'off' | 'standard' | 'cinematic'
   final bool creativeVideoOverride;
+  final bool highResCapture;
   final VirtualRollMode virtualRoll;
   final String defaultSignature;
   final ShootingMode lastMode;
@@ -84,6 +85,7 @@ class AppSettings {
     this.videoAudioEnabled = true,
     this.videoStabilization = 'standard',
     this.creativeVideoOverride = false,
+    this.highResCapture = false,
     this.virtualRoll = VirtualRollMode.off,
     this.defaultSignature = 'STILL.',
     this.lastMode = ShootingMode.film,
@@ -121,6 +123,7 @@ class AppSettings {
     bool? videoAudioEnabled,
     String? videoStabilization,
     bool? creativeVideoOverride,
+    bool? highResCapture,
     VirtualRollMode? virtualRoll,
     String? defaultSignature,
     ShootingMode? lastMode,
@@ -154,6 +157,7 @@ class AppSettings {
     videoStabilization: videoStabilization ?? this.videoStabilization,
     creativeVideoOverride:
         creativeVideoOverride ?? this.creativeVideoOverride,
+    highResCapture: highResCapture ?? this.highResCapture,
     virtualRoll: virtualRoll ?? this.virtualRoll,
     defaultSignature: defaultSignature ?? this.defaultSignature,
     lastMode: lastMode ?? this.lastMode,
@@ -187,6 +191,7 @@ class AppSettings {
     'videoAudioEnabled': videoAudioEnabled,
     'videoStabilization': videoStabilization,
     'creativeVideoOverride': creativeVideoOverride,
+    'highResCapture': highResCapture,
     'virtualRoll': virtualRoll.name,
     'defaultSignature': defaultSignature,
     'lastMode': lastMode.name,
@@ -249,6 +254,7 @@ class AppSettings {
           (j['videoStabilization'] as String?) ?? d.videoStabilization,
       creativeVideoOverride:
           j['creativeVideoOverride'] as bool? ?? d.creativeVideoOverride,
+      highResCapture: j['highResCapture'] as bool? ?? d.highResCapture,
       virtualRoll: VirtualRollMode.values.firstWhere(
         (v) => v.name == j['virtualRoll'],
         orElse: () => d.virtualRoll,

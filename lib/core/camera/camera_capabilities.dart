@@ -29,9 +29,21 @@ class VideoFormatCapability {
 /// by the iOS AVFoundation / Android Camera2 native layer.
 class CameraLensInfo {
   final String id;
+  final String? openId;
+  final String? physicalId;
+  final bool isLogical;
+  final bool isPhysicalSubCamera;
+  final String hardwareLevel;
+  final int pixelArrayWidth;
+  final int pixelArrayHeight;
+  final double sensorMegapixels;
+  final double maxJpegMegapixels;
+  final int standardPhotoWidth;
+  final int standardPhotoHeight;
+  final bool supportsHighResCapture;
   final String position; // 'back' | 'front' | 'external'
   final String label;
-  final String lensKind; // 'wide' | 'ultraWide' | 'tele' | 'unknown'
+  final String lensKind; // 'wide' | 'ultraWide' | 'tele' | 'highResTele' | 'unknown'
   final double? focalLengthMm;
   final double? focalLength35mm;
   final double? aperture; // fixed physical aperture or null
@@ -56,6 +68,8 @@ class CameraLensInfo {
   final int maxPhotoHeight;
   final double zoomMin;
   final double zoomMax;
+  final bool oisAvailable;
+  final bool eisAvailable;
   final bool stabilization;
   final List<VideoFormatCapability> videoModes;
   final List<String> videoStabilizationModes; // e.g. ['off', 'standard', 'cinematic']
@@ -63,6 +77,18 @@ class CameraLensInfo {
 
   const CameraLensInfo({
     required this.id,
+    this.openId,
+    this.physicalId,
+    this.isLogical = false,
+    this.isPhysicalSubCamera = false,
+    this.hardwareLevel = 'UNKNOWN',
+    this.pixelArrayWidth = 0,
+    this.pixelArrayHeight = 0,
+    this.sensorMegapixels = 0.0,
+    this.maxJpegMegapixels = 0.0,
+    this.standardPhotoWidth = 0,
+    this.standardPhotoHeight = 0,
+    this.supportsHighResCapture = false,
     required this.position,
     required this.label,
     required this.lensKind,
@@ -90,6 +116,8 @@ class CameraLensInfo {
     required this.maxPhotoHeight,
     this.zoomMin = 1.0,
     required this.zoomMax,
+    this.oisAvailable = false,
+    this.eisAvailable = false,
     required this.stabilization,
     this.videoModes = const [],
     this.videoStabilizationModes = const ['off'],
@@ -100,9 +128,19 @@ class CameraLensInfo {
   double get maxExposureSeconds => maxExposureNs / 1e9;
   bool get isFront => position == 'front';
   bool get isBack => position == 'back';
+  bool get isHighResTele => lensKind == 'highResTele';
+  bool get isTele => lensKind == 'tele' || lensKind == 'highResTele';
   bool get supportsEv =>
       exposureBiasMax > exposureBiasMin && exposureBiasStep > 0;
   bool get supportsVideo => videoModes.isNotEmpty;
+
+  String get highResLabel => maxJpegMegapixels >= 16.0
+      ? '${maxJpegMegapixels.round()}MP'
+      : 'HI-RES';
+
+  String? get hybridSubtitle => isHighResTele && maxJpegMegapixels >= 24.0
+      ? '${maxJpegMegapixels.round()}MP · HYBRID'
+      : null;
 
   VideoFormatCapability? videoModeFor(String label) =>
       videoModes.where((v) => v.label == label).firstOrNull ??
@@ -110,14 +148,14 @@ class CameraLensInfo {
       videoModes.firstOrNull;
 
   String get shortFocalLabel {
-    if (focalLength35mm != null && focalLength35mm! > 0) {
-      return '${focalLength35mm!.round()}mm';
-    }
     return switch (lensKind) {
       'ultraWide' => '0.5×',
       'wide' => '1×',
-      'tele' => '2×',
-      _ => label,
+      'highResTele' => '3×',
+      'tele' => '3×',
+      _ => focalLength35mm != null && focalLength35mm! > 0
+          ? '${focalLength35mm!.round()}mm'
+          : label,
     };
   }
 
@@ -127,6 +165,18 @@ class CameraLensInfo {
     int reqI(String k, int def) => (m[k] as num?)?.toInt() ?? def;
     return CameraLensInfo(
       id: (m['id'] as String?) ?? '0',
+      openId: m['openId'] as String?,
+      physicalId: m['physicalId'] as String?,
+      isLogical: m['isLogical'] == true,
+      isPhysicalSubCamera: m['isPhysicalSubCamera'] == true,
+      hardwareLevel: (m['hardwareLevel'] as String?) ?? 'UNKNOWN',
+      pixelArrayWidth: reqI('pixelArrayWidth', 0),
+      pixelArrayHeight: reqI('pixelArrayHeight', 0),
+      sensorMegapixels: reqD('sensorMegapixels', 0.0),
+      maxJpegMegapixels: reqD('maxJpegMegapixels', 0.0),
+      standardPhotoWidth: reqI('standardPhotoWidth', 0),
+      standardPhotoHeight: reqI('standardPhotoHeight', 0),
+      supportsHighResCapture: m['supportsHighResCapture'] == true,
       position: (m['position'] as String?) ?? 'back',
       label: (m['label'] as String?) ?? 'Camera',
       lensKind: (m['lensKind'] as String?) ?? 'wide',
@@ -154,6 +204,8 @@ class CameraLensInfo {
       maxPhotoHeight: reqI('maxPhotoHeight', 3024),
       zoomMin: reqD('zoomMin', 1.0),
       zoomMax: reqD('zoomMax', 1.0),
+      oisAvailable: m['oisAvailable'] == true,
+      eisAvailable: m['eisAvailable'] == true,
       stabilization: m['stabilization'] == true,
       videoModes: ((m['videoModes'] as List?) ?? const [])
           .whereType<Map<dynamic, dynamic>>()
@@ -190,6 +242,26 @@ class DeviceCameraCapabilities {
   CameraLensInfo? get defaultBack =>
       backCameras.where((c) => c.lensKind == 'wide').firstOrNull ??
       backCameras.firstOrNull;
+
+  CameraLensInfo? get ultraWideBack =>
+      backCameras.where((c) => c.lensKind == 'ultraWide').firstOrNull;
+
+  CameraLensInfo? get teleBack =>
+      backCameras.where((c) => c.lensKind == 'highResTele').firstOrNull ??
+      backCameras.where((c) => c.lensKind == 'tele').firstOrNull;
+
+  /// Distinct selectable rear lenses ordered Ultrawide (0.5x) -> Main (1x) -> Tele/64MP (3x).
+  List<CameraLensInfo> get orderedRearStops {
+    final stops = <CameraLensInfo>[];
+    final seenKinds = <String>{};
+    for (final kind in const ['ultraWide', 'wide', 'highResTele', 'tele']) {
+      final match = backCameras.where((c) => c.lensKind == kind).firstOrNull;
+      if (match != null && seenKinds.add(match.isTele ? 'tele' : kind)) {
+        stops.add(match);
+      }
+    }
+    return stops.isEmpty ? backCameras : stops;
+  }
 
   CameraLensInfo? get defaultFront => frontCameras.firstOrNull;
 

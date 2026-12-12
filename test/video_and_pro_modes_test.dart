@@ -118,5 +118,65 @@ void main() {
       expect(v, isA<VideoStatusEvent>());
       expect((v as VideoStatusEvent).state, 'recording');
     });
+
+    test('Galaxy S21 3-rear-camera capability model orders 0.5x -> 1x -> 3x 64MP hybrid cleanly', () {
+      final caps = DeviceCameraCapabilities.fromMap({
+        'platform': 'android',
+        'cameras': [
+          {
+            'id': '0',
+            'position': 'back',
+            'label': 'Back Wide 26mm',
+            'lensKind': 'wide',
+            'focalLength35mm': 26.0,
+            'maxPhotoWidth': 4000,
+            'maxPhotoHeight': 3000,
+            'maxJpegMegapixels': 12.0,
+            'oisAvailable': true,
+            'stabilization': true,
+          },
+          {
+            'id': '0:2',
+            'openId': '0',
+            'physicalId': '2',
+            'isPhysicalSubCamera': true,
+            'position': 'back',
+            'label': 'Back Ultra-wide 13mm',
+            'lensKind': 'ultraWide',
+            'focalLength35mm': 13.0,
+            'maxPhotoWidth': 4000,
+            'maxPhotoHeight': 3000,
+            'maxJpegMegapixels': 12.0,
+          },
+          {
+            'id': '0:5',
+            'openId': '0',
+            'physicalId': '5',
+            'isPhysicalSubCamera': true,
+            'position': 'back',
+            'label': 'Back 64MP Tele/Hybrid 28mm',
+            'lensKind': 'highResTele',
+            'focalLength35mm': 28.0,
+            'maxPhotoWidth': 9248,
+            'maxPhotoHeight': 6936,
+            'standardPhotoWidth': 4000,
+            'standardPhotoHeight': 3000,
+            'maxJpegMegapixels': 64.1,
+            'supportsHighResCapture': true,
+            'oisAvailable': true,
+            'stabilization': true,
+          },
+        ],
+      });
+
+      final stops = caps.orderedRearStops;
+      expect(stops.map((c) => c.shortFocalLabel).toList(), ['0.5×', '1×', '3×']);
+      expect(caps.teleBack?.id, '0:5');
+      expect(caps.teleBack?.isHighResTele, isTrue);
+      expect(caps.teleBack?.supportsHighResCapture, isTrue);
+      expect(caps.teleBack?.hybridSubtitle, '64MP · HYBRID');
+      expect(caps.teleBack?.highResLabel, '64MP');
+      expect(caps.teleBack?.oisAvailable, isTrue);
+    });
   });
 }

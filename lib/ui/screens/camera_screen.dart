@@ -928,7 +928,7 @@ class _CameraScreenState extends State<CameraScreen> {
             max: c.zoomMax,
             presets: c.zoomPresets,
             isDigitalOnly: c.isDigitalZoomActive,
-            backLenses: c.capabilities?.backCameras ?? const [],
+            backLenses: c.capabilities?.orderedRearStops ?? const [],
             activeLens: c.activeLens,
             onChanged: c.canZoom ? c.setZoom : null,
             onSelectLens: c.isRecording ? null : c.selectLens,
