@@ -159,6 +159,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
+                title: const Text('Creative Video Simulation'),
+                subtitle: const Text(
+                  'Allow video recording on stills-only & analogue cameras (off = authentic stills-only)',
+                  style: StillText.monoSmall,
+                ),
+                value: s.creativeVideoOverride,
+                onChanged: (v) =>
+                    widget.controller.setCreativeVideoOverride(v),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
                 title: const Text('Auto-Save to Photo Library'),
                 subtitle: const Text(
                   'Uses write-only photo library permission (no full library read)',

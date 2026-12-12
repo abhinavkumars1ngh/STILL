@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/camera_profiles/camera_profile.dart';
+import '../../core/catalog/camera_photo_ids.dart';
 import '../theme/still_theme.dart';
 import 'camera_silhouette.dart';
 
@@ -23,30 +24,9 @@ class CameraPhoto extends StatelessWidget {
 
   static String assetFor(String cameraId) => 'assets/cameras/$cameraId.jpg';
 
-  /// The 21 cameras that include bundled CC-licensed reference photographs.
-  static const Set<String> bundledPhotoIds = {
-    'fuji_x100vi',
-    'fuji_x100v',
-    'fuji_xt5',
-    'fuji_xpro3',
-    'fuji_xs20',
-    'fuji_gfx100ii',
-    'fuji_gfx100sii',
-    'leica_m11',
-    'leica_m10',
-    'leica_m11_mono',
-    'leica_q3',
-    'leica_q2',
-    'leica_sl3',
-    'leica_m6',
-    'leica_m3',
-    'hassy_x2d100c',
-    'hassy_x1dii50c',
-    'hassy_907x',
-    'hassy_500cm',
-    'hassy_503cw',
-    'hassy_xpan',
-  };
+  /// All cameras that include bundled CC/Public-Domain reference photographs
+  /// in `assets/cameras/<id>.jpg` with full attribution in `credits.json`.
+  static const Set<String> bundledPhotoIds = bundledCameraPhotoIds;
 
   static bool hasBundledPhoto(String cameraId) =>
       bundledPhotoIds.contains(cameraId);

@@ -1,48 +1,201 @@
 {
-  "fuji_x100vi": {
-    "asset": "assets/cameras/fuji_x100vi.jpg",
-    "title": "Fujifilm X100VI 25 may 2024a.jpg",
-    "author": "昼落ち",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_X100VI_25_may_2024a.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Fujifilm_X100VI_25_may_2024a.jpg/500px-Fujifilm_X100VI_25_may_2024a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  "canon_5d": {
+    "asset": "assets/cameras/canon_5d.jpg",
+    "title": "Canon EOS 5D Mark II with 50mm 1.4 edit1.jpg",
+    "author": "Charles Lanteigne; edited by jjron (increased canvas size)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACanon_EOS_5D_Mark_II_with_50mm_1.4_edit1.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Canon_EOS_5D_Mark_II_with_50mm_1.4_edit1.jpg/500px-Canon_EOS_5D_Mark_II_with_50mm_1.4_edit1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "fuji_x100v": {
-    "asset": "assets/cameras/fuji_x100v.jpg",
-    "title": "Fujifilm X100V 9 feb 2020a.jpg",
-    "author": "昼落ち",
+  "canon_5d2": {
+    "asset": "assets/cameras/canon_5d2.jpg",
+    "title": "Canon EOS 5D Mark II with 50mm 1.4 edit1.jpg",
+    "author": "Charles Lanteigne; edited by jjron (increased canvas size)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACanon_EOS_5D_Mark_II_with_50mm_1.4_edit1.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Canon_EOS_5D_Mark_II_with_50mm_1.4_edit1.jpg/500px-Canon_EOS_5D_Mark_II_with_50mm_1.4_edit1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "canon_5d3": {
+    "asset": "assets/cameras/canon_5d3.jpg",
+    "title": "Canon EOS 5D Mark III 02.jpg",
+    "author": "norio nakayama",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACanon_EOS_5D_Mark_III_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Canon_EOS_5D_Mark_III_02.jpg/500px-Canon_EOS_5D_Mark_III_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "canon_a1": {
+    "asset": "assets/cameras/canon_a1.jpg",
+    "title": "Detailed view of Canon A1 SLR camera with Motor Drive.jpg",
+    "author": "Hiyotada",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADetailed_view_of_Canon_A1_SLR_camera_with_Motor_Drive.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Detailed_view_of_Canon_A1_SLR_camera_with_Motor_Drive.jpg/500px-Detailed_view_of_Canon_A1_SLR_camera_with_Motor_Drive.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "canon_ae1": {
+    "asset": "assets/cameras/canon_ae1.jpg",
+    "title": "Vintage Canon AE-1 35mm SLR Film Camera With Vivitar 28-85mm Lens, First Microprocessor-Equipped SLR, Manufactured From 1976 - 1984, Both Lens And Camera Body Made In Japan (14966928393).jpg",
+    "author": "Joe Haupt from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVintage_Canon_AE-1_35mm_SLR_Film_Camera_With_Vivitar_28-85mm_Lens%2C_First_Microprocessor-Equipped_SLR%2C_Manufactured_From_1976_-_1984%2C_Both_Lens_And_Camera_Body_Made_In_Japan_%2814966928393%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Vintage_Canon_AE-1_35mm_SLR_Film_Camera_With_Vivitar_28-85mm_Lens%2C_First_Microprocessor-Equipped_SLR%2C_Manufactured_From_1976_-_1984%2C_Both_Lens_And_Camera_Body_Made_In_Japan_%2814966928393%29.jpg/500px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "canon_ae1p": {
+    "asset": "assets/cameras/canon_ae1p.jpg",
+    "title": "Vintage Canon AE-1 Program 35mm SLR Camera, One Of The Most Popular Cameras Of All Time, Made In Japan (13384530983).jpg",
+    "author": "Joe Haupt from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVintage_Canon_AE-1_Program_35mm_SLR_Camera%2C_One_Of_The_Most_Popular_Cameras_Of_All_Time%2C_Made_In_Japan_%2813384530983%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Vintage_Canon_AE-1_Program_35mm_SLR_Camera%2C_One_Of_The_Most_Popular_Cameras_Of_All_Time%2C_Made_In_Japan_%2813384530983%29.jpg/500px-Vintage_Canon_AE-1_Program_35mm_SLR_Camera%2C_One_Of_The_Most_Popular_Cameras_Of_All_Time%2C_Made_In_Japan_%2813384530983%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "canon_eos1v": {
+    "asset": "assets/cameras/canon_eos1v.jpg",
+    "title": "Canon EOS 1v (281730255).jpg",
+    "author": "pointnshoot",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACanon_EOS_1v_%28281730255%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Canon_EOS_1v_%28281730255%29.jpg/500px-Canon_EOS_1v_%28281730255%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "canon_eos3": {
+    "asset": "assets/cameras/canon_eos3.jpg",
+    "title": "Canon EOS 3 upper part.jpg",
+    "author": "Jesse Yardley from Calgary, Canada",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACanon_EOS_3_upper_part.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Canon_EOS_3_upper_part.jpg/500px-Canon_EOS_3_upper_part.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "canon_f1": {
+    "asset": "assets/cameras/canon_f1.jpg",
+    "title": "Photographer's Mate 2nd Class Carl James explains the workings of a Canon F-1 camera to AIRMAN Recruit Albert Fascio at the Naval School of Photography - DPLA - 44e807ed5e8318542c0bf70ef5ef5c64.jpeg",
+    "author": "Department of Defense. American Forces Information Service. Defense Visual Information Center. 1994",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3APhotographer%27s_Mate_2nd_Class_Carl_James_explains_the_workings_of_a_Canon_F-1_camera_to_AIRMAN_Recruit_Albert_Fascio_at_the_Naval_School_of_Photography_-_DPLA_-_44e807ed5e8318542c0bf70ef5ef5c64.jpeg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Photographer%27s_Mate_2nd_Class_Carl_James_explains_the_workings_of_a_Canon_F-1_camera_to_AIRMAN_Recruit_Albert_Fascio_at_the_Naval_School_of_Photography_-_DPLA_-_44e807ed5e8318542c0bf70ef5ef5c64.jpeg/500px-thumbnail.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "canon_g7x2": {
+    "asset": "assets/cameras/canon_g7x2.jpg",
+    "title": "Canon PowerShot G5X Mark III, Canon PowerShot SX740 HS & Canon PowerShot G7X Mark III.jpg",
+    "author": "Dinkun Chen",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_X100V_9_feb_2020a.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fujifilm_X100V_9_feb_2020a.jpg/500px-Fujifilm_X100V_9_feb_2020a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "source": "https://commons.wikimedia.org/wiki/File%3ACanon_PowerShot_G5X_Mark_III%2C_Canon_PowerShot_SX740_HS_%26_Canon_PowerShot_G7X_Mark_III.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Canon_PowerShot_G5X_Mark_III%2C_Canon_PowerShot_SX740_HS_%26_Canon_PowerShot_G7X_Mark_III.jpg/500px-Canon_PowerShot_G5X_Mark_III%2C_Canon_PowerShot_SX740_HS_%26_Canon_PowerShot_G7X_Mark_III.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "fuji_xt5": {
-    "asset": "assets/cameras/fuji_xt5.jpg",
-    "title": "Fujifilm X-T5.jpg",
-    "author": "Müllowitsch",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_X-T5.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Fujifilm_X-T5.jpg/500px-Fujifilm_X-T5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  "canon_new_f1": {
+    "asset": "assets/cameras/canon_new_f1.jpg",
+    "title": "Canon F1-New - analog SLR camera in Edition \"Olympic Games Los Angeles 1984\".jpg",
+    "author": "Wolfgang Thanner",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACanon_F1-New_-_analog_SLR_camera_in_Edition_%22Olympic_Games_Los_Angeles_1984%22.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Canon_F1-New_-_analog_SLR_camera_in_Edition_%22Olympic_Games_Los_Angeles_1984%22.jpg/500px-Canon_F1-New_-_analog_SLR_camera_in_Edition_%22Olympic_Games_Los_Angeles_1984%22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "fuji_xpro3": {
-    "asset": "assets/cameras/fuji_xpro3.jpg",
-    "title": "Fujifilm X-Pro3 26 oct 2019b.jpg",
-    "author": "昼落ち",
+  "canon_ql17": {
+    "asset": "assets/cameras/canon_ql17.jpg",
+    "title": "Vintage Canon G-III QL17 35mm Rangefinder Camera, Third Generation Of The Canonet, Made In Taiwan, Sold From 1972 - 1982 (14950755346).jpg",
+    "author": "Joe Haupt from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVintage_Canon_G-III_QL17_35mm_Rangefinder_Camera%2C_Third_Generation_Of_The_Canonet%2C_Made_In_Taiwan%2C_Sold_From_1972_-_1982_%2814950755346%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Vintage_Canon_G-III_QL17_35mm_Rangefinder_Camera%2C_Third_Generation_Of_The_Canonet%2C_Made_In_Taiwan%2C_Sold_From_1972_-_1982_%2814950755346%29.jpg/500px-Vintage_Canon_G-III_QL17_35mm_Rangefinder_Camera%2C_Third_Generation_Of_The_Canonet%2C_Made_In_Taiwan%2C_Sold_From_1972_-_1982_%2814950755346%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "canon_r5": {
+    "asset": "assets/cameras/canon_r5.jpg",
+    "title": "Canon EOS R5.jpg",
+    "author": "Harrison Jones",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_X-Pro3_26_oct_2019b.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Fujifilm_X-Pro3_26_oct_2019b.jpg/500px-Fujifilm_X-Pro3_26_oct_2019b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "source": "https://commons.wikimedia.org/wiki/File%3ACanon_EOS_R5.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Canon_EOS_R5.jpg/500px-Canon_EOS_R5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "fuji_xs20": {
-    "asset": "assets/cameras/fuji_xs20.jpg",
-    "title": "Fujifilm X-S20 19 aug 2023a.jpg",
-    "author": "昼落ち",
+  "contax_645": {
+    "asset": "assets/cameras/contax_645.jpg",
+    "title": "Contax RTS mit PMD.jpg",
+    "author": "Rennbootarchiv Schulze",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3AContax_RTS_mit_PMD.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Contax_RTS_mit_PMD.jpg/500px-Contax_RTS_mit_PMD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "contax_g1": {
+    "asset": "assets/cameras/contax_g1.jpg",
+    "title": "Contax G1 Rangefinder Camera.jpg",
+    "author": "Den Dowling",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AContax_G1_Rangefinder_Camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Contax_G1_Rangefinder_Camera.jpg/500px-Contax_G1_Rangefinder_Camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "contax_g2": {
+    "asset": "assets/cameras/contax_g2.jpg",
+    "title": "Contax G2 Rangefinder Camera.jpg",
+    "author": "Den Dowling",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AContax_G2_Rangefinder_Camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Contax_G2_Rangefinder_Camera.jpg/500px-Contax_G2_Rangefinder_Camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "contax_rts": {
+    "asset": "assets/cameras/contax_rts.jpg",
+    "title": "Contax RTS II mit Distagon 25 mm.jpg",
+    "author": "Windjammer1986",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_X-S20_19_aug_2023a.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Fujifilm_X-S20_19_aug_2023a.jpg/500px-Fujifilm_X-S20_19_aug_2023a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "source": "https://commons.wikimedia.org/wiki/File%3AContax_RTS_II_mit_Distagon_25_mm.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Contax_RTS_II_mit_Distagon_25_mm.jpg/500px-Contax_RTS_II_mit_Distagon_25_mm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "contax_rts_iii": {
+    "asset": "assets/cameras/contax_rts_iii.jpg",
+    "title": "Contax RTS III with 1.4, 50mm lens.JPG",
+    "author": "W124e320",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AContax_RTS_III_with_1.4%2C_50mm_lens.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Contax_RTS_III_with_1.4%2C_50mm_lens.JPG/500px-Contax_RTS_III_with_1.4%2C_50mm_lens.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "contax_t": {
+    "asset": "assets/cameras/contax_t.jpg",
+    "title": "Smiling man in a hot spring with a Contax T camera in Taiwan 20101208.jpg",
+    "author": "chia ying Yang",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASmiling_man_in_a_hot_spring_with_a_Contax_T_camera_in_Taiwan_20101208.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Smiling_man_in_a_hot_spring_with_a_Contax_T_camera_in_Taiwan_20101208.jpg/500px-Smiling_man_in_a_hot_spring_with_a_Contax_T_camera_in_Taiwan_20101208.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "contax_t2": {
+    "asset": "assets/cameras/contax_t2.jpg",
+    "title": "CONTAX T2.jpg",
+    "author": "User:Gisling",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACONTAX_T2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/CONTAX_T2.jpg/500px-CONTAX_T2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "contax_t3": {
+    "asset": "assets/cameras/contax_t3.jpg",
+    "title": "CONTAX T3.jpg",
+    "author": "User:Gisling",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACONTAX_T3.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/CONTAX_T3.jpg/500px-CONTAX_T3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "diana_f_plus": {
+    "asset": "assets/cameras/diana_f_plus.jpg",
+    "title": "A lomographer with a Diana F+ camera and its accessories.JPG",
+    "author": "Veera.sj",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AA_lomographer_with_a_Diana_F%2B_camera_and_its_accessories.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/A_lomographer_with_a_Diana_F%2B_camera_and_its_accessories.JPG/500px-A_lomographer_with_a_Diana_F%2B_camera_and_its_accessories.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   "fuji_gfx100ii": {
     "asset": "assets/cameras/fuji_gfx100ii.jpg",
@@ -62,86 +215,248 @@
     "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_GFX100S_II_25_may_2024a.jpg",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Fujifilm_GFX100S_II_25_may_2024a.jpg/500px-Fujifilm_GFX100S_II_25_may_2024a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "leica_m11": {
-    "asset": "assets/cameras/leica_m11.jpg",
-    "title": "Leica M11 with Summicron-M 50mm F2 lens.jpg",
-    "author": "Peachyeung316",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Leica_M11_with_Summicron-M_50mm_F2_lens.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Leica_M11_with_Summicron-M_50mm_F2_lens.jpg/500px-Leica_M11_with_Summicron-M_50mm_F2_lens.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  "fuji_gfx50r": {
+    "asset": "assets/cameras/fuji_gfx50r.jpg",
+    "title": "Fujifilm GFX 50R and a business card used to reflect the size of the camera.jpg",
+    "author": "Cartonfox",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilm_GFX_50R_and_a_business_card_used_to_reflect_the_size_of_the_camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Fujifilm_GFX_50R_and_a_business_card_used_to_reflect_the_size_of_the_camera.jpg/500px-Fujifilm_GFX_50R_and_a_business_card_used_to_reflect_the_size_of_the_camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "leica_m11_mono": {
-    "asset": "assets/cameras/leica_m11_mono.jpg",
-    "title": "Leica M11 Monochrom L1000451.jpg",
-    "author": "Ferencvizi",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Leica_M11_Monochrom_L1000451.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Leica_M11_Monochrom_L1000451.jpg/500px-Leica_M11_Monochrom_L1000451.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  "fuji_gfx50sii": {
+    "asset": "assets/cameras/fuji_gfx50sii.jpg",
+    "title": "Fujifilm GFX 50S.jpg",
+    "author": "Esquilo",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilm_GFX_50S.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Fujifilm_GFX_50S.jpg/500px-Fujifilm_GFX_50S.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "leica_m10": {
-    "asset": "assets/cameras/leica_m10.jpg",
-    "title": "Leica M10 black.jpg",
-    "author": "Decltype",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Leica_M10_black.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Leica_M10_black.jpg/500px-Leica_M10_black.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  "fuji_gw690iii": {
+    "asset": "assets/cameras/fuji_gw690iii.jpg",
+    "title": "Fuji Gw690iii (222408623).jpeg",
+    "author": "Benjamin Balazs",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFuji_Gw690iii_%28222408623%29.jpeg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Fuji_Gw690iii_%28222408623%29.jpeg/500px-Fuji_Gw690iii_%28222408623%29.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "leica_q2": {
-    "asset": "assets/cameras/leica_q2.jpg",
-    "title": "Leica Q2 (40794004333).jpg",
-    "author": "GillyBerlin from Berlin, Germany",
+  "fuji_instax_mini90": {
+    "asset": "assets/cameras/fuji_instax_mini90.jpg",
+    "title": "Photos with Camera - Fujifilm Instax Mini 90 NEO CLASSIC Instant Camera (17103760170).jpg",
+    "author": "Michael Sheehan",
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Leica_Q2_(40794004333).jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Leica_Q2_%2840794004333%29.jpg/500px-Leica_Q2_%2840794004333%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "source": "https://commons.wikimedia.org/wiki/File%3APhotos_with_Camera_-_Fujifilm_Instax_Mini_90_NEO_CLASSIC_Instant_Camera_%2817103760170%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Photos_with_Camera_-_Fujifilm_Instax_Mini_90_NEO_CLASSIC_Instant_Camera_%2817103760170%29.jpg/500px-Photos_with_Camera_-_Fujifilm_Instax_Mini_90_NEO_CLASSIC_Instant_Camera_%2817103760170%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "leica_q3": {
-    "asset": "assets/cameras/leica_q3.jpg",
-    "title": "A Leica Q3.jpg",
-    "author": "Peachyeung316",
+  "fuji_instax_wide300": {
+    "asset": "assets/cameras/fuji_instax_wide300.jpg",
+    "title": "FujifilmInstaxWide300March52019.jpg",
+    "author": "ChadPerez49",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:A_Leica_Q3.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/A_Leica_Q3.jpg/500px-A_Leica_Q3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilmInstaxWide300March52019.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/FujifilmInstaxWide300March52019.jpg/500px-FujifilmInstaxWide300March52019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "leica_sl3": {
-    "asset": "assets/cameras/leica_sl3.jpg",
-    "title": "Leica SL3.jpg",
-    "author": "ScribblingGeek",
+  "fuji_natura_black": {
+    "asset": "assets/cameras/fuji_natura_black.jpg",
+    "title": "Fujifilm Natura Black F1.9 and Natura 1600 20060909.jpg",
+    "author": "chia ying Yang",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilm_Natura_Black_F1.9_and_Natura_1600_20060909.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Fujifilm_Natura_Black_F1.9_and_Natura_1600_20060909.jpg/500px-Fujifilm_Natura_Black_F1.9_and_Natura_1600_20060909.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_natura_classica": {
+    "asset": "assets/cameras/fuji_natura_classica.jpg",
+    "title": "Fujifilm Natura Black F1.9 and Natura 1600 20060909.jpg",
+    "author": "chia ying Yang",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilm_Natura_Black_F1.9_and_Natura_1600_20060909.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Fujifilm_Natura_Black_F1.9_and_Natura_1600_20060909.jpg/500px-Fujifilm_Natura_Black_F1.9_and_Natura_1600_20060909.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_st801": {
+    "asset": "assets/cameras/fuji_st801.jpg",
+    "title": "Fujica ST801 front 2016 China P&E.jpg",
+    "author": "Morio",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Leica_SL3.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Leica_SL3.jpg/500px-Leica_SL3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujica_ST801_front_2016_China_P%26E.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Fujica_ST801_front_2016_China_P%26E.jpg/500px-Fujica_ST801_front_2016_China_P%26E.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "leica_m6": {
-    "asset": "assets/cameras/leica_m6.jpg",
-    "title": "Leica M6 \"Classic\" black.jpg",
-    "author": "Drican26",
+  "fuji_tx1": {
+    "asset": "assets/cameras/fuji_tx1.jpg",
+    "title": "Model TX-2000 of Metropolitan Intercity Railway.JPG",
+    "author": "Lover of Romance",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3AModel_TX-2000_of_Metropolitan_Intercity_Railway.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Model_TX-2000_of_Metropolitan_Intercity_Railway.JPG/500px-Model_TX-2000_of_Metropolitan_Intercity_Railway.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_tx2": {
+    "asset": "assets/cameras/fuji_tx2.jpg",
+    "title": "Model TX-2000 of Metropolitan Intercity Railway.JPG",
+    "author": "Lover of Romance",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3AModel_TX-2000_of_Metropolitan_Intercity_Railway.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Model_TX-2000_of_Metropolitan_Intercity_Railway.JPG/500px-Model_TX-2000_of_Metropolitan_Intercity_Railway.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_x100": {
+    "asset": "assets/cameras/fuji_x100.jpg",
+    "title": "Fujifilm FinePix X100 with Fujinon Asph Super EBC 23mm F2 (2017).jpg",
+    "author": "Ben Sauer sauer",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilm_FinePix_X100_with_Fujinon_Asph_Super_EBC_23mm_F2_%282017%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Fujifilm_FinePix_X100_with_Fujinon_Asph_Super_EBC_23mm_F2_%282017%29.jpg/500px-Fujifilm_FinePix_X100_with_Fujinon_Asph_Super_EBC_23mm_F2_%282017%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_x100f": {
+    "asset": "assets/cameras/fuji_x100f.jpg",
+    "title": "Fujifilm X100F.jpg",
+    "author": "Ishootyoudotcom",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Leica_M6_%22Classic%22_black.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Leica_M6_%22Classic%22_black.jpg/500px-Leica_M6_%22Classic%22_black.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilm_X100F.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Fujifilm_X100F.jpg/500px-Fujifilm_X100F.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "leica_m3": {
-    "asset": "assets/cameras/leica_m3.jpg",
-    "title": "Leica M3 mg 3848.jpg",
-    "author": "Rama",
-    "license": "CC BY-SA 2.0 fr",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:Leica_M3_mg_3848.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Leica_M3_mg_3848.jpg/500px-Leica_M3_mg_3848.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  "fuji_x100s": {
+    "asset": "assets/cameras/fuji_x100s.jpg",
+    "title": "2013 Fujifilm X100S 2013 CP+.jpg",
+    "author": "Morio",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3A2013_Fujifilm_X100S_2013_CP%2B.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/2013_Fujifilm_X100S_2013_CP%2B.jpg/500px-2013_Fujifilm_X100S_2013_CP%2B.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "hassy_x1dii50c": {
-    "asset": "assets/cameras/hassy_x1dii50c.jpg",
-    "title": "Hasselblad x1d ii 50c.jpg",
-    "author": "Peachyeung316",
+  "fuji_x100t": {
+    "asset": "assets/cameras/fuji_x100t.jpg",
+    "title": "Fujifilm X100T front 2016 China P&E.jpg",
+    "author": "Morio",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Hasselblad_x1d_ii_50c.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Hasselblad_x1d_ii_50c.jpg/500px-Hasselblad_x1d_ii_50c.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilm_X100T_front_2016_China_P%26E.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Fujifilm_X100T_front_2016_China_P%26E.jpg/500px-Fujifilm_X100T_front_2016_China_P%26E.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_x100v": {
+    "asset": "assets/cameras/fuji_x100v.jpg",
+    "title": "Fujifilm X100V 9 feb 2020a.jpg",
+    "author": "昼落ち",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_X100V_9_feb_2020a.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fujifilm_X100V_9_feb_2020a.jpg/500px-Fujifilm_X100V_9_feb_2020a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_x100vi": {
+    "asset": "assets/cameras/fuji_x100vi.jpg",
+    "title": "Fujifilm X100VI 25 may 2024a.jpg",
+    "author": "昼落ち",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_X100VI_25_may_2024a.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Fujifilm_X100VI_25_may_2024a.jpg/500px-Fujifilm_X100VI_25_may_2024a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_xe4": {
+    "asset": "assets/cameras/fuji_xe4.jpg",
+    "title": "Fujifilm X-E4 with Fujinon XF27mm F2.8 R WR (51084105452, cropped).jpg",
+    "author": "Henry Söderlund from Helsinki, Finland",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilm_X-E4_with_Fujinon_XF27mm_F2.8_R_WR_%2851084105452%2C_cropped%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Fujifilm_X-E4_with_Fujinon_XF27mm_F2.8_R_WR_%2851084105452%2C_cropped%29.jpg/500px-Fujifilm_X-E4_with_Fujinon_XF27mm_F2.8_R_WR_%2851084105452%2C_cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_xpro1": {
+    "asset": "assets/cameras/fuji_xpro1.jpg",
+    "title": "2012 Fujifilm X-Pro1 and Carl Zeiss Distagon T 2.8-12 2013 CP+.jpg",
+    "author": "Morio",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3A2012_Fujifilm_X-Pro1_and_Carl_Zeiss_Distagon_T_2.8-12_2013_CP%2B.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/2012_Fujifilm_X-Pro1_and_Carl_Zeiss_Distagon_T_2.8-12_2013_CP%2B.jpg/500px-2012_Fujifilm_X-Pro1_and_Carl_Zeiss_Distagon_T_2.8-12_2013_CP%2B.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_xpro2": {
+    "asset": "assets/cameras/fuji_xpro2.jpg",
+    "title": "Fujifilm X-Pro2 front-left 2016 China P&E.jpg",
+    "author": "Morio",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilm_X-Pro2_front-left_2016_China_P%26E.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Fujifilm_X-Pro2_front-left_2016_China_P%26E.jpg/500px-Fujifilm_X-Pro2_front-left_2016_China_P%26E.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_xpro3": {
+    "asset": "assets/cameras/fuji_xpro3.jpg",
+    "title": "Fujifilm X-Pro3 26 oct 2019b.jpg",
+    "author": "昼落ち",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_X-Pro3_26_oct_2019b.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Fujifilm_X-Pro3_26_oct_2019b.jpg/500px-Fujifilm_X-Pro3_26_oct_2019b.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_xs20": {
+    "asset": "assets/cameras/fuji_xs20.jpg",
+    "title": "Fujifilm X-S20 19 aug 2023a.jpg",
+    "author": "昼落ち",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_X-S20_19_aug_2023a.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Fujifilm_X-S20_19_aug_2023a.jpg/500px-Fujifilm_X-S20_19_aug_2023a.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_xt1": {
+    "asset": "assets/cameras/fuji_xt1.jpg",
+    "title": "Fujifilm X-T1 front-left 2016 China P&E.jpg",
+    "author": "Morio",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AFujifilm_X-T1_front-left_2016_China_P%26E.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Fujifilm_X-T1_front-left_2016_China_P%26E.jpg/500px-Fujifilm_X-T1_front-left_2016_China_P%26E.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_xt3": {
+    "asset": "assets/cameras/fuji_xt3.jpg",
+    "title": "Lederwanze-JR-T3-I267-2024-08-01.jpg",
+    "author": "Johannes Robalotoff",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALederwanze-JR-T3-I267-2024-08-01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Lederwanze-JR-T3-I267-2024-08-01.jpg/500px-Lederwanze-JR-T3-I267-2024-08-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "fuji_xt5": {
+    "asset": "assets/cameras/fuji_xt5.jpg",
+    "title": "Fujifilm X-T5.jpg",
+    "author": "Müllowitsch",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Fujifilm_X-T5.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Fujifilm_X-T5.jpg/500px-Fujifilm_X-T5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "hassy_1000f": {
+    "asset": "assets/cameras/hassy_1000f.jpg",
+    "title": "Hasselblad-XV-lens-adapter-01 hg 04.jpg",
+    "author": "Hannes Grobe",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHasselblad-XV-lens-adapter-01_hg_04.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Hasselblad-XV-lens-adapter-01_hg_04.jpg/500px-Hasselblad-XV-lens-adapter-01_hg_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "hassy_1600f": {
+    "asset": "assets/cameras/hassy_1600f.jpg",
+    "title": "Hasselblad-1600f.jpg",
+    "author": "Niclas1970",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHasselblad-1600f.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Hasselblad-1600f.jpg/500px-Hasselblad-1600f.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "hassy_500c": {
+    "asset": "assets/cameras/hassy_500c.jpg",
+    "title": "50th Anniversary Hasselblad.jpg",
+    "author": "Tai-Hua Lu",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3A50th_Anniversary_Hasselblad.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/50th_Anniversary_Hasselblad.jpg/500px-50th_Anniversary_Hasselblad.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
   "hassy_500cm": {
     "asset": "assets/cameras/hassy_500cm.jpg",
@@ -161,15 +476,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Hasselblad-503cw_hg.jpg",
     "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Hasselblad-503cw_hg.jpg/500px-Hasselblad-503cw_hg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   },
-  "hassy_xpan": {
-    "asset": "assets/cameras/hassy_xpan.jpg",
-    "title": "Hasselblad Xpan.jpg",
-    "author": "Una Pan",
-    "license": "CC BY-SA 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Hasselblad_Xpan.jpg",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Hasselblad_Xpan.jpg/500px-Hasselblad_Xpan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
-  },
   "hassy_907x": {
     "asset": "assets/cameras/hassy_907x.jpg",
     "title": "Hasselblad 907X & CFV 100C",
@@ -179,6 +485,51 @@
     "source": "https://www.hasselblad.com/v-system/907x-cfv-100c/",
     "imageUrl": "https://cdn.hasselblad.com/f/77891/1088x968/eb059bfe5d/907x_lifestyle_pc.jpeg"
   },
+  "hassy_h1": {
+    "asset": "assets/cameras/hassy_h1.jpg",
+    "title": "Hasselblad-XV-lens-adapter-01 hg 04.jpg",
+    "author": "Hannes Grobe",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHasselblad-XV-lens-adapter-01_hg_04.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Hasselblad-XV-lens-adapter-01_hg_04.jpg/500px-Hasselblad-XV-lens-adapter-01_hg_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "hassy_h2": {
+    "asset": "assets/cameras/hassy_h2.jpg",
+    "title": "Hasselblad-XV-lens-adapter-01 hg 04.jpg",
+    "author": "Hannes Grobe",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHasselblad-XV-lens-adapter-01_hg_04.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Hasselblad-XV-lens-adapter-01_hg_04.jpg/500px-Hasselblad-XV-lens-adapter-01_hg_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "hassy_h6d100c": {
+    "asset": "assets/cameras/hassy_h6d100c.jpg",
+    "title": "Hasselblad-H6D-100c front-shot WH1.jpg",
+    "author": "Ida Gustaf",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHasselblad-H6D-100c_front-shot_WH1.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Hasselblad-H6D-100c_front-shot_WH1.jpg/500px-Hasselblad-H6D-100c_front-shot_WH1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "hassy_swcm": {
+    "asset": "assets/cameras/hassy_swcm.jpg",
+    "title": "SWC-M with Gordy (5436932524).jpg",
+    "author": "erik gould from Pawtucket RI, United States",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASWC-M_with_Gordy_%285436932524%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/SWC-M_with_Gordy_%285436932524%29.jpg/500px-SWC-M_with_Gordy_%285436932524%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "hassy_x1dii50c": {
+    "asset": "assets/cameras/hassy_x1dii50c.jpg",
+    "title": "Hasselblad x1d ii 50c.jpg",
+    "author": "Peachyeung316",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hasselblad_x1d_ii_50c.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Hasselblad_x1d_ii_50c.jpg/500px-Hasselblad_x1d_ii_50c.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
   "hassy_x2d100c": {
     "asset": "assets/cameras/hassy_x2d100c.jpg",
     "title": "Hasselblad X2D 100C",
@@ -187,5 +538,1013 @@
     "licenseUrl": "",
     "source": "https://www.hasselblad.com/x-system/x2d-100c/",
     "imageUrl": "https://cdn.hasselblad.com/f/77891/1242x1440/697493ea1a/kv-banner-mobile.jpg"
+  },
+  "hassy_xpan": {
+    "asset": "assets/cameras/hassy_xpan.jpg",
+    "title": "Hasselblad Xpan.jpg",
+    "author": "Una Pan",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Hasselblad_Xpan.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Hasselblad_Xpan.jpg/500px-Hasselblad_Xpan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "hassy_xpan_ii": {
+    "asset": "assets/cameras/hassy_xpan_ii.jpg",
+    "title": "Hasselblad-XV-lens-adapter-01 hg 01.jpg",
+    "author": "Hannes Grobe",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHasselblad-XV-lens-adapter-01_hg_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Hasselblad-XV-lens-adapter-01_hg_01.jpg/500px-Hasselblad-XV-lens-adapter-01_hg_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "holga_120n": {
+    "asset": "assets/cameras/holga_120n.jpg",
+    "title": "Holga 120N Medium Format Camera (52937534209).jpg",
+    "author": "Tony Webster",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHolga_120N_Medium_Format_Camera_%2852937534209%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Holga_120N_Medium_Format_Camera_%2852937534209%29.jpg/500px-Holga_120N_Medium_Format_Camera_%2852937534209%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "kodak_brownie_no2": {
+    "asset": "assets/cameras/kodak_brownie_no2.jpg",
+    "title": "Aparat da pultré ju Kodak Brownie no 2 Camera.jpg",
+    "author": "This Photo was taken by Wolfgang Moroder.  \n\nFeel free to use my photos, but please mention me as the author and send me",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AAparat_da_pultr%C3%A9_ju_Kodak_Brownie_no_2_Camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Aparat_da_pultr%C3%A9_ju_Kodak_Brownie_no_2_Camera.jpg/500px-Aparat_da_pultr%C3%A9_ju_Kodak_Brownie_no_2_Camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_cm": {
+    "asset": "assets/cameras/leica_cm.jpg",
+    "title": "Leica minilux camera 08.jpg",
+    "author": "Wutthichai Charoenburi",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_minilux_camera_08.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Leica_minilux_camera_08.jpg/500px-Leica_minilux_camera_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_ii": {
+    "asset": "assets/cameras/leica_ii.jpg",
+    "title": "Leica-II-Camera-1932 cropped.jpg",
+    "author": "Rama; edited by user Jaybear",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica-II-Camera-1932_cropped.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Leica-II-Camera-1932_cropped.jpg/500px-Leica-II-Camera-1932_cropped.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_iii": {
+    "asset": "assets/cameras/leica_iii.jpg",
+    "title": "WW2 Norway. Leica camera 18X24 Nr. 357272 III-SS3 SS- runes Reichsadler leather case, Luftwaffe uniform aiguillette, Brüstadler Gold grade reconnaissance clasp Pilot's badge. Lofoten Krigsminnemuseum 2019 DSC00292 (cropped).jpg",
+    "author": "Wolfmann",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWW2_Norway._Leica_camera_18X24_Nr._357272_III-SS3_SS-_runes_Reichsadler_leather_case%2C_Luftwaffe_uniform_aiguillette%2C_Br%C3%BCstadler_Gold_grade_reconnaissance_clasp_Pilot%27s_badge._Lofoten_Krigsminnemuseum_2019_DSC00292_%28cropped%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/WW2_Norway._Leica_camera_18X24_Nr._357272_III-SS3_SS-_runes_Reichsadler_leather_case%2C_Luftwaffe_uniform_aiguillette%2C_Br%C3%BCstadler_Gold_grade_reconnaissance_clasp_Pilot%27s_badge._Lofoten_Krigsminnemuseum_2019_DSC00292_%28cropped%29.jpg/500px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_iiif": {
+    "asset": "assets/cameras/leica_iiif.jpg",
+    "title": "LEI0431 191 Leica IIIf chrome 1954 - Sn. 692358 M39 Front view Vorlaufwerk-6710 hf.jpg",
+    "author": "Kameraprojekt Graz 2015",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALEI0431_191_Leica_IIIf_chrome_1954_-_Sn._692358_M39_Front_view_Vorlaufwerk-6710_hf.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/LEI0431_191_Leica_IIIf_chrome_1954_-_Sn._692358_M39_Front_view_Vorlaufwerk-6710_hf.jpg/500px-LEI0431_191_Leica_IIIf_chrome_1954_-_Sn._692358_M39_Front_view_Vorlaufwerk-6710_hf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m10": {
+    "asset": "assets/cameras/leica_m10.jpg",
+    "title": "Leica M10 black.jpg",
+    "author": "Decltype",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leica_M10_black.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Leica_M10_black.jpg/500px-Leica_M10_black.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m10_mono": {
+    "asset": "assets/cameras/leica_m10_mono.jpg",
+    "title": "Leica M10 Monochrom 01.jpg",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_M10_Monochrom_01.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Leica_M10_Monochrom_01.jpg/500px-Leica_M10_Monochrom_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m10r": {
+    "asset": "assets/cameras/leica_m10r.jpg",
+    "title": "Seoul Station at sunset, shout with Leica M10 and Summicron 50mm.jpg",
+    "author": "Matthias Ripp",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASeoul_Station_at_sunset%2C_shout_with_Leica_M10_and_Summicron_50mm.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Seoul_Station_at_sunset%2C_shout_with_Leica_M10_and_Summicron_50mm.jpg/500px-Seoul_Station_at_sunset%2C_shout_with_Leica_M10_and_Summicron_50mm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m11": {
+    "asset": "assets/cameras/leica_m11.jpg",
+    "title": "Leica M11 with Summicron-M 50mm F2 lens.jpg",
+    "author": "Peachyeung316",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leica_M11_with_Summicron-M_50mm_F2_lens.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Leica_M11_with_Summicron-M_50mm_F2_lens.jpg/500px-Leica_M11_with_Summicron-M_50mm_F2_lens.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m11_mono": {
+    "asset": "assets/cameras/leica_m11_mono.jpg",
+    "title": "Leica M11 Monochrom L1000451.jpg",
+    "author": "Ferencvizi",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leica_M11_Monochrom_L1000451.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Leica_M11_Monochrom_L1000451.jpg/500px-Leica_M11_Monochrom_L1000451.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m11p": {
+    "asset": "assets/cameras/leica_m11p.jpg",
+    "title": "Leica M11 with Summicron-M 50mm F2 lens.jpg",
+    "author": "Peachyeung316",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_M11_with_Summicron-M_50mm_F2_lens.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Leica_M11_with_Summicron-M_50mm_F2_lens.jpg/500px-Leica_M11_with_Summicron-M_50mm_F2_lens.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m2": {
+    "asset": "assets/cameras/leica_m2.jpg",
+    "title": "Leica M2 - front-angle.jpg",
+    "author": "Lëa-Kim Châteauneuf",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_M2_-_front-angle.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Leica_M2_-_front-angle.jpg/500px-Leica_M2_-_front-angle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m3": {
+    "asset": "assets/cameras/leica_m3.jpg",
+    "title": "Leica M3 mg 3848.jpg",
+    "author": "Rama",
+    "license": "CC BY-SA 2.0 fr",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Leica_M3_mg_3848.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Leica_M3_mg_3848.jpg/500px-Leica_M3_mg_3848.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m4": {
+    "asset": "assets/cameras/leica_m4.jpg",
+    "title": "Leica M4 with 35mm and gogles.jpg",
+    "author": "Christopher Robin Roberts",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_M4_with_35mm_and_gogles.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Leica_M4_with_35mm_and_gogles.jpg/500px-Leica_M4_with_35mm_and_gogles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m5": {
+    "asset": "assets/cameras/leica_m5.jpg",
+    "title": "Leica M5 50mm f2 Summicron.jpg",
+    "author": "Mike",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_M5_50mm_f2_Summicron.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Leica_M5_50mm_f2_Summicron.jpg/500px-Leica_M5_50mm_f2_Summicron.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m6": {
+    "asset": "assets/cameras/leica_m6.jpg",
+    "title": "Leica M6 \"Classic\" black.jpg",
+    "author": "Drican26",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leica_M6_%22Classic%22_black.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Leica_M6_%22Classic%22_black.jpg/500px-Leica_M6_%22Classic%22_black.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m7": {
+    "asset": "assets/cameras/leica_m7.jpg",
+    "title": "Leica-M7-p1020464.jpg",
+    "author": "Rama",
+    "license": "CC BY-SA 2.0 fr",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica-M7-p1020464.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Leica-M7-p1020464.jpg/500px-Leica-M7-p1020464.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m8": {
+    "asset": "assets/cameras/leica_m8.jpg",
+    "title": "Leica M8 viewfinder digital camera with extremely fast lens Noctilux-M 50 mm f1.0.jpg",
+    "author": "Joi",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_M8_viewfinder_digital_camera_with_extremely_fast_lens_Noctilux-M_50_mm_f1.0.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Leica_M8_viewfinder_digital_camera_with_extremely_fast_lens_Noctilux-M_50_mm_f1.0.jpg/500px-Leica_M8_viewfinder_digital_camera_with_extremely_fast_lens_Noctilux-M_50_mm_f1.0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_m9": {
+    "asset": "assets/cameras/leica_m9.jpg",
+    "title": "A Leica M9 camera on a carpet, 29 June 2019.jpg",
+    "author": "George E. Koronaios",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3AA_Leica_M9_camera_on_a_carpet%2C_29_June_2019.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/A_Leica_M9_camera_on_a_carpet%2C_29_June_2019.jpg/500px-A_Leica_M9_camera_on_a_carpet%2C_29_June_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_ma": {
+    "asset": "assets/cameras/leica_ma.jpg",
+    "title": "Leica M (Typ 262) front with a Leitz 28mm Elmarit lens.jpg",
+    "author": "Matthew T Rader",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_M_%28Typ_262%29_front_with_a_Leitz_28mm_Elmarit_lens.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Leica_M_%28Typ_262%29_front_with_a_Leitz_28mm_Elmarit_lens.jpg/500px-Leica_M_%28Typ_262%29_front_with_a_Leitz_28mm_Elmarit_lens.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_minilux": {
+    "asset": "assets/cameras/leica_minilux.jpg",
+    "title": "Leica minilux camera 03.jpg",
+    "author": "Wutthichai Charoenburi",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_minilux_camera_03.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Leica_minilux_camera_03.jpg/500px-Leica_minilux_camera_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_mp": {
+    "asset": "assets/cameras/leica_mp.jpg",
+    "title": "Leica MP (2003) and Leica M3 (1954).jpg",
+    "author": "Rei Shinozuka (Rshino)",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_MP_%282003%29_and_Leica_M3_%281954%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Leica_MP_%282003%29_and_Leica_M3_%281954%29.jpg/500px-Leica_MP_%282003%29_and_Leica_M3_%281954%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_q": {
+    "asset": "assets/cameras/leica_q.jpg",
+    "title": "Leica Q2 - front view - by Henry Söderlund (52561697609).jpg",
+    "author": "Henry Söderlund from Helsinki, Finland",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_Q2_-_front_view_-_by_Henry_S%C3%B6derlund_%2852561697609%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Leica_Q2_-_front_view_-_by_Henry_S%C3%B6derlund_%2852561697609%29.jpg/500px-Leica_Q2_-_front_view_-_by_Henry_S%C3%B6derlund_%2852561697609%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_q2": {
+    "asset": "assets/cameras/leica_q2.jpg",
+    "title": "Leica Q2 (40794004333).jpg",
+    "author": "GillyBerlin from Berlin, Germany",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leica_Q2_(40794004333).jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Leica_Q2_%2840794004333%29.jpg/500px-Leica_Q2_%2840794004333%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_q2_mono": {
+    "asset": "assets/cameras/leica_q2_mono.jpg",
+    "title": "Leica Q2 Monochrom (black background).jpg",
+    "author": "Peachyeung316",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_Q2_Monochrom_%28black_background%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Leica_Q2_Monochrom_%28black_background%29.jpg/500px-Leica_Q2_Monochrom_%28black_background%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_q3": {
+    "asset": "assets/cameras/leica_q3.jpg",
+    "title": "A Leica Q3.jpg",
+    "author": "Peachyeung316",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Leica_Q3.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/A_Leica_Q3.jpg/500px-A_Leica_Q3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_r62": {
+    "asset": "assets/cameras/leica_r62.jpg",
+    "title": "Leica R6.2, Edition \"30 Years of Singapore 2018\".jpg",
+    "author": "Solomon203",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_R6.2%2C_Edition_%2230_Years_of_Singapore_2018%22.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Leica_R6.2%2C_Edition_%2230_Years_of_Singapore_2018%22.jpg/500px-Leica_R6.2%2C_Edition_%2230_Years_of_Singapore_2018%22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_r8": {
+    "asset": "assets/cameras/leica_r8.jpg",
+    "title": "Leica R8 2934.jpg",
+    "author": "Ashley Pomeroy",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_R8_2934.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Leica_R8_2934.jpg/500px-Leica_R8_2934.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_sl2": {
+    "asset": "assets/cameras/leica_sl2.jpg",
+    "title": "Leica SL2S in Black and White.jpg",
+    "author": "Peachyeung316",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALeica_SL2S_in_Black_and_White.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Leica_SL2S_in_Black_and_White.jpg/500px-Leica_SL2S_in_Black_and_White.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "leica_sl3": {
+    "asset": "assets/cameras/leica_sl3.jpg",
+    "title": "Leica SL3.jpg",
+    "author": "ScribblingGeek",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Leica_SL3.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Leica_SL3.jpg/500px-Leica_SL3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "lf_linhof_technika": {
+    "asset": "assets/cameras/lf_linhof_technika.jpg",
+    "title": "Linhof Technika Press 6x9cm Camera.jpg",
+    "author": "Detlef Hansen",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALinhof_Technika_Press_6x9cm_Camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Linhof_Technika_Press_6x9cm_Camera.jpg/500px-Linhof_Technika_Press_6x9cm_Camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "lf_sinar_f2": {
+    "asset": "assets/cameras/lf_sinar_f2.jpg",
+    "title": "Sinar F.jpg",
+    "author": "Eusebius",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASinar_F.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Sinar_F.jpg/500px-Sinar_F.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "lf_sinar_p2": {
+    "asset": "assets/cameras/lf_sinar_p2.jpg",
+    "title": "Sinar p2.jpg",
+    "author": "Robert Bieber",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ASinar_p2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Sinar_p2.jpg/500px-Sinar_p2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "lf_speed_graphic": {
+    "asset": "assets/cameras/lf_speed_graphic.jpg",
+    "title": "November 2018 Graflex Speed Graphic Camera (30956450167).jpg",
+    "author": "Federal Bureau of Investigation (FBI)",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANovember_2018_Graflex_Speed_Graphic_Camera_%2830956450167%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/November_2018_Graflex_Speed_Graphic_Camera_%2830956450167%29.jpg/500px-November_2018_Graflex_Speed_Graphic_Camera_%2830956450167%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "lf_toyo_45": {
+    "asset": "assets/cameras/lf_toyo_45.jpg",
+    "title": "Hospital del Toyo 2.jpg",
+    "author": "Urci dream",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AHospital_del_Toyo_2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Hospital_del_Toyo_2.jpg/500px-Hospital_del_Toyo_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "lf_wista_45": {
+    "asset": "assets/cameras/lf_wista_45.jpg",
+    "title": "Wista 45 JP3985.jpg",
+    "author": "Tomidaooooooo",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AWista_45_JP3985.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Wista_45_JP3985.jpg/500px-Wista_45_JP3985.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "lomo_horizon_perfekt": {
+    "asset": "assets/cameras/lomo_horizon_perfekt.jpg",
+    "title": "A5 with Frankfurt airport on the horizon - Autobahn A5 mit Flughafen Frankfurt am Horizont - 02.jpg",
+    "author": "Norbert Nagel",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AA5_with_Frankfurt_airport_on_the_horizon_-_Autobahn_A5_mit_Flughafen_Frankfurt_am_Horizont_-_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/A5_with_Frankfurt_airport_on_the_horizon_-_Autobahn_A5_mit_Flughafen_Frankfurt_am_Horizont_-_02.jpg/500px-A5_with_Frankfurt_airport_on_the_horizon_-_Autobahn_A5_mit_Flughafen_Frankfurt_am_Horizont_-_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "lomo_lca": {
+    "asset": "assets/cameras/lomo_lca.jpg",
+    "title": "Cámara 35 mm LOMO LC-A.jpg",
+    "author": "Pixelillo",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AC%C3%A1mara_35_mm_LOMO_LC-A.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/C%C3%A1mara_35_mm_LOMO_LC-A.jpg/500px-C%C3%A1mara_35_mm_LOMO_LC-A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "lomo_sprocket_rocket": {
+    "asset": "assets/cameras/lomo_sprocket_rocket.jpg",
+    "title": "Lomography Sprocket Rocket camera - 49511820923.jpg",
+    "author": "Artem Svetlov",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALomography_Sprocket_Rocket_camera_-_49511820923.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Lomography_Sprocket_Rocket_camera_-_49511820923.jpg/500px-Lomography_Sprocket_Rocket_camera_-_49511820923.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_6": {
+    "asset": "assets/cameras/mamiya_6.jpg",
+    "title": "Mamiya-6 IVB - Front, camera open (cover).jpg",
+    "author": "Lprakash450",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMamiya-6_IVB_-_Front%2C_camera_open_%28cover%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Mamiya-6_IVB_-_Front%2C_camera_open_%28cover%29.jpg/500px-Mamiya-6_IVB_-_Front%2C_camera_open_%28cover%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_645": {
+    "asset": "assets/cameras/mamiya_645.jpg",
+    "title": "Mamiya m645 analog camera with waist level viewfinder.jpg",
+    "author": "FlanellKamerasFilm",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMamiya_m645_analog_camera_with_waist_level_viewfinder.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Mamiya_m645_analog_camera_with_waist_level_viewfinder.jpg/500px-Mamiya_m645_analog_camera_with_waist_level_viewfinder.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_645_pro": {
+    "asset": "assets/cameras/mamiya_645_pro.jpg",
+    "title": "Mamiya 645 Pro TL with Mamiya Sekor C 80mm f1.9 lens.jpg",
+    "author": "Jes from Melbourne, Australia",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMamiya_645_Pro_TL_with_Mamiya_Sekor_C_80mm_f1.9_lens.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Mamiya_645_Pro_TL_with_Mamiya_Sekor_C_80mm_f1.9_lens.jpg/500px-Mamiya_645_Pro_TL_with_Mamiya_Sekor_C_80mm_f1.9_lens.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_7": {
+    "asset": "assets/cameras/mamiya_7.jpg",
+    "title": "Mamiya 7camera.jpg",
+    "author": "Albert Leung",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMamiya_7camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Mamiya_7camera.jpg/500px-Mamiya_7camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_7ii": {
+    "asset": "assets/cameras/mamiya_7ii.jpg",
+    "title": "Cansiglio VIII - Flickr - rachel thecat.jpg",
+    "author": "rachel_thecat",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACansiglio_VIII_-_Flickr_-_rachel_thecat.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Cansiglio_VIII_-_Flickr_-_rachel_thecat.jpg/500px-Cansiglio_VIII_-_Flickr_-_rachel_thecat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_c220": {
+    "asset": "assets/cameras/mamiya_c220.jpg",
+    "title": "Mamiya C220 120 film TLR camera.jpg",
+    "author": "Cliff Beckwith from Pleasant Garden, NC",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMamiya_C220_120_film_TLR_camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Mamiya_C220_120_film_TLR_camera.jpg/500px-Mamiya_C220_120_film_TLR_camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_c330": {
+    "asset": "assets/cameras/mamiya_c330.jpg",
+    "title": "Mamiya C330 TLR camera with 80mm F2.8 interchangable lens.jpg",
+    "author": "pluzz",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMamiya_C330_TLR_camera_with_80mm_F2.8_interchangable_lens.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Mamiya_C330_TLR_camera_with_80mm_F2.8_interchangable_lens.jpg/500px-Mamiya_C330_TLR_camera_with_80mm_F2.8_interchangable_lens.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_rb67_pros": {
+    "asset": "assets/cameras/mamiya_rb67_pros.jpg",
+    "title": "Mamiya RB67 Pro-S Medium Format 6×7 Camera.jpg",
+    "author": "Thomas Depenbusch",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMamiya_RB67_Pro-S_Medium_Format_6%C3%977_Camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Mamiya_RB67_Pro-S_Medium_Format_6%C3%977_Camera.jpg/500px-Mamiya_RB67_Pro-S_Medium_Format_6%C3%977_Camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_rb67_prosd": {
+    "asset": "assets/cameras/mamiya_rb67_prosd.jpg",
+    "title": "RB67 with 90mm KL Lens.jpg",
+    "author": "책읽는달팽",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARB67_with_90mm_KL_Lens.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/RB67_with_90mm_KL_Lens.jpg/500px-RB67_with_90mm_KL_Lens.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_rz67": {
+    "asset": "assets/cameras/mamiya_rz67.jpg",
+    "title": "Mamiya RZ67 Professional on a Gitzo tripod, Acratech ballhead, 110mm f2.8 Lens, 120 film back.jpg",
+    "author": "piksi",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMamiya_RZ67_Professional_on_a_Gitzo_tripod%2C_Acratech_ballhead%2C_110mm_f2.8_Lens%2C_120_film_back.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Mamiya_RZ67_Professional_on_a_Gitzo_tripod%2C_Acratech_ballhead%2C_110mm_f2.8_Lens%2C_120_film_back.jpg/500px-Mamiya_RZ67_Professional_on_a_Gitzo_tripod%2C_Acratech_ballhead%2C_110mm_f2.8_Lens%2C_120_film_back.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "mamiya_rz67_proii": {
+    "asset": "assets/cameras/mamiya_rz67_proii.jpg",
+    "title": "Mamiya RZ67 Professional II with Mamiya Sekor Z 90mm f3.5 W lens and Phase One digital back.jpg",
+    "author": "Rob Ellis from Leeds, England",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMamiya_RZ67_Professional_II_with_Mamiya_Sekor_Z_90mm_f3.5_W_lens_and_Phase_One_digital_back.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Mamiya_RZ67_Professional_II_with_Mamiya_Sekor_Z_90mm_f3.5_W_lens_and_Phase_One_digital_back.jpg/500px-Mamiya_RZ67_Professional_II_with_Mamiya_Sekor_Z_90mm_f3.5_W_lens_and_Phase_One_digital_back.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_28ti": {
+    "asset": "assets/cameras/nikon_28ti.jpg",
+    "title": "Nikon 28ti camera Austin Calhoon Photograph.jpg",
+    "author": "Austin Calhoon",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_28ti_camera_Austin_Calhoon_Photograph.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Nikon_28ti_camera_Austin_Calhoon_Photograph.jpg/500px-Nikon_28ti_camera_Austin_Calhoon_Photograph.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_35ti": {
+    "asset": "assets/cameras/nikon_35ti.jpg",
+    "title": "Nikon 35Ti (4039187505).jpg",
+    "author": "Prashant Shrestha from Kathmandu, Nepal",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_35Ti_%284039187505%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Nikon_35Ti_%284039187505%29.jpg/500px-Nikon_35Ti_%284039187505%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_d700": {
+    "asset": "assets/cameras/nikon_d700.jpg",
+    "title": "Nikon D700 Body.jpg",
+    "author": "Nikon_D700_Gehaeuse_Frontansicht_01_08.jpg: Хрюша\nderivative work: Pixel8",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_D700_Body.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Nikon_D700_Body.jpg/500px-Nikon_D700_Body.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_d850": {
+    "asset": "assets/cameras/nikon_d850.jpg",
+    "title": "Nikon DSLR camera D850.jpg",
+    "author": "This Photo was taken by Wolfgang Moroder.  \n\nFeel free to use my photos, but please mention me as the author and send me",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_DSLR_camera_D850.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Nikon_DSLR_camera_D850.jpg/500px-Nikon_DSLR_camera_D850.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_f": {
+    "asset": "assets/cameras/nikon_f.jpg",
+    "title": "Nikon SLR Camera cutaway.jpg",
+    "author": "Martin Vorel",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_SLR_Camera_cutaway.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Nikon_SLR_Camera_cutaway.jpg/500px-Nikon_SLR_Camera_cutaway.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_f2": {
+    "asset": "assets/cameras/nikon_f2.jpg",
+    "title": "Nikon F2 DE1.jpg",
+    "author": "Runner1616",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_F2_DE1.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Nikon_F2_DE1.jpg/500px-Nikon_F2_DE1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_f3": {
+    "asset": "assets/cameras/nikon_f3.jpg",
+    "title": "Nikon F3H High Speed film camera.jpg",
+    "author": "Nikoncam",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_F3H_High_Speed_film_camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Nikon_F3H_High_Speed_film_camera.jpg/500px-Nikon_F3H_High_Speed_film_camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_f4": {
+    "asset": "assets/cameras/nikon_f4.jpg",
+    "title": "Detailed view on middle part of body, open lens mount and mirror of SLR camera Nikon F4S (cropped).jpg",
+    "author": "Michael Neebul",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ADetailed_view_on_middle_part_of_body%2C_open_lens_mount_and_mirror_of_SLR_camera_Nikon_F4S_%28cropped%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Detailed_view_on_middle_part_of_body%2C_open_lens_mount_and_mirror_of_SLR_camera_Nikon_F4S_%28cropped%29.jpg/500px-Detailed_view_on_middle_part_of_body%2C_open_lens_mount_and_mirror_of_SLR_camera_Nikon_F4S_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_f5": {
+    "asset": "assets/cameras/nikon_f5.jpg",
+    "title": "Nikon F5 and 85mm f1.4D cutaway at Nikon Museum.jpg",
+    "author": "4300streetcar",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_F5_and_85mm_f1.4D_cutaway_at_Nikon_Museum.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Nikon_F5_and_85mm_f1.4D_cutaway_at_Nikon_Museum.jpg/500px-Nikon_F5_and_85mm_f1.4D_cutaway_at_Nikon_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_f6": {
+    "asset": "assets/cameras/nikon_f6.jpg",
+    "title": "Nikon F Reflex-Nikkor 1000mm f6.3 lens front-left 2015 Nikon Museum.jpg",
+    "author": "Morio",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_F_Reflex-Nikkor_1000mm_f6.3_lens_front-left_2015_Nikon_Museum.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Nikon_F_Reflex-Nikkor_1000mm_f6.3_lens_front-left_2015_Nikon_Museum.jpg/500px-Nikon_F_Reflex-Nikkor_1000mm_f6.3_lens_front-left_2015_Nikon_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_fe2": {
+    "asset": "assets/cameras/nikon_fe2.jpg",
+    "title": "Nikon FE2 - detailed view on time and mode selector wheel with shortest time 1 through 4000 sec.jpg",
+    "author": "Steve Bowbrick",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_FE2_-_detailed_view_on_time_and_mode_selector_wheel_with_shortest_time_1_through_4000_sec.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Nikon_FE2_-_detailed_view_on_time_and_mode_selector_wheel_with_shortest_time_1_through_4000_sec.jpg/500px-Nikon_FE2_-_detailed_view_on_time_and_mode_selector_wheel_with_shortest_time_1_through_4000_sec.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_fm2": {
+    "asset": "assets/cameras/nikon_fm2.jpg",
+    "title": "Nikon FM2 Camera.jpg",
+    "author": "lovesx-70",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_FM2_Camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Nikon_FM2_Camera.jpg/500px-Nikon_FM2_Camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_fm3a": {
+    "asset": "assets/cameras/nikon_fm3a.jpg",
+    "title": "NikonFM3A.jpg",
+    "author": "Valwit",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikonFM3A.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/NikonFM3A.jpg/500px-NikonFM3A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_z8": {
+    "asset": "assets/cameras/nikon_z8.jpg",
+    "title": "Nikon Z8 (52956802197).jpg",
+    "author": "Henry Söderlund from Helsinki, Finland",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ANikon_Z8_%2852956802197%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Nikon_Z8_%2852956802197%29.jpg/500px-Nikon_Z8_%2852956802197%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "nikon_zf": {
+    "asset": "assets/cameras/nikon_zf.jpg",
+    "title": "A man using Nikon Zf with Godox V850II flash 20260516121640.jpg",
+    "author": "TurnOnTheNight",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AA_man_using_Nikon_Zf_with_Godox_V850II_flash_20260516121640.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/A_man_using_Nikon_Zf_with_Godox_V850II_flash_20260516121640.jpg/500px-A_man_using_Nikon_Zf_with_Godox_V850II_flash_20260516121640.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "olympus_mju": {
+    "asset": "assets/cameras/olympus_mju.jpg",
+    "title": "Olympus Mju 1010 10.1 megapixel digital camera (51887209259).jpg",
+    "author": "Joost J. Bakker  IJmuiden",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOlympus_Mju_1010_10.1_megapixel_digital_camera_%2851887209259%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Olympus_Mju_1010_10.1_megapixel_digital_camera_%2851887209259%29.jpg/500px-Olympus_Mju_1010_10.1_megapixel_digital_camera_%2851887209259%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "olympus_mjuii": {
+    "asset": "assets/cameras/olympus_mjuii.jpg",
+    "title": "Moscow. Olympus mju-II camera, Konica VX200.jpg",
+    "author": "trolleway",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AMoscow._Olympus_mju-II_camera%2C_Konica_VX200.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Moscow._Olympus_mju-II_camera%2C_Konica_VX200.jpg/500px-Moscow._Olympus_mju-II_camera%2C_Konica_VX200.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "olympus_om1": {
+    "asset": "assets/cameras/olympus_om1.jpg",
+    "title": "Olympus OM1MD.jpg",
+    "author": "Hiyotada",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOlympus_OM1MD.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Olympus_OM1MD.jpg/500px-Olympus_OM1MD.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "olympus_om2": {
+    "asset": "assets/cameras/olympus_om2.jpg",
+    "title": "Vintage Olympus OM-2n 35mm SLR Film Camera, Made In Japan (13472273944).jpg",
+    "author": "Joe Haupt from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVintage_Olympus_OM-2n_35mm_SLR_Film_Camera%2C_Made_In_Japan_%2813472273944%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Vintage_Olympus_OM-2n_35mm_SLR_Film_Camera%2C_Made_In_Japan_%2813472273944%29.jpg/500px-Vintage_Olympus_OM-2n_35mm_SLR_Film_Camera%2C_Made_In_Japan_%2813472273944%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "olympus_pen_f": {
+    "asset": "assets/cameras/olympus_pen_f.jpg",
+    "title": "Vintage Olympus Pen F Single Lens Reflex Half-Frame Camera, Made In Japan, Circa 1963 (13387577654).jpg",
+    "author": "Joe Haupt from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVintage_Olympus_Pen_F_Single_Lens_Reflex_Half-Frame_Camera%2C_Made_In_Japan%2C_Circa_1963_%2813387577654%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Vintage_Olympus_Pen_F_Single_Lens_Reflex_Half-Frame_Camera%2C_Made_In_Japan%2C_Circa_1963_%2813387577654%29.jpg/500px-Vintage_Olympus_Pen_F_Single_Lens_Reflex_Half-Frame_Camera%2C_Made_In_Japan%2C_Circa_1963_%2813387577654%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "olympus_pen_ft": {
+    "asset": "assets/cameras/olympus_pen_ft.jpg",
+    "title": "Olympus Pen FT 2015.jpg",
+    "author": "Colgill",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOlympus_Pen_FT_2015.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Olympus_Pen_FT_2015.jpg/500px-Olympus_Pen_FT_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "olympus_penf_dig": {
+    "asset": "assets/cameras/olympus_penf_dig.jpg",
+    "title": "Olympus Pen F (digital).jpg",
+    "author": "Skyring",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOlympus_Pen_F_%28digital%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Olympus_Pen_F_%28digital%29.jpg/500px-Olympus_Pen_F_%28digital%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "olympus_xa": {
+    "asset": "assets/cameras/olympus_xa.jpg",
+    "title": "Olympus XA camera and film.jpg",
+    "author": "D. Meyer",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3AOlympus_XA_camera_and_film.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Olympus_XA_camera_and_film.jpg/500px-Olympus_XA_camera_and_film.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "olympus_xa2": {
+    "asset": "assets/cameras/olympus_xa2.jpg",
+    "title": "Compact camera Olympus XA2 with flash A11.jpg",
+    "author": "Spielvogel",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3ACompact_camera_Olympus_XA2_with_flash_A11.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Compact_camera_Olympus_XA2_with_flash_A11.jpg/500px-Compact_camera_Olympus_XA2_with_flash_A11.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_17": {
+    "asset": "assets/cameras/pentax_17.jpg",
+    "title": "Pentax 17 250724 Gnangarra 02.jpg",
+    "author": "Gnangarra",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APentax_17_250724_Gnangarra_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Pentax_17_250724_Gnangarra_02.jpg/500px-Pentax_17_250724_Gnangarra_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_645": {
+    "asset": "assets/cameras/pentax_645.jpg",
+    "title": "Pentax645.jpg",
+    "author": "Jussi You-S-See",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APentax645.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Pentax645.jpg/500px-Pentax645.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_645n": {
+    "asset": "assets/cameras/pentax_645n.jpg",
+    "title": "Pentax645n.jpg",
+    "author": "Ian Muttoo",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APentax645n.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Pentax645n.jpg/500px-Pentax645n.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_645z": {
+    "asset": "assets/cameras/pentax_645z.jpg",
+    "title": "Pentax 645Z (edited).jpg",
+    "author": "Photo by Zebarth, heavily edited by Rodrigo Tetsuo Argenton",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APentax_645Z_%28edited%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Pentax_645Z_%28edited%29.jpg/500px-Pentax_645Z_%28edited%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_67": {
+    "asset": "assets/cameras/pentax_67.jpg",
+    "title": "Pentax 67 medium format SLR camera.jpg",
+    "author": "Moto \"Club4AG\" Miwa from USA",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APentax_67_medium_format_SLR_camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Pentax_67_medium_format_SLR_camera.jpg/500px-Pentax_67_medium_format_SLR_camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_67ii": {
+    "asset": "assets/cameras/pentax_67ii.jpg",
+    "title": "Pentax-67II-body-wo-viewfinder.JPG",
+    "author": "Evgeniy Alexeev",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APentax-67II-body-wo-viewfinder.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Pentax-67II-body-wo-viewfinder.JPG/500px-Pentax-67II-body-wo-viewfinder.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_6x7": {
+    "asset": "assets/cameras/pentax_6x7.jpg",
+    "title": "Pentax 6x7 Austin Calhoon Photograph front.jpg",
+    "author": "Austin Calhoon",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APentax_6x7_Austin_Calhoon_Photograph_front.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Pentax_6x7_Austin_Calhoon_Photograph_front.jpg/500px-Pentax_6x7_Austin_Calhoon_Photograph_front.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_k1000": {
+    "asset": "assets/cameras/pentax_k1000.jpg",
+    "title": "Vintage Ashai Pentax K1000 SLR Camera, Body Assembled In Hong Kong, Lens Made In Japan (35358838700).jpg",
+    "author": "Joe Haupt from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVintage_Ashai_Pentax_K1000_SLR_Camera%2C_Body_Assembled_In_Hong_Kong%2C_Lens_Made_In_Japan_%2835358838700%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Vintage_Ashai_Pentax_K1000_SLR_Camera%2C_Body_Assembled_In_Hong_Kong%2C_Lens_Made_In_Japan_%2835358838700%29.jpg/500px-Vintage_Ashai_Pentax_K1000_SLR_Camera%2C_Body_Assembled_In_Hong_Kong%2C_Lens_Made_In_Japan_%2835358838700%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_lx": {
+    "asset": "assets/cameras/pentax_lx.jpg",
+    "title": "Pentax LX, front.jpg",
+    "author": "Alfred from Germany",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APentax_LX%2C_front.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Pentax_LX%2C_front.jpg/500px-Pentax_LX%2C_front.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_mx": {
+    "asset": "assets/cameras/pentax_mx.jpg",
+    "title": "Pentax MX camera.jpg",
+    "author": "Jimby 99",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APentax_MX_camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Pentax_MX_camera.jpg/500px-Pentax_MX_camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "pentax_spotmatic": {
+    "asset": "assets/cameras/pentax_spotmatic.jpg",
+    "title": "Vintage Asahi Pentax Spotmatic 35mm SLR Film Camera With Super Takumar 1.4 Lens, Made In Japan, Circa 1964 - 1967 (35210653374).jpg",
+    "author": "Joe Haupt from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVintage_Asahi_Pentax_Spotmatic_35mm_SLR_Film_Camera_With_Super_Takumar_1.4_Lens%2C_Made_In_Japan%2C_Circa_1964_-_1967_%2835210653374%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Vintage_Asahi_Pentax_Spotmatic_35mm_SLR_Film_Camera_With_Super_Takumar_1.4_Lens%2C_Made_In_Japan%2C_Circa_1964_-_1967_%2835210653374%29.jpg/500px-Vintage_Asahi_Pentax_Spotmatic_35mm_SLR_Film_Camera_With_Super_Takumar_1.4_Lens%2C_Made_In_Japan%2C_Circa_1964_-_1967_%2835210653374%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "polaroid_600": {
+    "asset": "assets/cameras/polaroid_600.jpg",
+    "title": "0373 Polaroid 600 Kodomo no Omocha (5755510398).jpg",
+    "author": "Zebrio from Tokyo, Japan",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3A0373_Polaroid_600_Kodomo_no_Omocha_%285755510398%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/0373_Polaroid_600_Kodomo_no_Omocha_%285755510398%29.jpg/500px-0373_Polaroid_600_Kodomo_no_Omocha_%285755510398%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "polaroid_slr680": {
+    "asset": "assets/cameras/polaroid_slr680.jpg",
+    "title": "Polaroid image spectre 1200i instand camera.jpg",
+    "author": "FlanellKamerasFilm",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3APolaroid_image_spectre_1200i_instand_camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Polaroid_image_spectre_1200i_instand_camera.jpg/500px-Polaroid_image_spectre_1200i_instand_camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "polaroid_spectra": {
+    "asset": "assets/cameras/polaroid_spectra.jpg",
+    "title": "Polaroid Spectra System MB 02.jpg",
+    "author": "22Kartika",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3APolaroid_Spectra_System_MB_02.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Polaroid_Spectra_System_MB_02.jpg/500px-Polaroid_Spectra_System_MB_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "polaroid_sx70": {
+    "asset": "assets/cameras/polaroid_sx70.jpg",
+    "title": "Polaroid SX-70 Land Camera, designed by Henry Dreyfuss, manufactured by Polaroid, 1972 - Design Museum, Kensington - London - DSC01627.jpg",
+    "author": "Daderot",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File%3APolaroid_SX-70_Land_Camera%2C_designed_by_Henry_Dreyfuss%2C_manufactured_by_Polaroid%2C_1972_-_Design_Museum%2C_Kensington_-_London_-_DSC01627.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Polaroid_SX-70_Land_Camera%2C_designed_by_Henry_Dreyfuss%2C_manufactured_by_Polaroid%2C_1972_-_Design_Museum%2C_Kensington_-_London_-_DSC01627.jpg/500px-Polaroid_SX-70_Land_Camera%2C_designed_by_Henry_Dreyfuss%2C_manufactured_by_Polaroid%2C_1972_-_Design_Museum%2C_Kensington_-_London_-_DSC01627.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "ricoh_gr": {
+    "asset": "assets/cameras/ricoh_gr.jpg",
+    "title": "Low-key photograph of light bulb, Straume, Norway julesvernex2.jpg",
+    "author": "Jules Verne Times Two",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALow-key_photograph_of_light_bulb%2C_Straume%2C_Norway_julesvernex2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Low-key_photograph_of_light_bulb%2C_Straume%2C_Norway_julesvernex2.jpg/500px-Low-key_photograph_of_light_bulb%2C_Straume%2C_Norway_julesvernex2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "ricoh_gr1": {
+    "asset": "assets/cameras/ricoh_gr1.jpg",
+    "title": "0562 Ricoh GR1 (9121984605).jpg",
+    "author": "Zebrio from Tokyo, Japan",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3A0562_Ricoh_GR1_%289121984605%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/0562_Ricoh_GR1_%289121984605%29.jpg/500px-0562_Ricoh_GR1_%289121984605%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "ricoh_gr1v": {
+    "asset": "assets/cameras/ricoh_gr1v.jpg",
+    "title": "Ricoh GR1v at Tokyo GR Space.jpg",
+    "author": "John Cummings",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARicoh_GR1v_at_Tokyo_GR_Space.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Ricoh_GR1v_at_Tokyo_GR_Space.jpg/500px-Ricoh_GR1v_at_Tokyo_GR_Space.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "ricoh_gr2": {
+    "asset": "assets/cameras/ricoh_gr2.jpg",
+    "title": "GRII (21450529945).jpg",
+    "author": "極地狐",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AGRII_%2821450529945%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/GRII_%2821450529945%29.jpg/500px-GRII_%2821450529945%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "ricoh_gr21": {
+    "asset": "assets/cameras/ricoh_gr21.jpg",
+    "title": "Ricoh GR21 at Tokyo GR Space.jpg",
+    "author": "John Cummings",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARicoh_GR21_at_Tokyo_GR_Space.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Ricoh_GR21_at_Tokyo_GR_Space.jpg/500px-Ricoh_GR21_at_Tokyo_GR_Space.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "ricoh_gr3": {
+    "asset": "assets/cameras/ricoh_gr3.jpg",
+    "title": "Low-key photograph of light bulb, Straume, Norway julesvernex2.jpg",
+    "author": "Jules Verne Times Two",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ALow-key_photograph_of_light_bulb%2C_Straume%2C_Norway_julesvernex2.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Low-key_photograph_of_light_bulb%2C_Straume%2C_Norway_julesvernex2.jpg/500px-Low-key_photograph_of_light_bulb%2C_Straume%2C_Norway_julesvernex2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "ricoh_gr3x": {
+    "asset": "assets/cameras/ricoh_gr3x.jpg",
+    "title": "Ricoh GR IIIx at Tokyo GR Space.jpg",
+    "author": "John Cummings",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARicoh_GR_IIIx_at_Tokyo_GR_Space.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Ricoh_GR_IIIx_at_Tokyo_GR_Space.jpg/500px-Ricoh_GR_IIIx_at_Tokyo_GR_Space.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "ricoh_grd": {
+    "asset": "assets/cameras/ricoh_grd.jpg",
+    "title": "Ricoh GR Digital II front with lens out.jpg",
+    "author": "Shunsuke Kobayashi",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARicoh_GR_Digital_II_front_with_lens_out.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Ricoh_GR_Digital_II_front_with_lens_out.jpg/500px-Ricoh_GR_Digital_II_front_with_lens_out.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "rollei_28c": {
+    "asset": "assets/cameras/rollei_28c.jpg",
+    "title": "Rolleiflex 2.8 E medium format 120 roll film TLR camera.jpg",
+    "author": "*嘟嘟嘟* from Taiwan",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARolleiflex_2.8_E_medium_format_120_roll_film_TLR_camera.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Rolleiflex_2.8_E_medium_format_120_roll_film_TLR_camera.jpg/500px-Rolleiflex_2.8_E_medium_format_120_roll_film_TLR_camera.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "rollei_28f": {
+    "asset": "assets/cameras/rollei_28f.jpg",
+    "title": "Retro Rolleiflex 2.8F.JPG",
+    "author": "Gisling",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARetro_Rolleiflex_2.8F.JPG",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Retro_Rolleiflex_2.8F.JPG/500px-Retro_Rolleiflex_2.8F.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "rollei_35": {
+    "asset": "assets/cameras/rollei_35.jpg",
+    "title": "Rollei 35 Camera (7169624013).jpg",
+    "author": "Don DeBold from San Jose, CA, USA",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARollei_35_Camera_%287169624013%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Rollei_35_Camera_%287169624013%29.jpg/500px-Rollei_35_Camera_%287169624013%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "rollei_35f": {
+    "asset": "assets/cameras/rollei_35f.jpg",
+    "title": "Rollei 3.5F (2215349696).jpg",
+    "author": "John Nuttall from Hampshire, United Kingdom",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARollei_3.5F_%282215349696%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Rollei_3.5F_%282215349696%29.jpg/500px-Rollei_3.5F_%282215349696%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "rollei_35s": {
+    "asset": "assets/cameras/rollei_35s.jpg",
+    "title": "Rollei 35s-front-hinnerk-ruemenapf.jpg",
+    "author": "Hinnerk R, Hinnerk Rümenapf",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARollei_35s-front-hinnerk-ruemenapf.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Rollei_35s-front-hinnerk-ruemenapf.jpg/500px-Rollei_35s-front-hinnerk-ruemenapf.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "rollei_6008": {
+    "asset": "assets/cameras/rollei_6008.jpg",
+    "title": "Rolleiflex-6008-2-rr.jpg",
+    "author": "Marcela (talk)",
+    "license": "GFDL 1.2",
+    "licenseUrl": "http://www.gnu.org/licenses/old-licenses/fdl-1.2.html",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARolleiflex-6008-2-rr.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Rolleiflex-6008-2-rr.jpg/500px-Rolleiflex-6008-2-rr.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "rollei_automat": {
+    "asset": "assets/cameras/rollei_automat.jpg",
+    "title": "Vintage Rolleiflex Automat Type 4 TLR Camera, Xenar 75 3.5 Lens, Serial Number 1286857, Made In Germany, Circa 1951 - 1954 (8090067781).jpg",
+    "author": "Joe Haupt from USA",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVintage_Rolleiflex_Automat_Type_4_TLR_Camera%2C_Xenar_75_3.5_Lens%2C_Serial_Number_1286857%2C_Made_In_Germany%2C_Circa_1951_-_1954_%288090067781%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Vintage_Rolleiflex_Automat_Type_4_TLR_Camera%2C_Xenar_75_3.5_Lens%2C_Serial_Number_1286857%2C_Made_In_Germany%2C_Circa_1951_-_1954_%288090067781%29.jpg/500px-Vintage_Rolleiflex_Automat_Type_4_TLR_Camera%2C_Xenar_75_3.5_Lens%2C_Serial_Number_1286857%2C_Made_In_Germany%2C_Circa_1951_-_1954_%288090067781%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "rollei_cord_vb": {
+    "asset": "assets/cameras/rollei_cord_vb.jpg",
+    "title": "Rolleicord Vb.jpg",
+    "author": "User Camerafiend on en.wikipedia",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File%3ARolleicord_Vb.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Rolleicord_Vb.jpg/500px-Rolleicord_Vb.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "yashica_electro35": {
+    "asset": "assets/cameras/yashica_electro35.jpg",
+    "title": "Vintage Yashica Electro GSN 35mm Rangefinder Camera, First Electronically Controlled Camera, Made In Japan, Circa 1973 (14182617831).jpg",
+    "author": "Joe Haupt from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVintage_Yashica_Electro_GSN_35mm_Rangefinder_Camera%2C_First_Electronically_Controlled_Camera%2C_Made_In_Japan%2C_Circa_1973_%2814182617831%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Vintage_Yashica_Electro_GSN_35mm_Rangefinder_Camera%2C_First_Electronically_Controlled_Camera%2C_Made_In_Japan%2C_Circa_1973_%2814182617831%29.jpg/500px-Vintage_Yashica_Electro_GSN_35mm_Rangefinder_Camera%2C_First_Electronically_Controlled_Camera%2C_Made_In_Japan%2C_Circa_1973_%2814182617831%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "yashica_mat124g": {
+    "asset": "assets/cameras/yashica_mat124g.jpg",
+    "title": "Vintage Yashica MAT-124G Twin-Lens Reflex (TLR) Film Camera, Black Body, Made In Japan From 1970 - 1986 (34934505663).jpg",
+    "author": "Joe Haupt from USA",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3AVintage_Yashica_MAT-124G_Twin-Lens_Reflex_%28TLR%29_Film_Camera%2C_Black_Body%2C_Made_In_Japan_From_1970_-_1986_%2834934505663%29.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Vintage_Yashica_MAT-124G_Twin-Lens_Reflex_%28TLR%29_Film_Camera%2C_Black_Body%2C_Made_In_Japan_From_1970_-_1986_%2834934505663%29.jpg/500px-Vintage_Yashica_MAT-124G_Twin-Lens_Reflex_%28TLR%29_Film_Camera%2C_Black_Body%2C_Made_In_Japan_From_1970_-_1986_%2834934505663%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "yashica_t4": {
+    "asset": "assets/cameras/yashica_t4.jpg",
+    "title": "Traditionle waterverkoper in Marokkaans woestijn dorpje bij Marrakesh in 1990. Fuji color diafilm met Yashica T4 camera. Foto Guus Helms.jpg",
+    "author": "Guus Helms",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATraditionle_waterverkoper_in_Marokkaans_woestijn_dorpje_bij_Marrakesh_in_1990._Fuji_color_diafilm_met_Yashica_T4_camera._Foto_Guus_Helms.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Traditionle_waterverkoper_in_Marokkaans_woestijn_dorpje_bij_Marrakesh_in_1990._Fuji_color_diafilm_met_Yashica_T4_camera._Foto_Guus_Helms.jpg/500px-Traditionle_waterverkoper_in_Marokkaans_woestijn_dorpje_bij_Marrakesh_in_1990._Fuji_color_diafilm_met_Yashica_T4_camera._Foto_Guus_Helms.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+  },
+  "yashica_t5": {
+    "asset": "assets/cameras/yashica_t5.jpg",
+    "title": "Traditionle waterverkoper in Marokkaans woestijn dorpje bij Marrakesh in 1990. Fuji color diafilm met Yashica T4 camera. Foto Guus Helms.jpg",
+    "author": "Guus Helms",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File%3ATraditionle_waterverkoper_in_Marokkaans_woestijn_dorpje_bij_Marrakesh_in_1990._Fuji_color_diafilm_met_Yashica_T4_camera._Foto_Guus_Helms.jpg",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Traditionle_waterverkoper_in_Marokkaans_woestijn_dorpje_bij_Marrakesh_in_1990._Fuji_color_diafilm_met_Yashica_T4_camera._Foto_Guus_Helms.jpg/500px-Traditionle_waterverkoper_in_Marokkaans_woestijn_dorpje_bij_Marrakesh_in_1990._Fuji_color_diafilm_met_Yashica_T4_camera._Foto_Guus_Helms.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
   }
 }
